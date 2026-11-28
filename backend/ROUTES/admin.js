@@ -302,7 +302,7 @@ router.post("/payments/check", async (req, res) => {
     if (!paystackApi.isConfigured()) {
       return res.status(503).json({ message: "PAYSTACK_SECRET_KEY isn't set on the server." });
     }
-    payment = await settlePayment(payment);
+    payment = await settlePayment(payment, { recheck: true });
     const full = await Payment.findById(payment._id).populate("user", PAYMENT_USER_FIELDS).lean();
     res.json({ payment: adminPayment(full) });
   } catch (error) {

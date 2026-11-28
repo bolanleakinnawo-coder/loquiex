@@ -16,9 +16,14 @@ const FAILED = { failed: "failed", abandoned: "abandoned", reversed: "failed" };
 
 // Asks Paystack about `payment` and applies it if paid.
 // Returns the Payment as it now stands.
-async function settlePayment(payment) {
+// Round 36: { recheck: true } (Admin > Payments > Check a payment) looks at a
+// payment flagged only for its amount again, so one held back because
+// Paystack added its fee on top can be given now.
+async function settlePayment(payment, { recheck = false } = {}) {
   if (payment.status === "success" && payment.appliedAt) return payment;
-  if (payment.status === "flagged") return payment;
+  if (payment.status === "flagged" && !(recheck && /^amount /.test(payment.flagReason || ""))) {
+    return payment;
+  }
 
   const tx = await paystack.verifyTransaction(payment.reference);
 
@@ -51,10 +56,11 @@ async function settlePayment(payment) {
   }
 
   await Payment.updateOne(
-    { _id: payment._id, status: { $in: ["pending", "failed", "abandoned"] } },
+    { _id: payment._id, status: { $in: ["pending", "failed", "abandoned", "flagged"] } },
     {
       $set: {
         status: "success",
+        flagReason: "",
         paystackId: tx.id ?? null,
         channel: tx.channel || "",
         paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(),
@@ -210,9 +216,25 @@ function startPendingPaymentSweep(intervalMs = 5 * 60 * 1000) {
   setTimeout(run, 30 * 1000).unref?.();
 }
 
+// Round 36 (Sheriff): customers pay Paystack's transaction fee, so Paystack
+// charges the price plus its fee. Accepted: exactly the price, or the price
+// plus no more than Paystack's largest possible fee (3.9% + 100 naira for
+// international cards, rounded up to 6% + 200 naira / 6% + $2 to be safe).
+// Paying less than the price is never accepted.
+function amountOk(payment, tx) {
+  const expected = payment.amountMinor;
+  const paid = Number(tx.amount);
+  if (!Number.isFinite(paid) || paid < expected) return false;
+  if (paid === expected) return true;
+  const requested = Number(tx.requested_amount);
+  if (requested === expected) return true; // Paystack's own "before fees" amount
+  const flat = payment.currency === "USD" ? 200 : 20000; // $2 / 200 naira, minor units
+  return paid - expected <= Math.ceil(expected * 0.06) + flat;
+}
+
 function mismatch(payment, tx) {
   if (tx.reference !== payment.reference) return "reference";
-  if (Number(tx.amount) !== payment.amountMinor) return `amount ${tx.amount} != ${payment.amountMinor}`;
+  if (!amountOk(payment, tx)) return `amount ${tx.amount} != ${payment.amountMinor}`;
   if (String(tx.currency).toUpperCase() !== payment.currency) return `currency ${tx.currency}`;
   if (tx.domain && tx.domain !== payment.mode) return `mode ${tx.domain} != ${payment.mode}`;
   return null;
