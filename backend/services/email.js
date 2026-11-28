@@ -1,7 +1,8 @@
 // Transactional email (password reset, password changed, account deleted).
 //
 // Works with Resend (recommended) or Brevo, over their HTTPS APIs, so no
-// extra npm package is needed. Set ONE of these on Render:
+// extra npm package is needed. Set one or both of these on Render
+// (with both, Brevo is the backup when Resend fails, round 35):
 //
 //   RESEND_API_KEY   re_...            https://resend.com/api-keys
 //   BREVO_API_KEY    xkeysib-...       https://app.brevo.com/settings/keys/api
@@ -48,6 +49,36 @@ async function postJson(url, headers, body) {
   }
 }
 
+function sendViaResend({ from, replyTo, to, subject, html, text }) {
+  return postJson(
+    "https://api.resend.com/emails",
+    { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}` },
+    {
+      from: `${from.name} <${from.email}>`,
+      to: [to],
+      subject,
+      html,
+      text,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    },
+  );
+}
+
+function sendViaBrevo({ key, from, replyTo, to, subject, html, text }) {
+  return postJson(
+    "https://api.brevo.com/v3/smtp/email",
+    { "api-key": key, accept: "application/json" },
+    {
+      sender: from,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+      ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+    },
+  );
+}
+
 async function sendEmail({ to, subject, html, text }) {
   const which = provider();
   const from = parseFrom(process.env.EMAIL_FROM);
@@ -64,32 +95,20 @@ async function sendEmail({ to, subject, html, text }) {
     return false;
   }
 
+  // Round 35 (Sheriff): with both keys set, Resend sends first. If Resend
+  // fails (for example its free daily limit of 100 is used up), the same
+  // email goes out through Brevo instead (free: 300 a day).
+  const brevoKey = (process.env.BREVO_API_KEY || "").trim();
   if (which === "resend") {
-    await postJson(
-      "https://api.resend.com/emails",
-      { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}` },
-      {
-        from: `${from.name} <${from.email}>`,
-        to: [to],
-        subject,
-        html,
-        text,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-      },
-    );
+    try {
+      await sendViaResend({ from, replyTo, to, subject, html, text });
+    } catch (err) {
+      if (!brevoKey) throw err;
+      console.error(`Resend failed, sending through Brevo instead: ${err.message}`);
+      await sendViaBrevo({ key: brevoKey, from, replyTo, to, subject, html, text });
+    }
   } else {
-    await postJson(
-      "https://api.brevo.com/v3/smtp/email",
-      { "api-key": process.env.BREVO_API_KEY.trim(), accept: "application/json" },
-      {
-        sender: from,
-        to: [{ email: to }],
-        subject,
-        htmlContent: html,
-        textContent: text,
-        ...(replyTo ? { replyTo: { email: replyTo } } : {}),
-      },
-    );
+    await sendViaBrevo({ key: brevoKey, from, replyTo, to, subject, html, text });
   }
   return true;
 }
