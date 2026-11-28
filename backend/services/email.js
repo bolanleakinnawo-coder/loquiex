@@ -138,7 +138,13 @@ ${body}${cta}${footer ? `<p style="margin:16px 0 0">${footer}</p>` : ""}
 </div></body></html>`;
 }
 
+// Round 34 (Sheriff): emails greet people by their first name only.
+function firstWord(name) {
+  return String(name || "").trim().split(/\s+/)[0] || "";
+}
+
 function passwordResetEmail({ name, url, minutes }) {
+  name = firstWord(name);
   const greeting = name ? `Hi ${escapeHtml(name)},` : "Hi,";
   return {
     subject: "Reset your Loquiex password",
@@ -156,6 +162,7 @@ function passwordResetEmail({ name, url, minutes }) {
 }
 
 function passwordChangedEmail({ name, appUrl }) {
+  name = firstWord(name);
   const greeting = name ? `Hi ${escapeHtml(name)},` : "Hi,";
   const resetUrl = appUrl ? `${appUrl}/forgot-password` : "";
   return {
@@ -175,6 +182,7 @@ function passwordChangedEmail({ name, appUrl }) {
 }
 
 function accountDeletedEmail({ name }) {
+  name = firstWord(name);
   const greeting = name ? `Hi ${escapeHtml(name)},` : "Hi,";
   return {
     subject: "Your Loquiex account has been deleted",
@@ -193,6 +201,7 @@ function accountDeletedEmail({ name }) {
 // Round 17: sent after sign up, and again when the member changes their email
 // or asks for a new link.
 function verifyEmailEmail({ name, url, hours }) {
+  name = firstWord(name);
   const greeting = name ? `Hi ${escapeHtml(name)},` : "Hi,";
   return {
     subject: "Verify your Loquiex email",
@@ -211,6 +220,7 @@ function verifyEmailEmail({ name, url, hours }) {
 
 // Round 18: the 6-digit code sent during sign up.
 function signupCodeEmail({ name, code, minutes }) {
+  name = firstWord(name);
   const greeting = name ? `Hi ${escapeHtml(name)},` : "Hi,";
   return {
     subject: `Your Loquiex code is ${code}`,

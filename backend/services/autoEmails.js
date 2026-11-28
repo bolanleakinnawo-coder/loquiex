@@ -138,6 +138,9 @@ function appUrl() {
 }
 
 function firstName(user) {
+  // Round 34 (Sheriff): first name only.
+  const own = String(user?.firstName || "").trim();
+  if (own) return own;
   const full = String(user?.fullName || "").trim();
   if (full) return full.split(/\s+/)[0];
   return user?.displayUsername || user?.username || "there";
@@ -300,6 +303,7 @@ async function sendAutoEmail(key, userOrId, values = {}, { onceKey } = {}) {
       ? userOrId
       : await User.findById(userOrId, {
           fullName: 1,
+          firstName: 1,
           username: 1,
           displayUsername: 1,
           email: 1,
@@ -464,6 +468,7 @@ async function runTimedEmails(now = new Date()) {
   let sent = 0;
   const fields = {
     fullName: 1,
+    firstName: 1,
     username: 1,
     displayUsername: 1,
     email: 1,
