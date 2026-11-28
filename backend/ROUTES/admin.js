@@ -857,6 +857,40 @@ router.put("/emails/:key", async (req, res) => {
   }
 });
 
+// ---------- Free Infinity (round 31) ----------
+
+const freeInfinity = require("../services/freeInfinity");
+
+router.get("/free-infinity", async (_req, res) => {
+  try {
+    res.json({ emails: await freeInfinity.listEmails() });
+  } catch (error) {
+    console.error("Free Infinity list failed:", error);
+    res.status(500).json({ message: "Could not load the list." });
+  }
+});
+
+// POST /api/admin/free-infinity { email }
+router.post("/free-infinity", async (req, res) => {
+  try {
+    res.json({ emails: await freeInfinity.addEmail(req.body?.email) });
+  } catch (error) {
+    if (error.status === 400) return res.status(400).json({ message: error.message });
+    console.error("Free Infinity add failed:", error);
+    res.status(500).json({ message: "Could not add the email." });
+  }
+});
+
+// DELETE /api/admin/free-infinity { email }
+router.delete("/free-infinity", async (req, res) => {
+  try {
+    res.json({ emails: await freeInfinity.removeEmail(req.body?.email) });
+  } catch (error) {
+    console.error("Free Infinity remove failed:", error);
+    res.status(500).json({ message: "Could not remove the email." });
+  }
+});
+
 // ---------- E-books: delete an uploaded PDF ----------
 
 // DELETE /api/admin/learn/books/:bookId/file — removes the PDF. Members who

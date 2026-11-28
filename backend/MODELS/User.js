@@ -126,6 +126,10 @@ const userSchema = new mongoose.Schema(
     // only records the choice: they keep the plan until planExpiresAt.
     // Cleared by the next successful payment.
     planCancelledAt: { type: Date, default: null },
+    // Round 31: free Infinity from Admin > Free Infinity (services/freeInfinity.js).
+    // freeInfinityPrev keeps the plan they had before, put back on removal.
+    freeInfinity: { type: Boolean, default: false },
+    freeInfinityPrev: { type: mongoose.Schema.Types.Mixed, default: undefined },
     // Round 11: when the individual plan was ended because the member joined
     // or started a team (no credit, as the "Joining a team" warning says).
     planEndedForTeamAt: { type: Date, default: null },

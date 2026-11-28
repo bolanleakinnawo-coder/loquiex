@@ -2,7 +2,8 @@
 // Answers describe the app as it's built today. Update them when referral
 // rewards are added.
 
-export const SUPPORT_EMAIL = "support@loquiex.app"; // TODO: confirm address
+// Loquiex contact email (Sheriff, 2026-11-28).
+export const SUPPORT_EMAIL = "loquiexapp@gmail.com";
 
 // The first QUICK_COUNT questions show under "Quick answers";
 // "View all questions" reveals the rest.

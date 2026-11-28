@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
@@ -32,6 +33,7 @@ import shotWin from "../assets/landing-app/share-a-win.webp";
 import shotLeader from "../assets/landing-app/leaderboard.webp";
 import shotProfile from "../assets/landing-app/your-stats-desktop.webp";
 import { PLANS as APP_PLANS } from "../data/plans";
+import { SUPPORT_EMAIL } from "../data/support";
 import "../styles/PublicLanding.css";
 import "../styles/NewLanding.css";
 
@@ -112,7 +114,7 @@ const FAQS = [
 
 const FOOTER_SUPPORT = [
   { label: "Questions", href: "#faqs" },
-  { label: "Contact", href: "/app/help" },
+  { label: "Contact", href: `mailto:${SUPPORT_EMAIL}` },
   { label: "Privacy policy", href: "#privacy-policy" },
   { label: "Terms and conditions", href: "#terms-and-conditions" },
 ];
@@ -313,9 +315,14 @@ export default function NewLandingPage() {
               Build your communication skills through consistent speaking
               practice, personalised feedback, and everyday learning.
             </p>
-            <Link className="lp-btn nl-hero-btn" to={startTo}>
-              Start practising <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
+            <div className="nl-hero-btns">
+              <Link className="lp-btn nl-hero-btn" to={startTo}>
+                Start practising <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <a className="lp-btn lp-btn-ghost nl-hero-btn" href="#platform">
+                Explore Loquiex <ArrowDown size={17} aria-hidden="true" />
+              </a>
+            </div>
             </div>
             <HeroVideo />
           </div>

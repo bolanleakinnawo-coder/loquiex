@@ -1429,3 +1429,20 @@
   border-radius: 14px;
   background: var(--bg-primary);
 }
+
+/* Hero buttons: Start practising + Explore Loquiex (Sheriff, 2026-11-28). */
+.nl-hero-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nl-hero .nl-hero-btns {
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .nl-hero-btns {
+    flex-direction: column;
+  }
+}

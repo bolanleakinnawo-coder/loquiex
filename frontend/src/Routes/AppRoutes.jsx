@@ -4,7 +4,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 // The previous landing page (Pages/LandingPage.jsx) is kept but not routed
 // (Sheriff, 2026-11-26). "/landingpage" shows the new one.
 import NewLandingPage from "../Pages/NewLandingPage";
-import ComingSoon from "../Pages/ComingSoon";
 import AppLayout from "../Components/layout/AppLayout";
 import Home from "../Pages/Home";
 import Practice from "../Pages/Practice";
@@ -21,6 +20,7 @@ import AdminProductNotifications from "../Pages/AdminProductNotifications";
 import AdminLayout from "../Components/layout/AdminLayout";
 import AdminNotifications from "../Pages/AdminNotifications";
 import AdminEmails from "../Pages/AdminEmails";
+import AdminFreeInfinity from "../Pages/AdminFreeInfinity";
 import {
   AdminGroupAnalytics,
   AdminLearnAnalytics,
@@ -61,13 +61,30 @@ import {
 // The book reader brings in the PDF library, so it only loads when opened.
 const BookReader = lazy(() => import("../Pages/BookReader"));
 
+// Round 31 (Sheriff): the installed phone app never shows the landing page.
+// Opened from the Home Screen, it goes straight into Loquiex (log in first if
+// needed). In a normal browser tab the landing page shows as usual.
+function isInstalledApp() {
+  if (typeof window === "undefined") return false;
+  return (
+    (typeof window.matchMedia === "function" &&
+      window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+function LandingOrApp() {
+  return isInstalledApp() ? <Navigate to="/app/home" replace /> : <NewLandingPage />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Round 17 (Sheriff): loquiex.app shows the coming soon page. Other
-          pages still open directly (/login, /app/home, /landingpage, /admin). */}
-      <Route path="/" element={<ComingSoon />} />
-      <Route path="/landingpage" element={<NewLandingPage />} />
+      {/* Round 31 (Sheriff, 2026-11-28): loquiex.app now opens the landing
+          page as the main page. /landingpage still works too. The coming soon
+          page (Pages/ComingSoon.jsx) is kept but no longer shown. */}
+      <Route path="/" element={<LandingOrApp />} />
+      <Route path="/landingpage" element={<LandingOrApp />} />
       <Route path="/welcome" element={<WelcomeIntro />} /> {/* NEW */}
       <Route path="/register" element={<Registration />} />
       <Route path="/ready" element={<ReadyIntro />} /> {/* NEW */}
@@ -90,6 +107,7 @@ export default function AppRoutes() {
         <Route path="subscriptions" element={<AdminSubscriptions />} />
         <Route path="notifications" element={<AdminNotifications />} />
         <Route path="emails" element={<AdminEmails />} />
+        <Route path="free-infinity" element={<AdminFreeInfinity />} />
         <Route
           path="product-notifications"
           element={<AdminProductNotifications />}

@@ -31,15 +31,31 @@ function hasSeenIosInstructions() {
   }
 }
 
+// Round 31 (Sheriff): the button now shows only on the Home tab, so it can
+// mount after the browser's one-time "beforeinstallprompt" event. Catch that
+// event as soon as the app loads and keep it until the button needs it.
+let earlyPrompt = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    earlyPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    earlyPrompt = null;
+  });
+}
+
 export default function InstallAppButton() {
-  const deferredPrompt = useRef(null);
+  const deferredPrompt = useRef(earlyPrompt);
   const triggerRef = useRef(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const wasInstructionsOpen = useRef(false);
   const [iosDevice] = useState(isIosDevice);
   const [installed, setInstalled] = useState(isStandalone);
-  const [nativePromptAvailable, setNativePromptAvailable] = useState(false);
+  const [nativePromptAvailable, setNativePromptAvailable] = useState(
+    () => Boolean(earlyPrompt),
+  );
   const [showIosInstructions, setShowIosInstructions] = useState(false);
   const [installPromptDismissed, setInstallPromptDismissed] = useState(
     hasSeenIosInstructions,
@@ -63,6 +79,7 @@ export default function InstallAppButton() {
     const handleBeforeInstallPrompt = (event) => {
       event.preventDefault();
       deferredPrompt.current = event;
+      earlyPrompt = event;
       setNativePromptAvailable(true);
     };
 
@@ -169,6 +186,7 @@ export default function InstallAppButton() {
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
       deferredPrompt.current = null;
+      earlyPrompt = null;
       setNativePromptAvailable(false);
 
       if (choice.outcome === "accepted") {

@@ -84,12 +84,20 @@ function NavigationSplash() {
   );
 }
 
+// Round 31 (Sheriff, 2026-11-28): Install App shows only to signed-in members,
+// on the Home tab (not on the landing page). /app/home is behind login.
+function InstallOnHome() {
+  const { pathname } = useLocation();
+  if (pathname !== "/app/home") return null;
+  return <InstallAppButton />;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
       <AppRoutes />
-      <InstallAppButton />
+      <InstallOnHome />
       <NavigationSplash />
     </BrowserRouter>
   );

@@ -14,6 +14,7 @@ import {
   LogOut,
   Mail,
   MessageSquareQuote,
+  Infinity as InfinityIcon,
 } from "lucide-react";
 import api, { getAdminKey, setAdminKey } from "../../api/axios";
 import "./AdminLayout.css";
@@ -40,6 +41,7 @@ const ADMIN_GROUPS = [
       { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
       { to: "/admin/payments", label: "Payments", icon: CreditCard },
       { to: "/admin/subscribers", label: "Email subscribers", icon: Mail },
+      { to: "/admin/free-infinity", label: "Free Infinity", icon: InfinityIcon },
       { to: "/admin/product-notifications", label: "Learn & books", icon: BellRing },
     ],
   },

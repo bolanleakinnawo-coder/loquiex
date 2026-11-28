@@ -491,6 +491,14 @@ router.post("/signup", signupLimiter, handleProfilePhotoUpload, async (req, res)
       emailVerifiedAt: new Date(),
     });
     await SignupCode.deleteOne({ _id: codeRow._id }).catch(() => {});
+    // Round 31: emails on the Admin > Free Infinity list get Infinity.
+    try {
+      await require("../services/freeInfinity").applyOnSignup(newUser.email);
+      const fresh = await User.findById(newUser._id);
+      if (fresh) Object.assign(newUser, { plan: fresh.plan, planExpiresAt: fresh.planExpiresAt, planStartedAt: fresh.planStartedAt });
+    } catch (err) {
+      console.error("Free Infinity at sign up failed:", err);
+    }
 
     const token = generateToken(newUser);
     // Round 14: the automatic Welcome email.
