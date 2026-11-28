@@ -49,7 +49,16 @@ async function iceServers() {
           : body.iceServers
             ? [body.iceServers]
             : [];
-        if (list.length) return list;
+        // Browsers block port 53, so drop those addresses (they only slow
+        // the connection down while the browser waits on them).
+        const usable = list
+          .map((server) => {
+            const urls = (Array.isArray(server.urls) ? server.urls : [server.urls])
+              .filter((u) => typeof u === "string" && !/:53(\?|$)/.test(u));
+            return { ...server, urls };
+          })
+          .filter((server) => server.urls.length);
+        if (usable.length) return usable;
       } else {
         console.error("Cloudflare TURN", res.status, await res.text());
       }

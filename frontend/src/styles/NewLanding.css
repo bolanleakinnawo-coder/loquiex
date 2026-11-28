@@ -1259,3 +1259,173 @@
 .nl-st-card.is-cream .nl-faq p {
   color: #4a4a40;
 }
+
+/* The Loquiex experience heading on phone: two lines, "So, how do you
+   actually" / "become a better communicator?" (Sheriff, 2026-11-28). */
+@media (max-width: 600px) {
+  .nl-exp-h2 {
+    font-size: min(28px, calc((100vw - 32px) / 15.5));
+  }
+
+  .nl-exp-h2 span {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+/* Hero title on phone: bigger, each sentence on two lines (Sheriff,
+   2026-11-28, replaces the one-line-each size). */
+@media (max-width: 600px) {
+  .nl-hero .nl-h1 {
+    font-size: min(46px, calc((100vw - 32px) / 8.6));
+    line-height: 1.08;
+  }
+
+  .nl-hero .nl-h1 span {
+    white-space: normal;
+  }
+}
+
+/* FAQ section on its own, off-white (Sheriff, 2026-11-28). */
+.nl-faq-sec .nl-tag {
+  border-color: rgba(26, 27, 24, 0.25);
+  color: #4a4a40;
+}
+
+.nl-faq-sec .nl-faq {
+  border-color: rgba(26, 27, 24, 0.16);
+}
+
+.nl-faq-sec .nl-faq summary {
+  color: #1a1b18;
+}
+
+.nl-faq-sec .nl-faq summary svg {
+  color: var(--olive-primary);
+}
+
+.nl-faq-sec .nl-faq p {
+  color: #4a4a40;
+}
+
+/* "A Few Questions You May Have" (Sheriff, 2026-11-28): like the earlier
+   design, every question in bold with its answer shown under it. */
+.nl-faq-sec {
+  text-align: left;
+}
+
+.nl-qa-head,
+.nl-qa {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.nl-qa-head .nl-eyebrow {
+  color: var(--olive-primary);
+}
+
+.nl-qa-head .nl-h2 {
+  margin-bottom: 24px;
+}
+
+.nl-qa {
+  border-top: 1px solid rgba(26, 27, 24, 0.16);
+}
+
+.nl-qa-item {
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(26, 27, 24, 0.16);
+}
+
+.nl-qa-item h3 {
+  margin-bottom: 10px;
+  color: #1a1b18;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.nl-qa-item p {
+  color: #4a4a40;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (min-width: 1024px) {
+  .nl-qa-item {
+    padding: 26px 0;
+  }
+
+  .nl-qa-item h3 {
+    font-size: 19px;
+  }
+
+  .nl-qa-item p {
+    font-size: 16px;
+  }
+}
+
+/* Coming soon on the sage card (Sheriff, 2026-11-28). */
+.nl-st-card.is-olive .nl-ic {
+  background: rgba(14, 15, 17, 0.28);
+  color: var(--text-primary);
+}
+
+.nl-st-card.is-olive .nl-soon {
+  border-color: rgba(241, 236, 222, 0.4);
+  color: var(--text-primary);
+}
+
+/* Hero title on phone: one flowing title that wraps naturally, cream then
+   sage, like the earlier version (Sheriff, 2026-11-28; replaces two lines
+   per sentence). */
+@media (max-width: 600px) {
+  .nl-hero .nl-h1 {
+    font-size: min(40px, calc((100vw - 32px) / 10));
+    line-height: 1.1;
+  }
+
+  .nl-hero .nl-h1 span {
+    display: inline;
+    white-space: normal;
+  }
+}
+
+/* Solo practice items smaller, so they don't compete with the heading
+   (Sheriff, 2026-11-28). */
+.nl-list-sm .nl-item {
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.nl-list-sm .nl-item b {
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.nl-st .nl-list-sm .nl-meta {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.nl-list-sm .nl-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.nl-list-sm .nl-ic svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Hero video in the picture frame (Sheriff, 2026-11-28). */
+.nl-hero-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 830;
+  border-radius: 14px;
+  background: var(--bg-primary);
+}

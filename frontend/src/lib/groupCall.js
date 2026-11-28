@@ -94,6 +94,40 @@ export function watchRooms(onRooms, onConnection) {
 
 const SPEAKING_LEVEL = 0.035;
 
+// Round 29 (big calls): waits until the browser has found its network
+// addresses (at most 2 seconds), so the offer sent to Cloudflare has them.
+function iceGathered(pc) {
+  if (pc.iceGatheringState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      pc.removeEventListener("icegatheringstatechange", check);
+      resolve();
+    };
+    const check = () => {
+      if (pc.iceGatheringState === "complete") done();
+    };
+    const timer = setTimeout(done, 2000);
+    pc.addEventListener("icegatheringstatechange", check);
+  });
+}
+
+// Round 29: turns on Opus DTX (almost no data while someone is silent).
+function withDtx(sdp) {
+  const pt = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp || "")?.[1];
+  if (!pt) return sdp;
+  const fmtp = new RegExp(`a=fmtp:${pt} ([^\r\n]*)`);
+  if (fmtp.test(sdp)) {
+    return sdp.replace(fmtp, (line, params) =>
+      /usedtx=/.test(params) ? line : `${line};usedtx=1`,
+    );
+  }
+  return sdp.replace(
+    new RegExp(`(a=rtpmap:${pt} [^\r\n]*\r?\n)`),
+    `$1a=fmtp:${pt} usedtx=1\r\n`,
+  );
+}
+
 // One live call. `onChange(snapshot)` runs whenever anything changes.
 export class GroupCall {
   constructor(onChange) {
@@ -133,7 +167,9 @@ export class GroupCall {
         connection:
           m.userId === this.selfId
             ? "connected"
-            : this.peers.get(m.userId)?.state || "connecting",
+            : this.room?.sfu
+              ? this.sfu?.state || "connecting"
+              : this.peers.get(m.userId)?.state || "connecting",
       })),
       muted: this.muted,
       hand: this.hand,
@@ -188,6 +224,8 @@ export class GroupCall {
     }
     this.localStream = result.stream;
     const track = result.stream.getAudioTracks()[0];
+    // Round 29 (big call): start sharing the voice through Cloudflare.
+    if (this.room?.sfu && this.sfu && !this.sfu.pub) this.sfuPublish();
     // Every connection already has an audio slot, so the new track simply
     // starts flowing: no reconnecting needed.
     for (const peer of this.peers.values()) {
@@ -271,6 +309,11 @@ export class GroupCall {
     this.keepAwake();
 
     if (this.muted) this.sendState({ muted: true });
+    // Round 29: big calls go through Cloudflare instead of phone to phone.
+    if (this.room.sfu) {
+      this.sfuStart();
+      return;
+    }
     // We joined last, so we start a connection to everyone already here.
     for (const other of reply.others) this.connectTo(other.userId, true);
   }
@@ -278,17 +321,20 @@ export class GroupCall {
   bindSocket() {
     this.on("group:member-joined", ({ member }) => {
       this.members.set(member.userId, member);
+      this.sfuSync();
       this.emit();
       // They'll call us; get ready for their offer.
     });
     this.on("group:member-left", ({ userId }) => {
       this.members.delete(userId);
       this.dropPeer(userId);
+      this.sfuSync();
       this.emit();
     });
     this.on("group:member-updated", ({ member }) => {
       if (this.members.has(member.userId)) {
         this.members.set(member.userId, member);
+        this.sfuSync();
         this.emit();
       }
     });
@@ -321,6 +367,7 @@ export class GroupCall {
     if (this.status !== "live" || !this.room || this.rejoining) return;
     this.rejoining = true;
     for (const id of [...this.peers.keys()]) this.dropPeer(id);
+    this.sfuStop();
     const { id, mode, topic, categoryId, categoryTitle, prompt, code } =
       this.room;
     this.enterRoom({
@@ -379,12 +426,14 @@ export class GroupCall {
         this.socket.connect();
         return;
       }
-      const broken = [...this.peers.values()].some(
-        (p) => p.state !== "connected",
-      );
-      const missing = [...this.members.keys()].some(
-        (id) => id !== this.selfId && !this.peers.has(id),
-      );
+      const broken = this.room?.sfu
+        ? this.sfuBroken()
+        : [...this.peers.values()].some((p) => p.state !== "connected");
+      const missing =
+        !this.room?.sfu &&
+        [...this.members.keys()].some(
+          (id) => id !== this.selfId && !this.peers.has(id),
+        );
       if (broken || missing || hiddenFor > 20000) this.rejoin();
       else this.resumeAudio();
     };
@@ -414,6 +463,7 @@ export class GroupCall {
     for (const peer of this.peers.values()) {
       peer.transceiver?.sender?.replaceTrack(fresh).catch(() => {});
     }
+    this.sfu?.pubTransceiver?.sender?.replaceTrack(fresh).catch(() => {});
     this.meter(this.selfIdOrLocal(), result.stream);
     this.emit();
   }
@@ -582,6 +632,7 @@ export class GroupCall {
   resumeAudio() {
     this.audioCtx?.resume?.();
     for (const peer of this.peers.values()) peer.audio?.play().catch(() => {});
+    for (const p of this.sfu?.pulled.values() || []) p.audio?.play().catch(() => {});
     this.audioBlocked = false;
     this.emit();
   }
@@ -635,6 +686,287 @@ export class GroupCall {
     this.meters.get(userId)?.stop();
     this.meters.delete(userId);
     this.speaking.delete(userId);
+  }
+
+  // ---- Round 29: big calls (room.sfu) --------------------------------------
+  // Each member sends their voice once to Cloudflare (the "pub" connection)
+  // and hears the others through one more connection ("sub"). Only people
+  // with their mic on are heard: someone who stays muted for a while is
+  // dropped from the sub connection and added back when they unmute. That
+  // keeps phones and data use light when 100+ people are in the call.
+
+  sfuStart() {
+    this.sfuStop();
+    this.sfu = {
+      pub: null,
+      pubTransceiver: null,
+      sub: null,
+      fresh: true,
+      pulled: new Map(), // userId -> { mid, track, audio }
+      midOwner: new Map(), // mid -> userId
+      mutedSince: new Map(), // userId -> time they were last heard
+      queue: Promise.resolve(),
+      timer: null,
+      state: this.localStream ? "connecting" : "connected",
+    };
+    if (this.localStream) this.sfuPublish();
+    this.sfuSync();
+  }
+
+  sfuStop() {
+    const s = this.sfu;
+    if (!s) return;
+    this.sfu = null;
+    clearTimeout(s.timer);
+    clearTimeout(s.laterTimer);
+    for (const userId of [...s.pulled.keys()]) this.sfuForget(s, userId);
+    for (const pc of [s.pub, s.sub]) {
+      if (!pc) continue;
+      pc.onconnectionstatechange = null;
+      pc.ontrack = null;
+      pc.close();
+    }
+  }
+
+  sfuBroken() {
+    const s = this.sfu;
+    if (!s) return true;
+    return [s.pub, s.sub].some(
+      (pc) =>
+        pc && ["failed", "disconnected", "closed"].includes(pc.connectionState),
+    );
+  }
+
+  sfuWatch(s, pc) {
+    pc.onconnectionstatechange = () => {
+      if (this.sfu !== s) return;
+      const states = [s.pub, s.sub].filter(Boolean).map((p) => p.connectionState);
+      s.state = states.includes("failed")
+        ? "failed"
+        : states.every((st) => st === "connected")
+          ? "connected"
+          : "connecting";
+      this.emit();
+      // A link broke for good: rebuild the call connection once it's back.
+      if (pc.connectionState === "failed" && this.status === "live") {
+        const now = Date.now();
+        if (!this.sfuRetryAt || now - this.sfuRetryAt > 15000) {
+          this.sfuRetryAt = now;
+          this.rejoin();
+        }
+      }
+    };
+  }
+
+  // Runs one change to the sub connection at a time.
+  sfuQueue(s, task) {
+    s.queue = s.queue.then(task).catch((err) => {
+      console.error("group call (big)", err);
+      if (this.sfu === s) this.sfuResetSub(s);
+    });
+    return s.queue;
+  }
+
+  async sfuPublish() {
+    const s = this.sfu;
+    const track = this.localStream?.getAudioTracks()[0];
+    if (!s || s.pub || !track) return;
+    const pc = new RTCPeerConnection({
+      iceServers: this.iceServers,
+      bundlePolicy: "max-bundle",
+    });
+    s.pub = pc;
+    s.state = "connecting";
+    this.sfuWatch(s, pc);
+    try {
+      s.pubTransceiver = pc.addTransceiver(track, { direction: "sendonly" });
+      await pc.setLocalDescription(await pc.createOffer());
+      await iceGathered(pc);
+      let reply = null;
+      for (let tries = 0; tries < 2 && this.sfu === s; tries += 1) {
+        reply = await groupRequest("group:sfu-publish", {
+          sdp: pc.localDescription.sdp,
+          mid: s.pubTransceiver.mid,
+        });
+        if (reply?.ok) break;
+      }
+      if (this.sfu !== s) return;
+      if (!reply?.ok) throw new Error(reply?.error || "publish failed");
+      // Opus "DTX": send almost nothing while the speaker is silent.
+      await pc.setRemoteDescription({ type: "answer", sdp: withDtx(reply.sdp) });
+    } catch (err) {
+      console.error("group call (big) mic", err);
+      if (this.sfu === s) {
+        s.state = "failed";
+        this.emit();
+      }
+    }
+  }
+
+  // Works out whose voice to hear, a moment after anything changes.
+  sfuSync() {
+    const s = this.sfu;
+    if (!s || !this.room?.sfu) return;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => this.sfuQueue(s, () => this.sfuReconcile(s)), 250);
+  }
+
+  async sfuReconcile(s) {
+    if (this.sfu !== s || this.status !== "live") return;
+    const KEEP_MUTED_MS = 20000;
+    const now = Date.now();
+    const drop = [];
+    let later = Infinity;
+    for (const [userId, p] of s.pulled) {
+      const m = this.members.get(userId);
+      if (!m || m.track !== p.track) {
+        drop.push(userId);
+      } else if (m.muted || m.away) {
+        const since = s.mutedSince.get(userId) || now;
+        s.mutedSince.set(userId, since);
+        if (now - since >= KEEP_MUTED_MS) drop.push(userId);
+        else later = Math.min(later, since + KEEP_MUTED_MS - now);
+      } else {
+        s.mutedSince.delete(userId);
+      }
+    }
+    if (drop.length && s.sub) await this.sfuClose(s, drop);
+
+    const add = [...this.members.values()]
+      .filter(
+        (m) =>
+          m.userId !== this.selfId &&
+          m.track &&
+          !m.muted &&
+          !m.away &&
+          !s.pulled.has(m.userId),
+      )
+      .map((m) => m.userId);
+    for (let i = 0; i < add.length && this.sfu === s; i += 64) {
+      await this.sfuPull(s, add.slice(i, i + 64));
+    }
+    if (later !== Infinity && this.sfu === s) {
+      clearTimeout(s.laterTimer);
+      s.laterTimer = setTimeout(() => this.sfuSync(), later + 50);
+    }
+  }
+
+  sfuSubConnection(s) {
+    if (s.sub) return s.sub;
+    const pc = new RTCPeerConnection({
+      iceServers: this.iceServers,
+      bundlePolicy: "max-bundle",
+    });
+    s.sub = pc;
+    this.sfuWatch(s, pc);
+    pc.ontrack = (e) => {
+      const userId = s.midOwner.get(e.transceiver?.mid);
+      const p = userId && s.pulled.get(userId);
+      if (!p || this.sfu !== s) return;
+      if (!p.audio) {
+        p.audio = new Audio();
+        p.audio.autoplay = true;
+        p.audio.setAttribute("playsinline", "");
+      }
+      const stream = new MediaStream([e.track]);
+      p.audio.srcObject = stream;
+      p.audio.play().then(
+        () => {
+          if (this.audioBlocked) {
+            this.audioBlocked = false;
+            this.emit();
+          }
+        },
+        () => {
+          this.audioBlocked = true;
+          this.emit();
+        },
+      );
+      this.meter(userId, stream);
+    };
+    return pc;
+  }
+
+  async sfuPull(s, userIds) {
+    const pc = this.sfuSubConnection(s);
+    const fresh = s.fresh;
+    const reply = await groupRequest("group:sfu-pull", { userIds, fresh });
+    if (this.sfu !== s) return;
+    if (!reply?.ok) throw new Error(reply?.error || "pull failed");
+    s.fresh = false;
+    for (const t of reply.tracks || []) {
+      s.midOwner.set(t.mid, t.userId);
+      s.pulled.set(t.userId, { mid: t.mid, track: t.track, audio: null });
+    }
+    if (!reply.sdp || reply.renegotiate === false) return;
+    await pc.setRemoteDescription({ type: "offer", sdp: reply.sdp });
+    await pc.setLocalDescription(await pc.createAnswer());
+    if (fresh) await iceGathered(pc);
+    const done = await groupRequest("group:sfu-answer", {
+      sdp: pc.localDescription.sdp,
+    });
+    if (!done?.ok && this.sfu === s) throw new Error("answer failed");
+  }
+
+  async sfuClose(s, userIds) {
+    const pc = s.sub;
+    const mids = [];
+    for (const userId of userIds) {
+      const p = s.pulled.get(userId);
+      if (p) mids.push(p.mid);
+      this.sfuForget(s, userId);
+    }
+    if (!mids.length) return;
+    // The first slot carries the whole connection (BUNDLE): pausing it
+    // instead of removing it avoids a short drop in everyone's sound.
+    const tag = /a=group:BUNDLE ([^\s]+)/.exec(
+      pc.currentLocalDescription?.sdp || "",
+    )?.[1];
+    for (const t of pc.getTransceivers()) {
+      if (!mids.includes(t.mid) || t.stopped) continue;
+      if (t.mid === tag || !t.stop) t.direction = "inactive";
+      else t.stop();
+    }
+    await pc.setLocalDescription(await pc.createOffer());
+    const reply = await groupRequest("group:sfu-close", {
+      mids,
+      sdp: pc.localDescription.sdp,
+    });
+    if (this.sfu !== s) return;
+    if (!reply?.ok || !reply.sdp) throw new Error("close failed");
+    await pc.setRemoteDescription({ type: "answer", sdp: reply.sdp });
+  }
+
+  // Stops playing one member's voice (their slot is closed separately).
+  sfuForget(s, userId) {
+    const p = s.pulled.get(userId);
+    s.pulled.delete(userId);
+    s.mutedSince.delete(userId);
+    if (p) {
+      s.midOwner.delete(p.mid);
+      if (p.audio) {
+        p.audio.pause();
+        p.audio.srcObject = null;
+      }
+    }
+    this.meters.get(userId)?.stop();
+    this.meters.delete(userId);
+    this.speaking.delete(userId);
+  }
+
+  // Something went wrong on the listening connection: start it again from
+  // scratch with a new one (the next sync hears everyone again).
+  sfuResetSub(s) {
+    for (const userId of [...s.pulled.keys()]) this.sfuForget(s, userId);
+    if (s.sub) {
+      s.sub.onconnectionstatechange = null;
+      s.sub.ontrack = null;
+      s.sub.close();
+    }
+    s.sub = null;
+    s.fresh = true;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => this.sfuSync(), 2000);
   }
 
   sendState(state) {
@@ -704,6 +1036,7 @@ export class GroupCall {
       // Optional.
     }
     for (const id of [...this.peers.keys()]) this.dropPeer(id);
+    this.sfuStop();
     for (const m of this.meters.values()) m.stop();
     this.meters.clear();
     for (const [event, fn] of this.handlers) {

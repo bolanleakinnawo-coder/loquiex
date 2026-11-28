@@ -6,7 +6,7 @@
 // Pictures are real Loquiex screens (assets/landing-app/), Sheriff 2026-11-27.
 // The older landing page (Pages/LandingPage.jsx) is still kept, unrouted.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -15,17 +15,18 @@ import {
   BookOpen,
   Menu,
   MessagesSquare,
-  Plus,
+  Sparkles,
   Trophy,
   Users,
   X,
 } from "lucide-react";
 
 import brandLogo from "../assets/landing/loquiex-logo.png";
-import shotHome from "../assets/landing-app/home-desktop.webp";
+import heroVideo from "../assets/landing-app/hero-demo.mp4";
+import heroPoster from "../assets/landing-app/hero-demo-poster.webp";
 import shotSolo from "../assets/landing-app/solo-practice-desktop.webp";
 import shotFeedback from "../assets/landing-app/feedback-desktop.webp";
-import shotCall from "../assets/landing-app/group-practice-desktop.webp";
+import shotCall from "../assets/landing-app/group-call-desktop.webp";
 import shotWord from "../assets/landing-app/word-of-the-day.webp";
 import shotWin from "../assets/landing-app/share-a-win.webp";
 import shotLeader from "../assets/landing-app/leaderboard.webp";
@@ -38,7 +39,7 @@ const NAV_LINKS = [
   { label: "The platform", href: "#platform" },
   { label: "How it works", href: "#how-it-works" },
   { label: "Plans", href: "#plans" },
-  { label: "FAQs", href: "#faqs" },
+  { label: "Questions", href: "#faqs" },
 ];
 
 const MORE = [
@@ -110,7 +111,7 @@ const FAQS = [
 ];
 
 const FOOTER_SUPPORT = [
-  { label: "FAQs", href: "#faqs" },
+  { label: "Questions", href: "#faqs" },
   { label: "Contact", href: "/app/help" },
   { label: "Privacy policy", href: "#privacy-policy" },
   { label: "Terms and conditions", href: "#terms-and-conditions" },
@@ -123,18 +124,6 @@ function hasToken() {
   } catch {
     return false;
   }
-}
-
-function Faq({ q, a }) {
-  return (
-    <details className="nl-faq">
-      <summary>
-        {q}
-        <Plus size={18} aria-hidden="true" />
-      </summary>
-      <p>{a}</p>
-    </details>
-  );
 }
 
 // One numbered step of "How Loquiex works". Cards alternate dark and sage
@@ -150,7 +139,7 @@ function Step({ id, n, olive, cream, wide, label, title, lead, picture, pictureA
       <div className={`nl-st-card${olive ? " is-olive" : ""}${cream ? " is-cream" : ""}${two ? " has-pic" : ""}`}>
         <div className="nl-st-words">
           <p className="nl-st-eyebrow">
-            Step {n} · {label}
+            {label}
           </p>
           <h3 className="nl-st-title">{title}</h3>
           {lead && <p className="nl-st-lead">{lead}</p>}
@@ -189,6 +178,35 @@ function useReveal() {
     items.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+}
+
+// Hero: Sheriff's screen recording of Loquiex, playing on a loop inside the
+// same frame the Home picture had (Sheriff, 2026-11-28). Muted and inline so
+// phones (iPhone included) play it by themselves.
+function HeroVideo() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    const playing = video.play();
+    if (playing?.catch) playing.catch(() => {});
+  }, []);
+  return (
+    <div className="nl-shot-wide nl-hero-video">
+      <video
+        ref={ref}
+        src={heroVideo}
+        poster={heroPoster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label="Loquiex in action: choosing a level, spinning the jar and practising"
+      />
+    </div>
+  );
 }
 
 export default function NewLandingPage() {
@@ -288,7 +306,7 @@ export default function NewLandingPage() {
               Your voice has room to grow
             </span>
             <h1 className="nl-h1">
-              <span>You have so much to say.</span>
+              <span>You have so much to say.</span>{" "}
               <span className="nl-h1-olive">Let's help you say it well.</span>
             </h1>
             <p className="nl-lead nl-hero-lead">
@@ -299,9 +317,7 @@ export default function NewLandingPage() {
               Start practising <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
             </div>
-            <div className="nl-shot-wide">
-              <img src={shotHome} alt="The Loquiex Home screen: today's practice, word of the day and recent practices" />
-            </div>
+            <HeroVideo />
           </div>
         </section>
 
@@ -309,8 +325,9 @@ export default function NewLandingPage() {
         <section className="nl-sec nl-cream" id="platform">
           <div className="lp-wrap nl-head">
             <p className="nl-eyebrow">The Loquiex experience</p>
-            <h2 className="nl-h2">
-              So, how do you actually become a better communicator?
+            <h2 className="nl-h2 nl-exp-h2">
+              <span>So, how do you actually</span>{" "}
+              <span>become a better communicator?</span>
             </h2>
             <p className="nl-lead">
               You learn, you practise, you make mistakes, you get feedback and
@@ -343,7 +360,18 @@ export default function NewLandingPage() {
                 picture={shotSolo}
                 pictureAlt="Practice Time in Loquiex: Spin the Jar, Research Mode and Yap Mode"
               >
-                <div className="nl-list">
+                <div className="nl-list nl-list-sm">
+                  <div className="nl-item">
+                    <span className="nl-ic">
+                      <Sparkles size={20} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <b>Spin The Jar</b>
+                      <span className="nl-meta">
+                        Pick a topic and challenge yourself to speak on the spot
+                      </span>
+                    </div>
+                  </div>
                   <div className="nl-item">
                     <span className="nl-ic">
                       <MessagesSquare size={20} aria-hidden="true" />
@@ -386,7 +414,7 @@ export default function NewLandingPage() {
                 title="Better conversations happen together."
                 lead="Practise with other people, exchange perspectives and learn to express yourself in a group setting."
                 picture={shotCall}
-                pictureAlt="Practice Together: Loquiex group practice with live calls"
+                pictureAlt="A Loquiex group practice call with a discussion prompt"
               />
 
               <Step
@@ -428,40 +456,8 @@ export default function NewLandingPage() {
               />
 
               <Step
-                id="plans"
                 n="06"
                 olive
-                wide
-                label="Membership"
-                title="Find the membership that works for you."
-                lead="Start with free practice or get more access to AI feedback and group practice with a paid membership."
-              >
-                <div className="lp-plans nl-plans">
-                  {PLANS.map((p, i) => (
-                    <article
-                      key={p.id}
-                      className={`lp-plan ${p.featured ? "lp-plan-featured" : ""} ${p.dark ? "lp-plan-dark" : ""}`}
-                      data-reveal
-                      style={{ "--d": `${i * 100}ms` }}
-                    >
-                      {p.pill && <span className="lp-pill lp-pill-sm">{p.pill}</span>}
-                      <h3 className="lp-h4">{p.name}</h3>
-                      <p className="lp-small">{p.tagline}</p>
-                      <ul className="lp-plan-list lp-plan-bullets">
-                        {p.features.map((pt) => (
-                          <li key={pt}>{pt}</li>
-                        ))}
-                      </ul>
-                      <Link className="lp-btn lp-btn-block" to={planTo}>
-                        Explore plan
-                      </Link>
-                    </article>
-                  ))}
-                </div>
-              </Step>
-
-              <Step
-                n="07"
                 label="Coming soon"
                 title="We're building more for you."
                 lead="More opportunities to learn and grow as a communicator are on the way."
@@ -492,14 +488,64 @@ export default function NewLandingPage() {
                 </div>
               </Step>
 
-              <Step id="faqs" n="08" cream wide label="FAQ" title="Frequently asked questions.">
-                <div className="nl-faqs">
-                  {FAQS.map((f) => (
-                    <Faq key={f.q} q={f.q} a={f.a} />
-                  ))}
-                </div>
-              </Step>
+
             </ol>
+          </div>
+        </section>
+
+        {/* ---------- Membership: on its own after the steps (Sheriff,
+            2026-11-28) ---------- */}
+        <section className="nl-sec nl-alt" id="plans">
+          <div className="lp-wrap">
+            <div className="nl-head" data-reveal>
+              <span className="nl-tag">Membership</span>
+              <h2 className="nl-h2">Find the membership that works for you.</h2>
+              <p className="nl-lead">
+                Start with free practice or get more access to AI feedback and
+                group practice with a paid membership.
+              </p>
+            </div>
+            <div className="lp-plans nl-plans">
+              {PLANS.map((p, i) => (
+                <article
+                  key={p.id}
+                  className={`lp-plan ${p.featured ? "lp-plan-featured" : ""} ${p.dark ? "lp-plan-dark" : ""}`}
+                  data-reveal
+                  style={{ "--d": `${i * 100}ms` }}
+                >
+                  {p.pill && <span className="lp-pill lp-pill-sm">{p.pill}</span>}
+                  <h3 className="lp-h4">{p.name}</h3>
+                  <p className="lp-small">{p.tagline}</p>
+                  <ul className="lp-plan-list lp-plan-bullets">
+                    {p.features.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                  <Link className="lp-btn lp-btn-block" to={planTo}>
+                    Explore plan
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Questions: on its own after the steps, off-white, every answer
+            shown (Sheriff, 2026-11-28) ---------- */}
+        <section className="nl-sec nl-cream nl-faq-sec" id="faqs">
+          <div className="lp-wrap">
+            <div className="nl-qa-head" data-reveal>
+              <p className="nl-eyebrow">Need to know more?</p>
+              <h2 className="nl-h2">A Few Questions You May Have</h2>
+            </div>
+            <div className="nl-qa" data-reveal>
+              {FAQS.map((f) => (
+                <div key={f.q} className="nl-qa-item">
+                  <h3>{f.q}</h3>
+                  <p>{f.a}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -529,7 +575,6 @@ export default function NewLandingPage() {
               <a href="#top" className="lp-logo" aria-label="Loquiex home">
                 <img src={brandLogo} alt="Loquiex" />
               </a>
-              <p className="lp-small">Learn it. Practise it. Use it.</p>
             </div>
             <div className="lp-footer-cols">
               <div>

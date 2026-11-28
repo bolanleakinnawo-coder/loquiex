@@ -25,6 +25,10 @@
 //   group:signal     { to, data }            WebRTC offer/answer/candidate
 //   group:state      { muted?, hand? }
 //   group:prompt     { prompt, categoryId?, categoryTitle? }  host only
+//   group:sfu-publish { sdp, mid }        round 29, big calls only (room.sfu):
+//   group:sfu-pull    { userIds, fresh? }  share my voice / hear others /
+//   group:sfu-answer  { sdp }              answer / stop hearing, all through
+//   group:sfu-close   { mids, sdp }        Cloudflare (services/cloudflareSfu.js)
 // Server -> app:
 //   group:rooms            open rooms (lobby)
 //   group:member-joined    { member }
@@ -41,15 +45,23 @@ const User = require("../MODELS/User");
 const ScheduledPractice = require("../MODELS/ScheduledPractice");
 const { hasGroupPractice, limitsFor } = require("../utils/plans");
 const { summarise, addMinutes, pruneOld } = require("../utils/groupUsage");
+const sfu = require("./cloudflareSfu");
 
 const MAX_MEMBERS = Math.max(2, Number(process.env.GROUP_ROOM_MAX) || 6);
 // "Unlimited" seats (Infinity hosts). Calls are peer-to-peer, so every phone
 // sends audio to every other phone; past about 10-12 people that gets too
-// heavy for phones. GROUP_ROOM_MAX_UNLIMITED sets the technical ceiling. True
-// unlimited rooms need a media server (SFU).
+// heavy for phones. GROUP_ROOM_MAX_UNLIMITED sets the technical ceiling when
+// Cloudflare Realtime SFU isn't set up (round 29, see SFU_MAX below).
 const UNLIMITED_MAX = Math.max(
   MAX_MEMBERS,
   Number(process.env.GROUP_ROOM_MAX_UNLIMITED) || 12,
+);
+// Round 29: with Cloudflare Realtime SFU set up (see services/cloudflareSfu.js)
+// "Unlimited" rooms go through Cloudflare instead, and hold up to
+// GROUP_ROOM_MAX_SFU people (default 200). Without it, the limit above stays.
+const SFU_MAX = Math.max(
+  UNLIMITED_MAX,
+  Number(process.env.GROUP_ROOM_MAX_SFU) || 200,
 );
 const TOPIC_MAX = 60;
 const MINUTE_MS = 60 * 1000;
@@ -217,6 +229,9 @@ function publicMember(m) {
     hand: m.hand,
     away: Boolean(m.away),
     joinedAt: m.joinedAt,
+    // Round 29 (big calls): the name of this member's voice on Cloudflare,
+    // "" until they share it. Changes when they reconnect.
+    track: m.sfu?.trackName || "",
   };
 }
 
@@ -238,6 +253,8 @@ function publicRoom(room) {
     createdAt: room.createdAt,
     max: room.max || MAX_MEMBERS,
     unlimited: Boolean(room.unlimited),
+    // Round 29: true = voices go through Cloudflare (big call).
+    sfu: Boolean(room.sfu),
     members: [...room.members.values()].map(publicMember),
   };
 }
@@ -484,12 +501,15 @@ function registerGroupHandlers(socket) {
         // The host picks how many seats (2 up to the server limit).
         // Capped by the host's plan (Bloom 2, Flourish 6; round 10).
         max: unlimited
-          ? UNLIMITED_MAX
+          ? sfu.sfuReady()
+            ? SFU_MAX
+            : UNLIMITED_MAX
           : Math.min(
               seatCount(settings.max),
               limitsFor(access.user).maxSeats || MAX_MEMBERS,
             ),
         unlimited,
+        sfu: unlimited && sfu.sfuReady(),
         mode,
         topic,
         scheduledId: planned ? String(planned._id) : "",
@@ -621,6 +641,107 @@ function registerGroupHandlers(socket) {
       from: userId,
       data: payload.data,
     });
+  });
+
+  // ---- Round 29: big calls through Cloudflare (rooms with sfu: true) ----
+  // The app's own member record in an SFU room, or null.
+  const sfuMember = () => {
+    const m = memberships.get(userId);
+    const room = m && m.socketId === socket.id ? rooms.get(m.roomId) : null;
+    const member = room?.members.get(userId);
+    return room?.sfu && member ? { room, member } : null;
+  };
+  const sfuFail = (ack, err) => {
+    console.error("Cloudflare SFU:", err.message);
+    if (typeof ack === "function") ack({ ok: false, error: "sfu" });
+  };
+
+  // Share my voice: { sdp, mid } (an offer with one send-only audio slot).
+  socket.on("group:sfu-publish", async (payload, ack) => {
+    const here = sfuMember();
+    if (!here || typeof payload?.sdp !== "string") return fail(ack, "gone");
+    try {
+      const trackName = `${userId}-${crypto.randomBytes(4).toString("hex")}`;
+      const out = await sfu.publish({
+        sdp: payload.sdp,
+        mid: payload.mid,
+        trackName,
+      });
+      // Still in the same seat?
+      if (here.room.members.get(userId) !== here.member)
+        return fail(ack, "gone");
+      here.member.sfu = { sessionId: out.sessionId, trackName };
+      io.to(`group-room:${here.room.id}`).emit("group:member-updated", {
+        member: publicMember(here.member),
+      });
+      ack?.({ ok: true, sdp: out.sdp, track: trackName });
+    } catch (err) {
+      sfuFail(ack, err);
+    }
+  });
+
+  // Hear some members: { userIds: [...] } (up to 64). Replies with an offer
+  // from Cloudflare and which slot (mid) carries whose voice.
+  socket.on("group:sfu-pull", async (payload, ack) => {
+    const here = sfuMember();
+    if (!here) return fail(ack, "gone");
+    const wanted = (Array.isArray(payload?.userIds) ? payload.userIds : [])
+      .slice(0, 64)
+      .map((id) => here.room.members.get(String(id)))
+      .filter((m) => m && m.userId !== userId && m.sfu);
+    if (!wanted.length) return ack?.({ ok: true, tracks: [] });
+    try {
+      // fresh: the app started a new listening connection (after a problem).
+      if (!here.member.listen || payload?.fresh === true)
+        here.member.listen = await sfu.newSession();
+      const out = await sfu.pull(
+        here.member.listen,
+        wanted.map((m) => m.sfu),
+      );
+      const owner = new Map(wanted.map((m) => [m.sfu.trackName, m.userId]));
+      ack?.({
+        ok: true,
+        sdp: out.sdp,
+        type: out.type,
+        renegotiate: out.renegotiate,
+        tracks: out.tracks
+          .filter((t) => !t.error && owner.has(t.trackName))
+          .map((t) => ({
+            mid: t.mid,
+            userId: owner.get(t.trackName),
+            track: t.trackName,
+          })),
+      });
+    } catch (err) {
+      sfuFail(ack, err);
+    }
+  });
+
+  // The app's answer to a pull offer: { sdp }.
+  socket.on("group:sfu-answer", async (payload, ack) => {
+    const here = sfuMember();
+    if (!here?.member.listen || typeof payload?.sdp !== "string")
+      return fail(ack, "gone");
+    try {
+      await sfu.answer(here.member.listen, payload.sdp);
+      ack?.({ ok: true });
+    } catch (err) {
+      sfuFail(ack, err);
+    }
+  });
+
+  // Stop hearing some slots: { mids: [...], sdp } (the app's new offer).
+  socket.on("group:sfu-close", async (payload, ack) => {
+    const here = sfuMember();
+    const mids = Array.isArray(payload?.mids) ? payload.mids.slice(0, 64) : [];
+    if (!here?.member.listen || !mids.length || typeof payload?.sdp !== "string")
+      return fail(ack, "gone");
+    try {
+      const out = await sfu.close(here.member.listen, mids, payload.sdp);
+      ack?.({ ok: true, sdp: out.sdp });
+    } catch (err) {
+      sfuFail(ack, err);
+    }
   });
 
   socket.on("group:state", (payload) => {
