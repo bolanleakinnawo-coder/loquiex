@@ -15,7 +15,7 @@ const WORDS = {
   trial_ended: ["{name}", "{date}", "{time}", "{support}"],
   sub_confirmed: ["{name}", "{plan}", "{date}", "{renewal}", "{start}", "{method}", "{support}"],
   payment_success: ["{name}", "{item}", "{amount}", "{reference}", "{date}", "{renewal}", "{start}", "{method}", "{support}"],
-  payment_failed: ["{name}", "{item}", "{amount}", "{reference}", "{support}"],
+  payment_failed: ["{name}", "{item}", "{amount}", "{reference}", "{date}", "{support}"],
   sub_expiring: ["{name}", "{plan}", "{date}", "{support}"],
   sub_expired: ["{name}", "{plan}", "{date}", "{support}"],
   account_deleted: ["{name}", "{support}"],
@@ -39,7 +39,11 @@ function EmailCard({ email, onSaved }) {
     try {
       const { data } = await api.put(`/api/admin/emails/${email.key}`, patch);
       onSaved(data.email);
-      if (!("enabled" in patch)) setNote("Saved.");
+      if (!("enabled" in patch)) {
+        setNote("Saved.");
+        // Round 32 (Sheriff): the email closes after saving.
+        setOpen(false);
+      }
     } catch (err) {
       setNote(err.response?.data?.message || "Could not save.");
     } finally {

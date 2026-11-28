@@ -8,7 +8,8 @@
 //   {plan}      the plan, e.g. "Loquiex Bloom"
 //   {amount}    the amount paid, e.g. "₦6,800"
 //   {reference} the payment reference
-//   {date}      the payment date, or the date the plan or trial ends
+//   {date}      the payment date (or the day a failed payment was tried),
+//               or the date the plan or trial ends
 //   {item}      what was bought
 //   {time}      the time the free trial ends, e.g. "9:00 pm" (round 25)
 //   {renewal}   the date the plan ends / is due for renewal (round 25)
@@ -439,11 +440,17 @@ async function trialStarted(userId, endsAt) {
   return sendAutoEmail("trial_started", userId, { date: formatDate(endsAt), timeAt: endsAt });
 }
 
+// Round 32 (Sheriff): {date} is the day the payment was attempted.
 async function paymentFailed(payment) {
   await sendAutoEmail(
     "payment_failed",
     payment.user,
-    { item: itemOf(payment), amount: moneyOf(payment), reference: payment.reference },
+    {
+      item: itemOf(payment),
+      amount: moneyOf(payment),
+      reference: payment.reference,
+      date: formatDate(payment.createdAt || new Date()),
+    },
     { onceKey: `payment_failed:${payment.reference}` },
   );
 }

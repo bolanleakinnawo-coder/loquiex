@@ -686,6 +686,22 @@ router.put("/notifications/auto-streak/text/:kind", async (req, res) => {
   }
 });
 
+// Round 33 (Sheriff): the "Come back" reminder's messages, sent in turn.
+// PUT /api/admin/notifications/auto-streak/comeback { messages: [{ title, body }] }
+router.put("/notifications/auto-streak/comeback", async (req, res) => {
+  try {
+    const { saveComebackMessages } = require("../services/reminderJob");
+    const texts = await saveComebackMessages(req.body?.messages);
+    if (!texts) {
+      return res.status(400).json({ message: "Keep at least one message, and fill in each title and text." });
+    }
+    res.json({ texts });
+  } catch (error) {
+    console.error("Save come back messages failed:", error);
+    res.status(500).json({ message: "Could not save it." });
+  }
+});
+
 router.put("/notifications/auto-streak", async (req, res) => {
   if (typeof req.body?.on !== "boolean") return res.status(400).json({ message: "Say on or off." });
   try {

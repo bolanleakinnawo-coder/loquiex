@@ -6,7 +6,8 @@
 //   keep      19:00  streak going, not practised yet today
 //   restore   09:00  grace day starts (missed yesterday), with time left
 //             20:00  last call on the grace day, with time left
-//   comeback  18:00  every day until they practise again (round 22)
+//   comeback  18:00  every day until they practise again (round 22), using
+//                    the admin's messages in turn (round 33)
 //   first     18:00  on sign-up day (if they joined over an hour ago) and
 //                    1, 3 and 7 days after joining, until the first practice
 // Each reminder goes out at most once per local day.
@@ -92,7 +93,7 @@ const { PUSH_DEFAULTS } = require("./streakNotices");
 async function reminderTexts() {
   const row = await AppSetting.findOne({ key: TEXT_KEY }).lean();
   const saved = row && typeof row.value === "object" && row.value ? row.value : {};
-  return Object.fromEntries(
+  const texts = Object.fromEntries(
     Object.entries(PUSH_DEFAULTS).map(([kind, d]) => [
       kind,
       {
@@ -102,6 +103,31 @@ async function reminderTexts() {
       },
     ]),
   );
+  // Round 33 (Sheriff): "Come back" has several messages, sent in order,
+  // one a day, starting again from the first after the last. The message
+  // it had before is the first one.
+  const list = await AppSetting.findOne({ key: COMEBACK_KEY }).lean();
+  const messages =
+    Array.isArray(list?.value) && list.value.length
+      ? list.value
+      : [{ title: texts.comeback.title, body: texts.comeback.body }];
+  texts.comeback = { ...texts.comeback, ...messages[0], messages };
+  return texts;
+}
+
+const COMEBACK_KEY = "comebackMessages";
+const COMEBACK_MAX = 50;
+
+async function saveComebackMessages(messages) {
+  const clean = (Array.isArray(messages) ? messages : [])
+    .map((m) => ({
+      title: String(m?.title || "").trim().slice(0, 200),
+      body: String(m?.body || "").trim().slice(0, 500),
+    }))
+    .slice(0, COMEBACK_MAX);
+  if (!clean.length || clean.some((m) => !m.title || !m.body)) return null;
+  await AppSetting.updateOne({ key: COMEBACK_KEY }, { $set: { value: clean } }, { upsert: true });
+  return reminderTexts();
 }
 
 async function saveReminderText(kind, { title, body }) {
@@ -143,12 +169,27 @@ async function runReminders(now = new Date()) {
         .select("createdAt")
         .lean();
       const status = getStreakStatus(recordings, user.timeZone, now);
+      // Round 33: once they practise again, the next "Come back" run
+      // starts from the first message.
+      const step = Number(user.reminderLog?.get?.("comebackStep") || 0);
+      if (step && status.state !== "lost") {
+        await User.updateOne({ _id: user._id }, { $unset: { "reminderLog.comebackStep": "" } });
+      }
       const due = dueReminder(user, status, now);
       if (!due) continue;
       if (!(await claim(user._id, due.slot, status.today))) continue;
 
+      let custom = texts;
+      if (due.kind === "comeback") {
+        const list = texts.comeback.messages;
+        custom = { ...texts, comeback: list[step % list.length] };
+        await User.updateOne(
+          { _id: user._id },
+          { $set: { "reminderLog.comebackStep": String(step + 1) } },
+        );
+      }
       const payload = {
-        ...pushPayloadFor(due.kind, status, texts),
+        ...pushPayloadFor(due.kind, status, custom),
         kind: due.kind,
         tag: `streak-${due.kind}`,
       };
@@ -190,4 +231,5 @@ module.exports = {
   setAutoReminders,
   reminderTexts,
   saveReminderText,
+  saveComebackMessages,
 };

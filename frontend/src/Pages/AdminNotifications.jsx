@@ -28,6 +28,127 @@ function when(date) {
   });
 }
 
+// Round 33 (Sheriff): "Come back" goes out every day, so it has several
+// messages. Each day the member gets the next one, then it starts again
+// from the first.
+function ComebackMessages({ text, onSaved }) {
+  const messages = text.messages || [{ title: text.title, body: text.body }];
+  const [editing, setEditing] = useState(null); // index, or "new"
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+
+  const startEdit = (i) => {
+    setEditing(i);
+    setTitle(i === "new" ? "" : messages[i].title);
+    setBody(i === "new" ? "" : messages[i].body);
+    setNote("");
+  };
+
+  const saveList = async (list) => {
+    setBusy(true);
+    setNote("");
+    try {
+      const { data } = await api.put("/api/admin/notifications/auto-streak/comeback", { messages: list });
+      onSaved(data.texts);
+      setEditing(null);
+      setNote("Saved.");
+    } catch (err) {
+      setNote(err.response?.data?.message || "Could not save it.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () => {
+    const item = { title: title.trim(), body: body.trim() };
+    const list = editing === "new" ? [...messages, item] : messages.map((m, i) => (i === editing ? item : m));
+    saveList(list);
+  };
+
+  const remove = (i) => {
+    if (!window.confirm("Delete this message?")) return;
+    saveList(messages.filter((_, j) => j !== i));
+  };
+
+  const form = (
+    <div className="adm-form">
+      <label className="adm-field">
+        <span>Title</span>
+        <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <label className="adm-field">
+        <span>Text</span>
+        <textarea rows={3} maxLength={500} value={body} onChange={(e) => setBody(e.target.value)} />
+        <small>You can use {"{days}"}, {"{streak}"} and {"{timeleft}"}.</small>
+      </label>
+      <div className="adm-history-side adm-row-actions">
+        <button type="button" className="adm-primary" disabled={busy || !title.trim() || !body.trim()} onClick={save}>
+          {busy ? "Saving…" : "Save"}
+        </button>
+        <button type="button" className="adm-text-btn" disabled={busy} onClick={() => setEditing(null)}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <li>
+      <span className="adm-history-icon" aria-hidden="true">
+        <BellRing size={16} />
+      </span>
+      <div className="adm-history-main">
+        <strong>{text.label}</strong>
+        <span>Each day the member gets the next message. After the last one, it starts again from the first.</span>
+        <ol className="adm-comeback-list">
+          {messages.map((m, i) => (
+            <li key={i}>
+              {editing === i ? (
+                form
+              ) : (
+                <>
+                  <div className="adm-history-main">
+                    <span>Message {i + 1}</span>
+                    <p>{m.title}</p>
+                    <p>{m.body}</p>
+                  </div>
+                  {editing === null && (
+                    <div className="adm-history-side">
+                      <button type="button" className="adm-text-btn" onClick={() => startEdit(i)}>
+                        Edit
+                      </button>
+                      {messages.length > 1 && (
+                        <button type="button" className="adm-text-btn" disabled={busy} onClick={() => remove(i)}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+          {editing === "new" && <li>{form}</li>}
+        </ol>
+        {editing === null && (
+          <div>
+            <button type="button" className="adm-primary" onClick={() => startEdit("new")}>
+              Add message
+            </button>
+          </div>
+        )}
+        {note && (
+          <p className="adm-note" role="status">
+            {note}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
 // Round 23 (Sheriff): the ready-made streak reminders' wording is editable.
 function ReminderText({ kind, text, onSaved }) {
   const [open, setOpen] = useState(false);
@@ -500,7 +621,11 @@ export default function AdminNotifications() {
         {reminderTexts && (
           <ul className="adm-history">
             {Object.entries(reminderTexts).map(([kind, text]) => (
-              <ReminderText key={kind} kind={kind} text={text} onSaved={setReminderTexts} />
+              kind === "comeback" ? (
+                <ComebackMessages key={kind} text={text} onSaved={setReminderTexts} />
+              ) : (
+                <ReminderText key={kind} kind={kind} text={text} onSaved={setReminderTexts} />
+              )
             ))}
           </ul>
         )}

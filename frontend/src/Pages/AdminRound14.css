@@ -549,6 +549,34 @@
   }
 }
 
+/* Round 33: "Come back" messages */
+.adm-comeback-list {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-comeback-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.adm-comeback-list > li > .adm-form {
+  grid-column: 1 / -1;
+}
+
+.adm-row-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+
 /* Emails */
 .adm-emails {
   display: grid;
