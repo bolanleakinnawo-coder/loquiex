@@ -61,6 +61,11 @@ function StepTwo({
       newErrors.confirmPassword = "Passwords do not match.";
     }
 
+    // Round 41 (Sheriff): must be 18+ and agree to the Terms and Privacy policy.
+    if (!formData.termsAccepted) {
+      newErrors.termsAccepted = "Please confirm to continue.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -176,6 +181,38 @@ function StepTwo({
               reminders, and updates from Loquiex.
             </label>
           </div>
+          {/* Round 41 (Sheriff): 18+ and agreeing, together in one box.
+              The links open in a new tab so the form isn't lost. */}
+          <div className="registration-email-opt-in registration-terms">
+            <input
+              id="termsAccepted"
+              type="checkbox"
+              checked={Boolean(formData.termsAccepted)}
+              aria-invalid={Boolean(errors.termsAccepted)}
+              onChange={(event) => {
+                updateFormData({ termsAccepted: event.target.checked });
+                if (errors.termsAccepted) {
+                  setErrors((prev) => ({ ...prev, termsAccepted: "" }));
+                }
+              }}
+            />
+            <label htmlFor="termsAccepted">
+              I am 18 or older and I agree to the{" "}
+              <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">
+                Terms and conditions
+              </a>{" "}
+              and{" "}
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                Privacy policy
+              </a>
+              .
+            </label>
+          </div>
+          {errors.termsAccepted && (
+            <p className="form-error" role="alert">
+              {errors.termsAccepted}
+            </p>
+          )}
         </div>
 
         {/* Password */}

@@ -34,6 +34,7 @@ function RegistrationLayout() {
     username: "",
     email: "",
     marketingOptIn: false,
+    termsAccepted: false,
     password: "",
     confirmPassword: "",
     phoneNumber: "",

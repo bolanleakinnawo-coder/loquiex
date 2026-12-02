@@ -722,3 +722,129 @@
 .adm-auto .adm-when .adm-field {
   flex: 1 1 140px;
 }
+
+/* Round 38 (Sheriff): automated notifications, grouped and collapsible. */
+.adm-auto-group {
+  border-top: 1px solid var(--border);
+}
+
+.adm-auto-group:first-of-type {
+  margin-top: 12px;
+}
+
+.adm-auto-group summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.adm-auto-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.adm-auto-group-name {
+  flex: 1;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.adm-auto-group-count {
+  color: var(--text-secondary);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.adm-auto-chev {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.2s;
+}
+
+.adm-auto-group[open] .adm-auto-chev {
+  transform: rotate(180deg);
+}
+
+.adm-auto-group-when {
+  margin: -4px 0 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.adm-automated .adm-history-main .adm-auto-when {
+  display: block;
+  margin: 2px 0 8px;
+  color: var(--olive-bright);
+  font-size: 13px;
+}
+
+.adm-automated .adm-history-main .adm-auto-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.adm-automated .adm-history li.is-off .adm-history-main {
+  opacity: 0.55;
+}
+
+.adm-automated .adm-history-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* Round 40 (Sheriff): Admin > Notifications in tabs, one section at a time. */
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+
+.adm-tabs button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-tabs button:hover {
+  color: var(--text-primary);
+}
+
+.adm-tabs button.active {
+  border-color: var(--olive-primary);
+  background: var(--olive-primary);
+  color: var(--text-primary);
+}
+
+.adm-automated .adm-tabs {
+  margin: 14px 0 4px;
+}
+
+.adm-auto-panel {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+.adm-auto-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 8px;
+}
+
+@media (max-width: 640px) {
+  .adm-tabs button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+}

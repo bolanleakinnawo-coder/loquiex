@@ -247,11 +247,9 @@ async function audienceIds(groupId, now = new Date()) {
   }
 }
 
-function firstName(user) {
-  const full = String(user?.fullName || "").trim();
-  if (full) return full.split(/\s+/)[0];
-  return user?.displayUsername || user?.username || "there";
-}
+// Round 40: shared helper, so {name} (any spelling) always becomes the
+// member's real first name.
+const { fillName, NAME_FIELDS } = require("../utils/fillName");
 
 // Sends one AdminNotification to everyone in its group now.
 async function deliver(doc) {
@@ -262,11 +260,11 @@ async function deliver(doc) {
   for (let i = 0; i < ids.length; i += batch) {
     const users = await User.find(
       { _id: { $in: ids.slice(i, i + batch) } },
-      { fullName: 1, username: 1, displayUsername: 1, pushSubscriptions: 1 },
+      { ...NAME_FIELDS, pushSubscriptions: 1 },
     );
     await Promise.all(
       users.map(async (user) => {
-        const body = doc.message.replace(/\{name\}/g, firstName(user));
+        const body = fillName(doc.message, user);
         // Round 15 (Sheriff): only what the admin typed. The phone already
         // shows the app name, so no extra "Loquiex" title.
         const payload = {

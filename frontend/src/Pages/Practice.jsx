@@ -271,6 +271,12 @@ export default function Practice() {
         category: activeCategory,
         prompt: currentPrompt,
         isWordOfTheDay: activeCategory?.id === "word-of-the-day",
+        // Round 38: Surprise me or a chosen category (for the Spin the Jar
+        // notification tip).
+        surpriseMe:
+          activeCategory?.id === "word-of-the-day"
+            ? undefined
+            : spinMode.current === "random",
         // With prep time, the duration is picked on the preparation screen.
         speakSeconds: hasPrep ? undefined : speakSeconds,
       },

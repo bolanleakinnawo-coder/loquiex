@@ -31,17 +31,13 @@ const TRIGGERS = [
 ];
 const TRIGGER_BY_ID = Object.fromEntries(TRIGGERS.map((t) => [t.id, t]));
 
-const USER_FIELDS = { fullName: 1, username: 1, displayUsername: 1, pushSubscriptions: 1 };
+const { fillName, NAME_FIELDS } = require("../utils/fillName");
+const USER_FIELDS = { ...NAME_FIELDS, pushSubscriptions: 1 };
 
 function offsetMs(rule) {
   return Math.max(0, Number(rule.amount) || 0) * (rule.unit === "days" ? DAY : HOUR);
 }
 
-function firstName(user) {
-  const full = String(user?.fullName || "").trim();
-  if (full) return full.split(/\s+/)[0];
-  return user?.displayUsername || user?.username || "there";
-}
 
 // [{ userId, key }] due for this rule right now.
 async function dueFor(rule, now) {
@@ -95,7 +91,7 @@ async function dueFor(rule, now) {
 
 async function send(rule, user) {
   const trigger = TRIGGER_BY_ID[rule.trigger];
-  const body = String(rule.message).replace(/\{name\}/g, firstName(user));
+  const body = fillName(rule.message, user);
   const payload = {
     kind: "admin",
     title: body,

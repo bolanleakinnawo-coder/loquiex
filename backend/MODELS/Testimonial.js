@@ -28,6 +28,9 @@ const testimonialSchema = new mongoose.Schema(
       default: "pending",
       index: true,
     },
+    // Round 37: true while the member's account is deleted (it can still be
+    // restored within 30 days), so the win isn't shown on the site.
+    hiddenForDeletion: { type: Boolean, default: false },
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

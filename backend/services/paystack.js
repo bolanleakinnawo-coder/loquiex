@@ -73,6 +73,22 @@ function verifyTransaction(reference) {
   return call(`/transaction/verify/${encodeURIComponent(reference)}`);
 }
 
+// Round 37: charge a saved card again (Auto renew).
+// https://paystack.com/docs/payments/recurring-charges/
+function chargeAuthorization({ authorizationCode, email, amountMinor, currency, reference, metadata }) {
+  return call("/transaction/charge_authorization", {
+    method: "POST",
+    body: {
+      authorization_code: authorizationCode,
+      email,
+      amount: amountMinor,
+      currency,
+      reference,
+      metadata,
+    },
+  });
+}
+
 // Webhook signature: HMAC-SHA512 of the raw request body with the secret key.
 function isValidSignature(rawBody, signature) {
   const key = secretKey();
@@ -88,5 +104,6 @@ module.exports = {
   isConfigured,
   initializeTransaction,
   verifyTransaction,
+  chargeAuthorization,
   isValidSignature,
 };

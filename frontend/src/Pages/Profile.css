@@ -3942,3 +3942,16 @@
   font-size: 16px;
   font-weight: 700;
 }
+
+/* Round 37 (Sheriff): Auto renew on Manage Membership (card payers only). */
+.pf-auto-renew .pf-list {
+  margin-top: 12px;
+}
+
+.pf-auto-renew .pf-row.is-disabled {
+  cursor: default;
+}
+
+.pf-auto-renew .pf-row.is-disabled .pf-row-icon {
+  opacity: 0.6;
+}

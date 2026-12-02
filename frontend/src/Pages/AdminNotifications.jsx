@@ -1,7 +1,8 @@
 // Round 14 (Sheriff): Admin > Notifications. The admin picks a group, types
 // one message ({name} optional) and sends it to everyone in the group at
 // once, now or at a time they choose. Only the number of members is shown.
-// Round 22 (Sheriff): a switch turns the automatic streak reminders on or off.
+// Round 38 (Sheriff): the old automatic streak reminders are replaced by
+// the automated notifications (AutomatedNotifications below).
 import { useCallback, useEffect, useState } from "react";
 import { BellRing, Clock, Send, Users } from "lucide-react";
 import api from "../api/axios";
@@ -28,143 +29,26 @@ function when(date) {
   });
 }
 
-// Round 33 (Sheriff): "Come back" goes out every day, so it has several
-// messages. Each day the member gets the next one, then it starts again
-// from the first.
-function ComebackMessages({ text, onSaved }) {
-  const messages = text.messages || [{ title: text.title, body: text.body }];
-  const [editing, setEditing] = useState(null); // index, or "new"
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
-
-  const startEdit = (i) => {
-    setEditing(i);
-    setTitle(i === "new" ? "" : messages[i].title);
-    setBody(i === "new" ? "" : messages[i].body);
-    setNote("");
-  };
-
-  const saveList = async (list) => {
-    setBusy(true);
-    setNote("");
-    try {
-      const { data } = await api.put("/api/admin/notifications/auto-streak/comeback", { messages: list });
-      onSaved(data.texts);
-      setEditing(null);
-      setNote("Saved.");
-    } catch (err) {
-      setNote(err.response?.data?.message || "Could not save it.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const save = () => {
-    const item = { title: title.trim(), body: body.trim() };
-    const list = editing === "new" ? [...messages, item] : messages.map((m, i) => (i === editing ? item : m));
-    saveList(list);
-  };
-
-  const remove = (i) => {
-    if (!window.confirm("Delete this message?")) return;
-    saveList(messages.filter((_, j) => j !== i));
-  };
-
-  const form = (
-    <div className="adm-form">
-      <label className="adm-field">
-        <span>Title</span>
-        <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
-      </label>
-      <label className="adm-field">
-        <span>Text</span>
-        <textarea rows={3} maxLength={500} value={body} onChange={(e) => setBody(e.target.value)} />
-        <small>You can use {"{days}"}, {"{streak}"} and {"{timeleft}"}.</small>
-      </label>
-      <div className="adm-history-side adm-row-actions">
-        <button type="button" className="adm-primary" disabled={busy || !title.trim() || !body.trim()} onClick={save}>
-          {busy ? "Saving…" : "Save"}
-        </button>
-        <button type="button" className="adm-text-btn" disabled={busy} onClick={() => setEditing(null)}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  );
-
-  return (
-    <li>
-      <span className="adm-history-icon" aria-hidden="true">
-        <BellRing size={16} />
-      </span>
-      <div className="adm-history-main">
-        <strong>{text.label}</strong>
-        <span>Each day the member gets the next message. After the last one, it starts again from the first.</span>
-        <ol className="adm-comeback-list">
-          {messages.map((m, i) => (
-            <li key={i}>
-              {editing === i ? (
-                form
-              ) : (
-                <>
-                  <div className="adm-history-main">
-                    <span>Message {i + 1}</span>
-                    <p>{m.title}</p>
-                    <p>{m.body}</p>
-                  </div>
-                  {editing === null && (
-                    <div className="adm-history-side">
-                      <button type="button" className="adm-text-btn" onClick={() => startEdit(i)}>
-                        Edit
-                      </button>
-                      {messages.length > 1 && (
-                        <button type="button" className="adm-text-btn" disabled={busy} onClick={() => remove(i)}>
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-          {editing === "new" && <li>{form}</li>}
-        </ol>
-        {editing === null && (
-          <div>
-            <button type="button" className="adm-primary" onClick={() => startEdit("new")}>
-              Add message
-            </button>
-          </div>
-        )}
-        {note && (
-          <p className="adm-note" role="status">
-            {note}
-          </p>
-        )}
-      </div>
-    </li>
-  );
-}
-
-// Round 23 (Sheriff): the ready-made streak reminders' wording is editable.
-function ReminderText({ kind, text, onSaved }) {
+// Round 38 (Sheriff): the automated notifications from Sheriff's list
+// (they replace the old streak reminders). Each one has an on/off switch
+// and its heading and text can be edited.
+function AutomatedItem({ item, onSaved }) {
   const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState(text.title);
-  const [body, setBody] = useState(text.body);
+  const [title, setTitle] = useState(item.title);
+  const [body, setBody] = useState(item.body);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const changed = title !== text.title || body !== text.body;
+  const changed = title !== item.title || body !== item.body;
 
-  const save = async () => {
+  const save = async (patch) => {
     setBusy(true);
     setNote("");
     try {
-      const { data } = await api.put(`/api/admin/notifications/auto-streak/text/${kind}`, { title, body });
-      onSaved(data.texts);
-      setNote("Saved.");
+      const { data } = await api.put(`/api/admin/notifications/automated/${item.key}`, patch);
+      onSaved(data.item);
+      if (patch.title !== undefined) {
+        setOpen(false);
+      }
     } catch (err) {
       setNote(err.response?.data?.message || "Could not save it.");
     } finally {
@@ -173,36 +57,56 @@ function ReminderText({ kind, text, onSaved }) {
   };
 
   return (
-    <li>
+    <li className={item.enabled ? undefined : "is-off"}>
       <span className="adm-history-icon" aria-hidden="true">
         <BellRing size={16} />
       </span>
       <div className="adm-history-main">
-        <strong>{text.label}</strong>
+        <strong>{item.topic}</strong>
+        <span className="adm-auto-when">{item.when}</span>
         {open ? (
           <div className="adm-form">
             <label className="adm-field">
-              <span>Title</span>
+              <span>Heading</span>
               <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <label className="adm-field">
               <span>Text</span>
               <textarea rows={3} maxLength={500} value={body} onChange={(e) => setBody(e.target.value)} />
-              <small>You can use {"{days}"}, {"{streak}"} and {"{timeleft}"}.</small>
+              <small>
+                Type {"{name}"} for the member&apos;s first name.
+                {item.key === "public_practice" ? " {name of host} is the host's name." : ""}
+              </small>
             </label>
-            <button
-              type="button"
-              className="adm-primary"
-              disabled={busy || !changed || !title.trim() || !body.trim()}
-              onClick={save}
-            >
-              {busy ? "Saving…" : "Save"}
-            </button>
+            <div className="adm-when">
+              <button
+                type="button"
+                className="adm-primary"
+                disabled={busy || !changed || !title.trim() || !body.trim()}
+                onClick={() => save({ title, body })}
+              >
+                {busy ? "Saving…" : "Save"}
+              </button>
+              <button
+                type="button"
+                className="adm-text-btn"
+                onClick={() => {
+                  setTitle(item.title);
+                  setBody(item.body);
+                  setOpen(false);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         ) : (
           <>
-            <p>{text.title}</p>
-            <p>{text.body}</p>
+            <p className="adm-auto-title">{item.title}</p>
+            <p>{item.body}</p>
+            <span>
+              {item.sent} sent
+            </span>
           </>
         )}
         {note && (
@@ -212,14 +116,113 @@ function ReminderText({ kind, text, onSaved }) {
         )}
       </div>
       <div className="adm-history-side">
-        <button type="button" className="adm-text-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-          {open ? "Close" : "Edit"}
-        </button>
+        <label className="adm-switch">
+          <input
+            type="checkbox"
+            checked={item.enabled}
+            disabled={busy}
+            onChange={(e) => save({ enabled: e.target.checked })}
+          />
+          <span className="adm-switch-track" aria-hidden="true" />
+          <span className="adm-sr">{item.enabled ? "On" : "Off"}</span>
+        </label>
+        {!open && (
+          <button type="button" className="adm-text-btn" onClick={() => setOpen(true)}>
+            Edit
+          </button>
+        )}
       </div>
     </li>
   );
 }
 
+// Round 40 (Sheriff): tabs, one section at a time, so the page isn't crammed.
+function Tabs({ tabs, value, onChange, label }) {
+  return (
+    <div className="adm-tabs" role="tablist" aria-label={label}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={value === t.id}
+          className={value === t.id ? "active" : ""}
+          onClick={() => onChange(t.id)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AutomatedNotifications() {
+  const [groups, setGroups] = useState(null);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState("");
+
+  useEffect(() => {
+    api
+      .get("/api/admin/notifications/automated")
+      .then((r) => setGroups(r.data.groups))
+      .catch((e) => setError(e.response?.data?.message || "Could not load the automated notifications."));
+  }, []);
+
+  const replace = (item) =>
+    setGroups((list) =>
+      list.map((g) =>
+        g.id === item.group
+          ? { ...g, items: g.items.map((i) => (i.key === item.key ? { ...i, ...item } : i)) }
+          : g,
+      ),
+    );
+
+  return (
+    <div className="adm-card adm-automated">
+      <h2 className="adm-card-title">Automated notifications</h2>
+      <p className="adm-sub">
+        Sent to members&apos; phones in their own time zone. Switch any of them off, or tap Edit to
+        change the heading and text.
+      </p>
+      {error && (
+        <p className="admin-overview-error" role="alert">
+          {error}
+        </p>
+      )}
+      {!groups && !error && <p className="adm-empty">Loading…</p>}
+      {groups && groups.length > 0 && (
+        <Tabs
+          label="Notification sections"
+          tabs={groups.map((g) => ({ id: g.id, label: g.label }))}
+          value={tab || groups[0].id}
+          onChange={setTab}
+        />
+      )}
+      {groups &&
+        groups
+          .filter((g) => g.id === (tab || groups[0]?.id))
+          .map((g) => {
+            const on = g.items.filter((i) => i.enabled).length;
+            return (
+              <div key={g.id} className="adm-auto-panel" role="tabpanel">
+                <div className="adm-auto-panel-head">
+                  <span className="adm-auto-group-name">{g.label}</span>
+                  <span className="adm-auto-group-count">
+                    {on} of {g.items.length} on
+                  </span>
+                </div>
+                <p className="adm-auto-group-when">{g.when}</p>
+                <ul className="adm-history">
+                  {g.items.map((item) => (
+                    <AutomatedItem key={item.key} item={item} onSaved={replace} />
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+    </div>
+  );
+}
 // Round 22 (Sheriff): automatic notifications. The admin writes a message,
 // picks a starting point and a time, and switches it on. Each member gets it
 // on their own timing (e.g. 24 hours after their own sign-up). Edits show
@@ -451,7 +454,15 @@ function AutoNotifications() {
   );
 }
 
+const PAGE_TABS = [
+  { id: "automated", label: "Automated notifications" },
+  { id: "automatic", label: "Automatic notifications" },
+  { id: "send", label: "Send a notification" },
+  { id: "sent", label: "Sent and scheduled" },
+];
+
 export default function AdminNotifications() {
+  const [pageTab, setPageTab] = useState("automated");
   const [groups, setGroups] = useState([]);
   const [list, setList] = useState([]);
   const [phonesReady, setPhonesReady] = useState(true);
@@ -463,10 +474,6 @@ export default function AdminNotifications() {
   const [at, setAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const [autoOn, setAutoOn] = useState(null);
-  const [autoBusy, setAutoBusy] = useState(false);
-  const [autoNote, setAutoNote] = useState("");
-  const [reminderTexts, setReminderTexts] = useState(null);
 
   const load = useCallback(() => {
     api
@@ -480,29 +487,6 @@ export default function AdminNotifications() {
       .catch((e) => setError(e.response?.data?.message || "Could not load notifications."));
   }, []);
   useEffect(load, [load]);
-
-  useEffect(() => {
-    api
-      .get("/api/admin/notifications/auto-streak")
-      .then((r) => {
-        setAutoOn(r.data.on);
-        setReminderTexts(r.data.texts || null);
-      })
-      .catch(() => setAutoNote("Could not load the streak reminders setting."));
-  }, []);
-
-  const toggleAuto = async (on) => {
-    setAutoBusy(true);
-    setAutoNote("");
-    try {
-      const { data } = await api.put("/api/admin/notifications/auto-streak", { on });
-      setAutoOn(data.on);
-    } catch (err) {
-      setAutoNote(err.response?.data?.message || "Could not save the setting.");
-    } finally {
-      setAutoBusy(false);
-    }
-  };
 
   useEffect(() => {
     if (!group) return undefined;
@@ -589,48 +573,17 @@ export default function AdminNotifications() {
         </p>
       )}
 
-      <article className={`adm-card adm-email${autoOn ? "" : " is-off"}`}>
-        <div className="adm-email-top">
-          <span className="adm-history-icon" aria-hidden="true">
-            <BellRing size={16} />
-          </span>
-          <div className="adm-email-title">
-            <strong>Automatic streak reminders</strong>
-            <span>
-              Sent to members&apos; phones in their own time zone: 7:00 pm to keep their streak,
-              9:00 am and 8:00 pm on their grace day, and 6:00 pm to come back or start their
-              first streak.
-            </span>
-          </div>
-          <label className="adm-switch">
-            <input
-              type="checkbox"
-              checked={Boolean(autoOn)}
-              disabled={autoBusy || autoOn === null}
-              onChange={(e) => toggleAuto(e.target.checked)}
-            />
-            <span className="adm-switch-track" aria-hidden="true" />
-            <span className="adm-sr">{autoOn ? "On" : "Off"}</span>
-          </label>
-        </div>
-        {autoNote && (
-          <p className="adm-note" role="status">
-            {autoNote}
-          </p>
-        )}
-        {reminderTexts && (
-          <ul className="adm-history">
-            {Object.entries(reminderTexts).map(([kind, text]) => (
-              kind === "comeback" ? (
-                <ComebackMessages key={kind} text={text} onSaved={setReminderTexts} />
-              ) : (
-                <ReminderText key={kind} kind={kind} text={text} onSaved={setReminderTexts} />
-              )
-            ))}
-          </ul>
-        )}
-      </article>
+      {/* Round 40 (Sheriff): one tab per section, so the page isn't crammed. */}
+      <Tabs label="Notifications" tabs={PAGE_TABS} value={pageTab} onChange={setPageTab} />
 
+      {/* Round 38 (Sheriff): automated notifications at the top. */}
+      {pageTab === "automated" && <AutomatedNotifications />}
+
+      {/* Round 37 (Sheriff): automatic notifications moved up, straight under
+          the streak reminders, so they are not at the bottom of the page. */}
+      {pageTab === "automatic" && <AutoNotifications />}
+
+      {pageTab === "send" && (
       <form className="adm-card adm-form" onSubmit={send}>
         <label className="adm-field">
           <span>Group</span>
@@ -700,7 +653,9 @@ export default function AdminNotifications() {
           </p>
         )}
       </form>
+      )}
 
+      {pageTab === "sent" && (
       <div className="adm-card">
         <h2 className="adm-card-title">Sent and scheduled</h2>
         {list.length === 0 ? (
@@ -736,8 +691,7 @@ export default function AdminNotifications() {
           </ul>
         )}
       </div>
-
-      <AutoNotifications />
+      )}
     </section>
   );
 }

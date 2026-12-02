@@ -656,60 +656,29 @@ router.get("/notifications", async (_req, res) => {
   }
 });
 
-// Round 22 (Sheriff): automatic streak reminders switch.
-// GET/PUT /api/admin/notifications/auto-streak { on }
-router.get("/notifications/auto-streak", async (_req, res) => {
+// Round 38 (Sheriff): the automated notifications (replace the old streak
+// reminders). Each one can be switched off and its heading and text edited.
+// GET /api/admin/notifications/automated -> { groups: [{ id, label, when, items }] }
+router.get("/notifications/automated", async (_req, res) => {
   try {
-    const { autoRemindersOn, reminderTexts } = require("../services/reminderJob");
-    res.json({ on: await autoRemindersOn(), texts: await reminderTexts() });
+    const { listForAdmin } = require("../services/autoPush");
+    res.json({ groups: await listForAdmin() });
   } catch (error) {
-    console.error("Auto streak setting failed:", error);
-    res.status(500).json({ message: "Could not load the setting." });
+    console.error("Automated notifications failed:", error);
+    res.status(500).json({ message: "Could not load the automated notifications." });
   }
 });
 
-// Round 23 (Sheriff): edit one reminder's wording.
-// PUT /api/admin/notifications/auto-streak/text/:kind { title, body }
-router.put("/notifications/auto-streak/text/:kind", async (req, res) => {
-  const { title, body } = req.body || {};
-  if (!String(title || "").trim() || !String(body || "").trim()) {
-    return res.status(400).json({ message: "The title and text can't be empty." });
-  }
+// PUT /api/admin/notifications/automated/:key { title?, body?, enabled? }
+router.put("/notifications/automated/:key", async (req, res) => {
   try {
-    const { saveReminderText } = require("../services/reminderJob");
-    const texts = await saveReminderText(req.params.kind, { title, body });
-    if (!texts) return res.status(404).json({ message: "Unknown reminder." });
-    res.json({ texts });
+    const { saveForAdmin } = require("../services/autoPush");
+    const { title, body, enabled } = req.body || {};
+    res.json({ item: await saveForAdmin(req.params.key, { title, body, enabled }) });
   } catch (error) {
-    console.error("Save reminder text failed:", error);
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    console.error("Save automated notification failed:", error);
     res.status(500).json({ message: "Could not save it." });
-  }
-});
-
-// Round 33 (Sheriff): the "Come back" reminder's messages, sent in turn.
-// PUT /api/admin/notifications/auto-streak/comeback { messages: [{ title, body }] }
-router.put("/notifications/auto-streak/comeback", async (req, res) => {
-  try {
-    const { saveComebackMessages } = require("../services/reminderJob");
-    const texts = await saveComebackMessages(req.body?.messages);
-    if (!texts) {
-      return res.status(400).json({ message: "Keep at least one message, and fill in each title and text." });
-    }
-    res.json({ texts });
-  } catch (error) {
-    console.error("Save come back messages failed:", error);
-    res.status(500).json({ message: "Could not save it." });
-  }
-});
-
-router.put("/notifications/auto-streak", async (req, res) => {
-  if (typeof req.body?.on !== "boolean") return res.status(400).json({ message: "Say on or off." });
-  try {
-    const { setAutoReminders } = require("../services/reminderJob");
-    res.json({ on: await setAutoReminders(req.body.on) });
-  } catch (error) {
-    console.error("Auto streak setting failed:", error);
-    res.status(500).json({ message: "Could not save the setting." });
   }
 });
 

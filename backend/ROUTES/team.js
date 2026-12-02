@@ -323,6 +323,11 @@ router.post("/cancel", authMiddleware, async (req, res) => {
       { $set: { cancelledAt: new Date() } },
       { returnDocument: "after" },
     );
+    // Round 37: a cancelled team plan doesn't renew automatically.
+    await User.updateOne(
+      { _id: req.userId, "autoRenew.kind": "team" },
+      { $set: { "autoRenew.on": false } },
+    );
     if (!team) return res.status(403).json({ message: "Only the Team Admin can do this." });
     res.json({ team: await publicTeam(team, req.userId) });
   } catch (err) {

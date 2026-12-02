@@ -107,6 +107,10 @@ require("./services/adminNotifications").startScheduledNotificationJob();
 require("./services/autoNotifications").startAutoNotificationJob();
 // Applies paid Paystack payments every few minutes even if a webhook is missed.
 require("./services/billing").startPendingPaymentSweep();
+// Round 37: deleted accounts are removed for good after 30 days.
+require("./services/accountDeletion").startAccountPurgeJob();
+// Round 37: Auto renew charges saved cards just before plans end.
+require("./services/autoRenew").startAutoRenewJob();
 
 server.listen(port, () => {
   console.log(`Server is running on port ${port}`);

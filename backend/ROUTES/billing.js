@@ -9,6 +9,7 @@
 //   GET  /api/billing/me                               -> { subscription, payments }
 //   POST /api/billing/cancel                           -> { subscription }
 //   POST /api/billing/resume                           -> { subscription }
+//   POST /api/billing/auto-renew { on }                -> { autoRenew, subscription }
 //   POST /api/billing/paystack/webhook  (Paystack only; signed, raw body)
 //
 // The app only ever says WHICH plan and period it wants. The price comes from
@@ -37,6 +38,7 @@ const {
   PLAN_LIMITS,
 } = require("../utils/plans");
 const { trialStarted } = require("../services/autoEmails");
+const autoRenew = require("../services/autoRenew");
 
 const router = express.Router();
 
@@ -349,17 +351,20 @@ router.post("/sync", authMiddleware, verifyLimiter, async (req, res) => {
 // GET /api/billing/me — current plan and recent payments.
 router.get("/me", authMiddleware, async (req, res) => {
   try {
-    const [subscription, payments] = await Promise.all([
+    const [subscription, payments, autoRenewStatus] = await Promise.all([
       subscriptionFor(req.userId),
       Payment.find({ user: req.userId, status: { $ne: "pending" }, kind: { $ne: "book" } })
         .sort({ createdAt: -1 })
         .limit(12),
+      autoRenew.statusFor(req.userId),
     ]);
     if (!subscription)
       return res.status(404).json({ message: "User not found." });
     res.json({
       subscription,
       payments: payments.map(publicPayment),
+      // Round 37: Auto renew (card payers only).
+      autoRenew: autoRenewStatus,
       mode: paystack.mode(),
       available: paystack.isConfigured(),
       currencies: enabledCurrencies(),
@@ -404,6 +409,8 @@ router.post("/cancel", authMiddleware, async (req, res) => {
       { _id: req.userId, planExpiresAt: { $gt: now }, planCancelledAt: null },
       { $set: { planCancelledAt: now } },
     );
+    // Round 37: a cancelled plan doesn't renew automatically.
+    await autoRenew.stopAutoRenew(req.userId);
     const subscription = await subscriptionFor(req.userId);
     if (!subscription) return res.status(404).json({ message: "User not found." });
     res.json({ subscription });
@@ -426,6 +433,19 @@ router.post("/resume", authMiddleware, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Couldn't update your plan. Please try again." });
+  }
+});
+
+// POST /api/billing/auto-renew — round 37 (Sheriff): card payers switch
+// Auto renew on or off. Bank transfer payers can't switch it on.
+router.post("/auto-renew", authMiddleware, verifyLimiter, async (req, res) => {
+  try {
+    const status = await autoRenew.setAutoRenew(req.userId, req.body?.on === true);
+    res.json({ autoRenew: status, subscription: await subscriptionFor(req.userId) });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ code: err.code, message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Couldn't update Auto renew. Please try again." });
   }
 });
 

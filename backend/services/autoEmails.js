@@ -116,7 +116,9 @@ const DEFAULTS = {
     subject: "Your Loquiex account has been deleted",
     body:
       "Hi {name},\n\nYour Loquiex account, recordings, feedback and wins have been deleted, as you asked. You're welcome back any time.\n\nIf you didn't do this, reply to this email straight away so we can help.",
-    button: null,
+    // Round 37 (Sheriff): always carries the member's own restore link
+    // (works for 30 days). The admin can change the button text.
+    button: { label: "Restore my account" },
   },
   // Round 22 (Sheriff): the team plan invitation, now editable here. The
   // starting text is the wording the invitation already used.
@@ -137,14 +139,8 @@ function appUrl() {
   return (process.env.APP_URL || "").trim().replace(/\/+$/, "");
 }
 
-function firstName(user) {
-  // Round 34 (Sheriff): first name only.
-  const own = String(user?.firstName || "").trim();
-  if (own) return own;
-  const full = String(user?.fullName || "").trim();
-  if (full) return full.split(/\s+/)[0];
-  return user?.displayUsername || user?.username || "there";
-}
+// Round 40: shared helper (first name only, Round 34).
+const { firstNameOf: firstName, normaliseName } = require("../utils/fillName");
 
 function formatDate(d) {
   if (!d) return "";
@@ -207,7 +203,8 @@ function methodOf(channel) {
 }
 
 function fill(text, values) {
-  return String(text || "").replace(/\{(\w+)\}/g, (match, word) =>
+  // Round 40: {Name}, { name }, {first name}... all count as {name}.
+  return normaliseName(text).replace(/\{(\w+)\}/g, (match, word) =>
     values[word] !== undefined && values[word] !== null ? String(values[word]) : match,
   );
 }
@@ -216,7 +213,10 @@ function fill(text, values) {
 // Admin > Emails, with its own text and link. A link may be a full https://
 // address or a page in the app starting with "/" (e.g. /app/membership).
 // The team invitation's link is always that team's own invitation link.
-const FIXED_LINK = new Set(["team_invite"]);
+const FIXED_LINK = new Set(["team_invite", "account_deleted"]);
+// Round 37: these buttons can't be switched off (the restore button is the
+// only way back into a deleted account).
+const ALWAYS_ON = new Set(["account_deleted"]);
 
 function buttonSettings(key, row) {
   const d = DEFAULTS[key];
@@ -224,10 +224,11 @@ function buttonSettings(key, row) {
   const base = appUrl();
   const defaultLink = d.button?.path ? `${base}${d.button.path}` : "";
   return {
-    on: saved ? row.buttonOn : Boolean(d.button),
+    on: ALWAYS_ON.has(key) ? true : saved ? row.buttonOn : Boolean(d.button),
     label: (saved && row.buttonLabel) || d.button?.label || "",
     link: FIXED_LINK.has(key) ? "" : (saved && row.buttonLink) || defaultLink,
     fixedLink: FIXED_LINK.has(key),
+    alwaysOn: ALWAYS_ON.has(key),
   };
 }
 
@@ -238,6 +239,11 @@ function resolveButton(key, row, buttonUrl) {
   if (url && url.startsWith("/")) url = appUrl() ? `${appUrl()}${url}` : "";
   if (!url || !/^https?:\/\//i.test(url)) return null;
   return { label: b.label, url };
+}
+
+// Round 40: placeholders in the button text are filled too.
+function fillButton(button, values) {
+  return button ? { ...button, label: fill(button.label, values) } : null;
 }
 
 function cleanLink(value) {
@@ -276,6 +282,7 @@ async function saveTemplate(key, { subject, body, enabled, button }) {
   if (typeof body === "string") set.body = body.trim().slice(0, 5000);
   if (typeof enabled === "boolean") set.enabled = enabled;
   if (button && typeof button === "object" && typeof button.on === "boolean") {
+    if (ALWAYS_ON.has(key)) button = { ...button, on: true };
     const label = String(button.label || "").trim().slice(0, 60);
     const link = FIXED_LINK.has(key) ? "" : cleanLink(button.link);
     const bad = (message) => Object.assign(new Error(message), { status: 400 });
@@ -321,12 +328,12 @@ async function sendAutoEmail(key, userOrId, values = {}, { onceKey } = {}) {
   if (!claimed.modifiedCount) return false;
 
   const { timeAt, ...rest } = values;
-  const all = { name: firstName(user), support: supportEmail(), ...rest };
+  const all = { support: supportEmail(), ...rest, name: rest.name || firstName(user) };
   if (timeAt) all.time = formatTime(timeAt, user.timeZone);
   const mail = adminTextEmail({
     subject: fill(row?.subject || d.subject, all),
     body: fill(row?.body || d.body, all),
-    button: resolveButton(key, row),
+    button: fillButton(resolveButton(key, row), all),
   });
   try {
     const sent = await sendEmail({ to: user.email, ...mail });
@@ -355,11 +362,11 @@ async function sendAutoEmailTo(key, { email, name } = {}, values = {}, { buttonU
   const row = await EmailTemplate.findOne({ key }).lean();
   if (row && row.enabled === false) return false;
   const first = String(name || "").trim().split(/\s+/)[0] || "there";
-  const all = { name: first, support: supportEmail(), ...values };
+  const all = { support: supportEmail(), ...values, name: values.name || first };
   const mail = adminTextEmail({
     subject: fill(row?.subject || d.subject, all),
     body: fill(row?.body || d.body, all),
-    button: resolveButton(key, row, buttonUrl),
+    button: fillButton(resolveButton(key, row, buttonUrl), all),
   });
   const sent = await sendEmail({ to: email, ...mail });
   if (sent) {
@@ -556,6 +563,7 @@ async function isSwitchedOff(key) {
 
 module.exports = {
   isSwitchedOff,
+  formatDate,
   EMAIL_KEYS: KEYS,
   EMAIL_DEFAULTS: DEFAULTS,
   listTemplates,

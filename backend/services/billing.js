@@ -84,6 +84,11 @@ async function settlePayment(payment, { recheck = false } = {}) {
   }
   if (!payment.appliedAt) {
     tellMember(payment);
+    // Round 37: card payments keep the card for Auto renew; other ways of
+    // paying switch it off.
+    require("./autoRenew")
+      .rememberCard(payment, tx)
+      .catch((err) => console.error("Saving the card for Auto renew failed:", err.message));
     // Round 14: the automatic "Payment successful" (receipt) and
     // "Subscription confirmation" emails, once per payment.
     Payment.findById(payment._id)

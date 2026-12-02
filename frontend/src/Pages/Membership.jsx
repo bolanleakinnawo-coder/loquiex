@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CircleAlert,
   CircleCheck,
+  CreditCard,
   LoaderCircle,
   LayoutList,
   LockKeyhole,
@@ -32,6 +33,7 @@ import {
   priceFor,
   refreshPlanFromServer,
   resumePlan,
+  setAutoRenew,
   startCheckout,
   startFreeTrial,
   canStartAiTrial,
@@ -99,6 +101,9 @@ export default function Membership() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelBusy, setCancelBusy] = useState(false);
   const [cancelError, setCancelError] = useState("");
+  // Round 37 (Sheriff): Auto renew, for card payers only.
+  const [autoRenewBusy, setAutoRenewBusy] = useState(false);
+  const [autoRenewError, setAutoRenewError] = useState("");
   // Round 10: "Choose your subscription" -> Individual Plans / Team Plans.
   // Round 14 (Sheriff): a free-trial member who taps "Get Bloom" is asked
   // Individual or Team first, like everyone else opening Upgrade.
@@ -226,6 +231,36 @@ export default function Membership() {
   const creditTooLarge = Boolean(upgradeQuote?.tooMuchCredit);
   const payAmount = upgradeQuote ? upgradeQuote.amount : total(selected, periodId);
   const unusedDays = (n) => `${n} unused ${n === 1 ? "day" : "days"}`;
+
+  // Round 37 (Sheriff): Auto renew. Card payers can switch it on; members
+  // who paid another way (bank transfer, USSD...) see that it's card only.
+  const autoRenew = billing?.autoRenew || null;
+  const showAutoRenew = Boolean(
+    autoRenew &&
+      ((isPaid && !fromTeam && !cancelled) || (teamAdmin && team?.active)),
+  );
+  const cardName = autoRenew?.card
+    ? `${String(autoRenew.card.brand || "Card")
+        .trim()
+        .replace(/^./, (c) => c.toUpperCase())} card ending in ${autoRenew.card.last4}`
+    : "";
+  const renewsOn = autoRenew?.renewsOn ? formatDate(autoRenew.renewsOn) : "";
+  const toggleAutoRenew = async (on) => {
+    setAutoRenewBusy(true);
+    setAutoRenewError("");
+    try {
+      const data = await setAutoRenew(on);
+      setBilling((b) => (b ? { ...b, autoRenew: data.autoRenew } : b));
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAutoRenewError(
+        err.response?.data?.message ||
+          "Couldn't update Auto renew. Check your connection and try again.",
+      );
+    } finally {
+      setAutoRenewBusy(false);
+    }
+  };
 
   const scrollTo = (ref) =>
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -520,6 +555,47 @@ export default function Membership() {
             Keep my plan
           </button>
         </p>
+      )}
+
+      {/* Round 37 (Sheriff): Auto renew, for plans paid by card. */}
+      {showAutoRenew && (
+        <section className="pf-panel pf-auto-renew">
+          <p className="pf-panel-title">Auto renew</p>
+          <div className="pf-list">
+            <label
+              className={`pf-row ${autoRenew.available ? "pf-toggle-row" : "is-disabled"}`}
+            >
+              <span className="pf-row-icon">
+                <CreditCard size={18} />
+              </span>
+              <span className="pf-row-text">
+                <strong>{autoRenew.available ? cardName : "Card payments only"}</strong>
+                <span>
+                  {!autoRenew.available
+                    ? "Auto renew works when you pay by card. You didn't pay for this plan by card, so renew it yourself before it ends."
+                    : autoRenew.on
+                      ? `Your plan renews automatically on ${renewsOn}. We charge this card a day before it ends.`
+                      : `Switch on to renew your plan automatically on ${renewsOn} with this card.`}
+                </span>
+              </span>
+              {autoRenew.available && (
+                <input
+                  type="checkbox"
+                  className="pf-switch"
+                  aria-label="Auto renew"
+                  checked={Boolean(autoRenew.on)}
+                  disabled={autoRenewBusy}
+                  onChange={(e) => toggleAutoRenew(e.target.checked)}
+                />
+              )}
+            </label>
+          </div>
+          {autoRenewError && (
+            <p className="pf-pay-error" role="alert">
+              {autoRenewError}
+            </p>
+          )}
+        </section>
       )}
 
       {/* Plan options (round 8 follow-up): one compact row. Cancel plan
@@ -855,7 +931,9 @@ export default function Membership() {
               <div>
                 <dt>Renewal</dt>
                 <dd>
-                  {fromTeam
+                  {autoRenew?.on && ((fromTeam && teamAdmin) || (!fromTeam && !cancelled))
+                    ? `Renews automatically on ${renewsOn} with your ${cardName}.`
+                    : fromTeam
                     ? teamAdmin
                       ? "Doesn't renew automatically. Renew your team plan any time before it ends."
                       : "Your Team Admin renews the team plan."

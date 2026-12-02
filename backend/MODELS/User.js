@@ -57,6 +57,12 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Round 41 (Sheriff): when they ticked "I am 18 or older and I agree to
+    // the Terms and conditions and Privacy policy" at sign up.
+    termsAcceptedAt: {
+      type: Date,
+      default: null,
+    },
 
     password: {
       type: String,
@@ -184,10 +190,71 @@ const userSchema = new mongoose.Schema(
     reminderLog: { type: Map, of: String, default: {} },
     // Round 14: automatic emails already sent (key -> when), so none repeats.
     emailLog: { type: Map, of: Date, default: {} },
+    // Round 37 (Sheriff): card payers can switch on Auto renew. Paystack
+    // returns a reusable card authorization after a card payment; it is kept
+    // here. Never send it to the app (services/autoRenew.js only shares the
+    // card type and last 4 digits). Paying by bank
+    // transfer or USSD clears it, so Auto renew is only for card payers.
+    savedCard: {
+      authorizationCode: { type: String, default: "" },
+      signature: { type: String, default: "" },
+      email: { type: String, default: "" },
+      brand: { type: String, default: "" },
+      last4: { type: String, default: "" },
+      expMonth: { type: String, default: "" },
+      expYear: { type: String, default: "" },
+      savedAt: { type: Date, default: null },
+    },
+    // What Auto renew charges for: the plan (or team plan) and billing
+    // period of the last card payment. The job in services/autoRenew.js
+    // charges the card in the last day before the plan ends.
+    autoRenew: {
+      on: { type: Boolean, default: false },
+      kind: { type: String, enum: ["plan", "team"], default: "plan" },
+      planId: { type: String, default: "" },
+      periodId: { type: String, default: "" },
+      currency: { type: String, default: "NGN" },
+      // The plan end date being renewed, and the tries made for it.
+      forExpiry: { type: Date, default: null },
+      tries: { type: Number, default: 0 },
+      lastTryAt: { type: Date, default: null },
+    },
+    // Round 37 (Sheriff): a deleted account can be restored within 30 days.
+    // While deletedAt is set the account is hidden everywhere (see the hooks
+    // below) and can't sign in; after 30 days it is removed for good
+    // (services/accountDeletion.js). The restore link in the account
+    // deleted email carries a token; only its hash is kept here.
+    deletedAt: { type: Date, default: null, index: true },
+    restoreTokenHash: { type: String, default: "", index: true },
   },
   { timestamps: true },
 );
 
 userSchema.index({ "pushSubscriptions.endpoint": 1 });
+
+// Round 37: accounts waiting to be removed (deletedAt set) are left out of
+// every find, count and aggregate, so they get no emails, notifications,
+// leaderboard places or admin counts. Use .withDeleted() on a query to see
+// them (sign-in, sign-up checks, restore and the 30-day clean-up).
+userSchema.query.withDeleted = function withDeleted() {
+  this._lqxWithDeleted = true;
+  return this;
+};
+
+userSchema.pre(
+  ["find", "findOne", "findOneAndUpdate", "countDocuments", "distinct"],
+  function hideDeletedAccounts() {
+    if (this._lqxWithDeleted) return;
+    const filter = this.getFilter() || {};
+    if (Object.prototype.hasOwnProperty.call(filter, "deletedAt")) return;
+    this.where({ deletedAt: null });
+  },
+);
+
+userSchema.pre("aggregate", function hideDeletedAccounts() {
+  const first = this.pipeline()[0];
+  if (first?.$match && Object.prototype.hasOwnProperty.call(first.$match, "deletedAt")) return;
+  this.pipeline().unshift({ $match: { deletedAt: null } });
+});
 
 module.exports = mongoose.model("User", userSchema);

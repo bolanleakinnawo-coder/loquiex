@@ -1,0 +1,293 @@
+PRIVACY POLICY
+
+1. Introduction
+
+At Loquiex, your privacy matters to us. This Privacy Policy explains how we collect, use, store, share and protect your personal information when you access or use our website, platform and related services.
+
+Loquiex is a communication and speaking practice platform designed to help users improve their speaking and communication skills through structured practice, voice recordings, transcription and AI-powered feedback.
+
+By using Loquiex, you acknowledge that you have read and understood this Privacy Policy.
+
+If you have questions about this policy or how your information is handled, you can contact us at loquiexapp@gmail.com.
+
+2. Information We Collect
+
+We collect information that you provide directly, information generated through your use of Loquiex and certain information collected automatically.
+
+2.1 Account Information
+
+When you create an account, we may collect:
+
+* Your name.
+* Email address.
+* Account login credentials.
+* Profile information you choose to provide.
+* Subscription and account preferences.
+
+2.2 Voice Recordings and Practice Data
+
+When you use Loquiex’s speaking practice features, we collect and process:
+
+* Voice recordings submitted during practice sessions.
+* Transcripts generated from your recordings.
+* AI-generated feedback and analysis.
+* Practice topics and responses.
+* Practice history and progress information.
+* Scores and performance metrics associated with your sessions.
+
+Your recordings, transcripts and AI feedback are retained in connection with your account until your account is permanently deleted following the account deletion and restoration process described in this policy.
+
+2.3 Usage and Technical Information
+
+We may automatically collect certain technical information when you use Loquiex, including:
+
+* Device type and operating system.
+* Browser type.
+* IP address.
+* Log information.
+* Pages and features accessed.
+* General usage and interaction data.
+* Information about errors and platform performance.
+
+This information helps us understand how users interact with Loquiex and maintain the reliability and security of the platform.
+
+2.4 Cookies and Analytics
+
+Loquiex may use cookies and similar technologies to support platform functionality, understand usage patterns and improve user experience.
+
+We also use Google Analytics to collect and analyse information about how users interact with our website and platform.
+
+Google Analytics may collect information such as pages visited, session duration, device information and general usage patterns.
+
+You can manage cookies through your browser settings. Disabling certain cookies may affect some website functionality.
+
+2.5 Payment Information
+
+Payments for Loquiex subscriptions and products are processed through Paystack.
+
+When you make a payment, certain information may be collected or processed, including:
+
+* Payment amount.
+* Transaction reference.
+* Payment status.
+* Subscription information.
+* Relevant billing details.
+
+Your card payment details are handled by our payment provider in accordance with its security and privacy practices. Loquiex does not store your full card number or card security code on its own systems.
+
+If you choose automatic subscription renewal when subscribing with a debit or credit card, you authorise recurring monthly payments through the payment provider until the automatic renewal arrangement is cancelled.
+
+We may retain payment and transaction records for accounting, legal, tax, fraud prevention and dispute-resolution purposes.
+
+3. How We Use Your Information
+
+We use the information we collect to:
+
+* Create and manage your account.
+* Provide access to Loquiex features and services.
+* Process voice recordings and generate transcripts.
+* Provide AI-powered speaking feedback and analysis.
+* Track your practice history and progress.
+* Manage subscriptions and payments.
+* Send important account and service notifications.
+* Respond to support requests and enquiries.
+* Monitor platform performance and resolve technical issues.
+* Improve our features, services and user experience.
+* Protect Loquiex against fraud, misuse and security threats.
+* Comply with applicable legal obligations.
+
+We do not use your voice recordings or transcripts for purposes unrelated to providing and improving the services you request, except where permitted or required by applicable law.
+
+4. How We Process Your Voice Recordings
+
+Voice recordings are an essential part of Loquiex’s speaking practice experience.
+
+When you submit a recording:
+
+1. Your recording is stored using Cloudflare R2.
+2. Deepgram processes the audio to generate a transcript.
+3. The transcript and relevant practice information may be processed through Google’s Gemini API to generate AI-powered feedback.
+4. The resulting transcript and feedback are associated with your account so you can review your practice.
+
+We use paid API services for AI processing. We have configured our Deepgram transcription requests with mip_opt_out=true.
+
+We do not use your submitted recordings, transcripts or AI feedback to train our own AI models.
+
+Our use of third-party AI services is subject to the applicable terms and privacy commitments of those providers.
+
+5. Third-Party Service Providers
+
+Loquiex relies on selected third-party providers to operate its services.
+
+These providers may process certain information on our behalf as necessary to deliver their respective services.
+
+Our current service providers include:
+
+Provider	Purpose
+MongoDB Atlas	Account and platform data storage
+Cloudflare R2	Voice recording storage
+Deepgram	Voice transcription
+Google Gemini API	AI-powered feedback and analysis
+Paystack	Payment processing
+Google Analytics	Website and platform analytics
+
+These providers operate under their own privacy policies, security practices and applicable contractual obligations.
+
+We do not sell your personal information to third parties.
+
+6. How We Share Your Information
+
+We do not sell, rent or trade your personal information.
+
+We may share information only in the following circumstances:
+
+6.1 Service Providers
+
+We share relevant information with trusted third-party providers when necessary to operate Loquiex, process recordings, generate feedback, store data, analyse usage or process payments.
+
+6.2 Legal Requirements
+
+We may disclose information where required by applicable law, regulation, court order or lawful government request.
+
+6.3 Security and Protection
+
+We may disclose information where reasonably necessary to protect the rights, property, security or safety of Loquiex, our users or others, or to investigate fraud, abuse or security incidents.
+
+6.4 Business Transfers
+
+If Loquiex is involved in a merger, acquisition, restructuring or sale of assets, relevant information may be transferred as part of that transaction, subject to applicable privacy requirements.
+
+7. Data Security
+
+We take reasonable technical and organisational measures to protect your personal information against unauthorised access, alteration, disclosure, loss or destruction.
+
+These measures include using established third-party infrastructure and service providers for data storage, payment processing and other platform operations.
+
+However, no method of electronic storage or internet transmission is completely secure. We cannot guarantee absolute security, but we work to protect your information using appropriate safeguards.
+
+8. Data Retention and Deletion
+
+We retain personal information for as long as necessary to provide the service, fulfil the purposes described in this policy and meet applicable legal obligations.
+
+Our current retention practices are:
+
+* Account information: Retained while your account remains active.
+* Voice recordings: Retained while your account remains active and throughout the 30-day restoration period following account deletion.
+* Transcripts and AI feedback: Retained while your account remains active and throughout the 30-day restoration period following account deletion.
+* Payment records: May be retained after account deletion where necessary for accounting, tax, legal, fraud prevention or transaction-dispute purposes.
+* Technical and analytics information: Retained according to the relevant service provider’s retention settings and applicable requirements.
+
+Account Deletion and Restoration
+
+You can delete your Loquiex account directly through the account deletion option available within your account.
+
+Once you delete your account, you will receive an email confirming that your account deletion has been initiated.
+
+Your account and associated information will remain available for restoration during a 30-day period following deletion.
+
+If you choose to restore your account within this period, you can regain access to your account and its associated information through the available restoration option.
+
+If you do not restore your account within 30 days, your account and its associated recordings, transcripts, AI feedback and other account data will be permanently deleted from Loquiex’s active systems.
+
+Once permanent deletion has occurred, your account and associated practice information can no longer be restored.
+
+Payment and transaction records may be retained where required for legal, accounting, tax, fraud prevention or dispute-resolution purposes.
+
+Information held independently by third-party providers, such as payment transaction records or technical usage logs, may be subject to those providers’ own retention requirements.
+
+9. International Data Processing
+
+Some of our third-party service providers may process or store information on servers located outside Nigeria or your country of residence.
+
+By using Loquiex, you acknowledge that your information may be transferred to and processed in other jurisdictions where our service providers operate.
+
+Where applicable, we take reasonable steps to ensure that such processing is carried out in accordance with relevant data protection requirements.
+
+10. Children’s Privacy
+
+Loquiex is not intended for children under the age of 13.
+
+We do not knowingly collect personal information from children under 13. If we become aware that such information has been collected without appropriate authorisation, we will take reasonable steps to address the situation.
+
+If you believe a child under 13 has provided personal information to Loquiex, please contact us at loquiexapp@gmail.com.
+
+11. Your Privacy and Data Protection
+
+We respect your privacy and aim to handle your information responsibly.
+
+We do not sell your personal information, and we limit access to it to what is reasonably necessary to operate Loquiex and provide its services.
+
+You are responsible for keeping your account login details secure and for ensuring that information you provide is accurate.
+
+If you have concerns about how your information is handled, you may contact us using the details provided in this policy.
+
+12. Your Privacy Rights
+
+Subject to applicable law, you may have the right to:
+
+* Request access to the personal information we hold about you.
+* Request correction of inaccurate or incomplete information.
+* Request deletion of your personal information.
+* Object to certain types of processing.
+* Request restriction of certain processing activities.
+* Withdraw consent where processing is based on consent.
+* Request a copy of your personal information where the right to data portability applies.
+* Lodge a complaint with the relevant data protection authority.
+
+If you wish to delete your Loquiex account, you can do so directly through the account deletion option available within your account.
+
+For other privacy-related requests or questions concerning how your personal information is handled, contact us at loquiexapp@gmail.com.
+
+We may need to verify your identity before processing certain requests.
+
+13. Account Deletion
+
+You can delete your Loquiex account directly through the account deletion option available within your Loquiex account. Account deletion is initiated by you and is not processed manually by our support team.
+
+Once you delete your account, you will receive an email confirming that your account deletion has been initiated.
+
+30-Day Account Restoration Period
+
+Following account deletion, you have 30 days to restore your account if you change your mind.
+
+During this period:
+
+* Your account is scheduled for permanent deletion.
+* Your voice recordings, transcripts and AI-generated feedback are retained.
+* You can restore your account within the 30-day period.
+* Restoring your account allows you to regain access to your account and its associated information.
+
+If you do not restore your account within 30 days, your account and its associated:
+
+* Voice recordings.
+* Transcripts.
+* AI-generated feedback.
+* Account information and associated practice data.
+
+will be permanently deleted from Loquiex’s active systems.
+
+Once the 30-day restoration period has passed and permanent deletion has occurred, your account and associated practice information can no longer be recovered.
+
+Payment and transaction records may be retained where required for legal, accounting, tax, fraud prevention or dispute-resolution purposes.
+
+14. Changes to This Privacy Policy
+
+We may update this Privacy Policy from time to time to reflect changes in our services, data practices, legal obligations or operational requirements.
+
+When we make changes, we will update the effective date at the beginning of this policy.
+
+We encourage you to review this page periodically to stay informed about how we handle your information.
+
+Your continued use of Loquiex after an updated policy takes effect constitutes your acknowledgement of the revised policy, to the extent permitted by applicable law.
+
+15. Contact Us
+
+If you have questions, concerns or requests relating to this Privacy Policy or the handling of your personal information, you can contact us:
+
+Email: loquiexapp@gmail.com
+
+Website: https://loquiex.app
+
+Platform: Loquiex
+
+Effective Date: 1 December 2026

@@ -32,6 +32,9 @@ import Login from "../Pages/Login";
 import ForgotPassword from "../Pages/ForgotPassword";
 import ResetPassword from "../Pages/ResetPassword";
 import VerifyEmail from "../Pages/VerifyEmail";
+import RestoreAccount from "../Pages/RestoreAccount";
+import PrivacyPolicy from "../Pages/PrivacyPolicy";
+import TermsAndConditions from "../Pages/TermsAndConditions";
 import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../Pages/NotFound";
 
@@ -95,6 +98,10 @@ export default function AppRoutes() {
       <Route path="/reset-password" element={<ResetPassword />} />
       {/* Round 17: the link in the "Verify your email" email. */}
       <Route path="/verify-email" element={<VerifyEmail />} />
+      {/* Round 37: the Restore my account button in the account deleted email. */}
+      <Route path="/restore-account" element={<RestoreAccount />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOverview />} />
         <Route path="testimonials" element={<AdminTestimonials />} />

@@ -446,6 +446,14 @@ export async function startFreeTrial() {
   return data.subscription;
 }
 
+// Round 37 (Sheriff): card payers switch Auto renew on or off.
+// Returns { autoRenew, subscription }.
+export async function setAutoRenew(on) {
+  const { data } = await api.post("/api/billing/auto-renew", { on: Boolean(on) });
+  saveStoredUser({ plan: data.subscription.planId, subscription: data.subscription });
+  return data;
+}
+
 // Undo a cancel while the plan is still active.
 export async function resumePlan() {
   const { data } = await api.post("/api/billing/resume");

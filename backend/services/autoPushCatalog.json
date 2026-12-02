@@ -1,0 +1,618 @@
+[
+ {
+  "key": "daily_1",
+  "group": "daily",
+  "topic": "Daily Reminder 1",
+  "when": "",
+  "title": "So… are we practicing  today or what? 😏",
+  "body": "Your next speaking session is waiting, {name}."
+ },
+ {
+  "key": "daily_2",
+  "group": "daily",
+  "topic": "Daily Reminder 2",
+  "when": "",
+  "title": "Another day of saying “I’ll practice later”?",
+  "body": "Open Loquiex now!"
+ },
+ {
+  "key": "daily_3",
+  "group": "daily",
+  "topic": "Daily Reminder 3",
+  "when": "",
+  "title": "Your speaking skills won’t improve by magic, you know. 🫣",
+  "body": "Run to Loquiex!"
+ },
+ {
+  "key": "daily_4",
+  "group": "daily",
+  "topic": "Daily Reminder 4",
+  "when": "",
+  "title": "Got something to say?",
+  "body": "Well, here’s your chance. Pick a topic and let’s hear you speak!"
+ },
+ {
+  "key": "daily_5",
+  "group": "daily",
+  "topic": "Daily Reminder 5",
+  "when": "",
+  "title": "Only have a minute?",
+  "body": "That’s enough time to practice. Open Loquiex and get talking!"
+ },
+ {
+  "key": "daily_6",
+  "group": "daily",
+  "topic": "Daily Reminder 6",
+  "when": "",
+  "title": "A little practice goes a long way, {name}.",
+  "body": "You don’t have to spend hours practicing. Just show up and do the work."
+ },
+ {
+  "key": "daily_7",
+  "group": "daily",
+  "topic": "Daily Reminder 7",
+  "when": "",
+  "title": "It’s 12 already! 🫣",
+  "body": "Don’t let today pass without practicing."
+ },
+ {
+  "key": "daily_8",
+  "group": "daily",
+  "topic": "Daily Reminder 8",
+  "when": "",
+  "title": "Helloooo, dearest speaker. 😁",
+  "body": "Your daily practice is waiting. Go get it!"
+ },
+ {
+  "key": "daily_9",
+  "group": "daily",
+  "topic": "Daily Reminder 9",
+  "when": "",
+  "title": "We have a little question…",
+  "body": "Have you spoken on Loquiex today?"
+ },
+ {
+  "key": "daily_10",
+  "group": "daily",
+  "topic": "Daily Reminder 10",
+  "when": "",
+  "title": "Your microphone misses you, {name}. 🎙️",
+  "body": "Time to put it into good use!"
+ },
+ {
+  "key": "daily_11",
+  "group": "daily",
+  "topic": "Daily Reminder 11",
+  "when": "",
+  "title": "Still haven’t practiced?",
+  "body": "Well, there’s no better time than now."
+ },
+ {
+  "key": "daily_12",
+  "group": "daily",
+  "topic": "Daily Reminder 12",
+  "when": "",
+  "title": "A little practice at 12 wouldn’t hurt! 😌",
+  "body": "Pick a topic and get those words flowing."
+ },
+ {
+  "key": "daily_13",
+  "group": "daily",
+  "topic": "Daily Reminder 13",
+  "when": "",
+  "title": "Time to exercise your mouth! 😂",
+  "body": "Open Loquiex and put your jaw to work."
+ },
+ {
+  "key": "daily_14",
+  "group": "daily",
+  "topic": "Daily Reminder 14",
+  "when": "",
+  "title": "Your daily dose of speaking practice!",
+  "body": "Come on, let’s get one session done."
+ },
+ {
+  "key": "daily_15",
+  "group": "daily",
+  "topic": "Daily Reminder 15",
+  "when": "",
+  "title": "What’s the holdup, {name}?",
+  "body": "Your next speaking session is just a tap away."
+ },
+ {
+  "key": "daily_16",
+  "group": "daily",
+  "topic": "Daily Reminder 16",
+  "when": "",
+  "title": "We know you have things to say!",
+  "body": "So why not practice saying them? 😏"
+ },
+ {
+  "key": "daily_17",
+  "group": "daily",
+  "topic": "Daily Reminder 17",
+  "when": "",
+  "title": "Your speaking skills sent a reminder. 😂",
+  "body": "They’d like some attention today."
+ },
+ {
+  "key": "daily_18",
+  "group": "daily",
+  "topic": "Daily Reminder 18",
+  "when": "",
+  "title": "Twelve o’clock check-in! ⏰",
+  "body": "Have you made time for your speaking practice?"
+ },
+ {
+  "key": "daily_19",
+  "group": "daily",
+  "topic": "Daily Reminder 19",
+  "when": "",
+  "title": "Don’t let today become tomorrow.",
+  "body": "Let’s get a practice done!"
+ },
+ {
+  "key": "daily_20",
+  "group": "daily",
+  "topic": "Daily Reminder 20",
+  "when": "",
+  "title": "The day is moving!",
+  "body": "Have you made time to practice yet?"
+ },
+ {
+  "key": "daily_21",
+  "group": "daily",
+  "topic": "Daily Reminder 21",
+  "when": "",
+  "title": "Let’s hear that voice! 💚",
+  "body": "Pick a topic, hit record and get talking."
+ },
+ {
+  "key": "daily_22",
+  "group": "daily",
+  "topic": "Daily Reminder 22",
+  "when": "",
+  "title": "You and Loquiex need a date. 😏",
+  "body": "How about a quick speaking session today?"
+ },
+ {
+  "key": "daily_23",
+  "group": "daily",
+  "topic": "Daily Reminder 23",
+  "when": "",
+  "title": "No practice yet? We can’t have that! 😂",
+  "body": "Open Loquiex and get those speaking reps in."
+ },
+ {
+  "key": "daily_24",
+  "group": "daily",
+  "topic": "Daily Reminder 24",
+  "when": "",
+  "title": "Your words aren’t going to practice themselves!",
+  "body": "Come on, let’s get talking."
+ },
+ {
+  "key": "daily_25",
+  "group": "daily",
+  "topic": "Daily Reminder 25",
+  "when": "",
+  "title": "Before the day gets away… 🫣",
+  "body": "Have you done your speaking practice today?"
+ },
+ {
+  "key": "daily_26",
+  "group": "daily",
+  "topic": "Daily Reminder 26",
+  "when": "",
+  "title": "Your voice deserves a workout! 🎙️",
+  "body": "Give it a quick session on Loquiex."
+ },
+ {
+  "key": "daily_27",
+  "group": "daily",
+  "topic": "Daily Reminder 27",
+  "when": "",
+  "title": "What’s today’s excuse? 😂",
+  "body": "Forget the excuses. Pick a topic and practice!"
+ },
+ {
+  "key": "daily_28",
+  "group": "daily",
+  "topic": "Daily Reminder 28",
+  "when": "",
+  "title": "A quick session, perhaps?",
+  "body": "You’ve got a few minutes. Put them to good use!"
+ },
+ {
+  "key": "daily_29",
+  "group": "daily",
+  "topic": "Daily Reminder 29",
+  "when": "",
+  "title": "Don’t leave your speaking goals hanging!",
+  "body": "Take one small step today. Open Loquiex."
+ },
+ {
+  "key": "daily_30",
+  "group": "daily",
+  "topic": "Daily Reminder 30",
+  "when": "",
+  "title": "Your future self is counting on you. 💚",
+  "body": "Get in now, {name}."
+ },
+ {
+  "key": "comeback_1",
+  "group": "comeback",
+  "topic": "Come Back 1",
+  "when": "",
+  "title": "So… we lost our streak? 🥲",
+  "body": "No worries. Let’s start a new one!"
+ },
+ {
+  "key": "comeback_2",
+  "group": "comeback",
+  "topic": "Come Back 2",
+  "when": "",
+  "title": "Your streak called. It misses you. 🫣",
+  "body": "Come back and give it another go!"
+ },
+ {
+  "key": "comeback_3",
+  "group": "comeback",
+  "topic": "Come Back 3",
+  "when": "",
+  "title": "Well, that was a long break! 😂",
+  "body": "Your next practice is waiting."
+ },
+ {
+  "key": "comeback_4",
+  "group": "comeback",
+  "topic": "Come Back 4",
+  "when": "",
+  "title": "Are we strangers now? 🤣",
+  "body": "It’s time to hear you speak again!"
+ },
+ {
+  "key": "comeback_5",
+  "group": "comeback",
+  "topic": "Come Back 5",
+  "when": "",
+  "title": "Your microphone is getting lonely. 🎙️",
+  "body": "Give it something to do. Come practice!"
+ },
+ {
+  "key": "comeback_6",
+  "group": "comeback",
+  "topic": "Come Back 6",
+  "when": "",
+  "title": "The streak is gone. Now what? 😏",
+  "body": "Start another one. You’ve got this!"
+ },
+ {
+  "key": "comeback_7",
+  "group": "comeback",
+  "topic": "Come Back 7",
+  "when": "",
+  "title": "Don’t let a broken streak break your rhythm.",
+  "body": "Pick a topic and get talking again!"
+ },
+ {
+  "key": "comeback_8",
+  "group": "comeback",
+  "topic": "Come Back 8",
+  "when": "",
+  "title": "We saved your spot. 💚",
+  "body": "Come back for another speaking session!"
+ },
+ {
+  "key": "comeback_9",
+  "group": "comeback",
+  "topic": "Come Back 9",
+  "when": "",
+  "title": "Remember when you were on a roll? 🔥",
+  "body": "Let’s get back to it!"
+ },
+ {
+  "key": "comeback_10",
+  "group": "comeback",
+  "topic": "Come Back 10",
+  "when": "",
+  "title": "Your speaking skills didn’t take a break! 😏",
+  "body": "Time to get back to practice, {name}."
+ },
+ {
+  "key": "comeback_11",
+  "group": "comeback",
+  "topic": "Come Back 11",
+  "when": "",
+  "title": "Helloooo? Anybody home? 🫣",
+  "body": "Loquiex is waiting for you."
+ },
+ {
+  "key": "comeback_12",
+  "group": "comeback",
+  "topic": "Come Back 12",
+  "when": "",
+  "title": "It’s been a minute!",
+  "body": "Shall we get back to practicing ?"
+ },
+ {
+  "key": "comeback_13",
+  "group": "comeback",
+  "topic": "Come Back 13",
+  "when": "",
+  "title": "Your speaking skills need attention! 😌",
+  "body": "You know where to find us."
+ },
+ {
+  "key": "comeback_14",
+  "group": "comeback",
+  "topic": "Come Back 14",
+  "when": "",
+  "title": "We miss that record button getting tapped. 😂",
+  "body": "Open Loquiex and let’s fix that!"
+ },
+ {
+  "key": "comeback_15",
+  "group": "comeback",
+  "topic": "Come Back 15",
+  "when": "",
+  "title": "Ha… We’ve been expecting you o. 🙃",
+  "body": "Let’s start practicing again!"
+ },
+ {
+  "key": "comeback_16",
+  "group": "comeback",
+  "topic": "Come Back 16",
+  "when": "",
+  "title": "Don’t tell me you’ve retired! 😂",
+  "body": "There’s still plenty to practice."
+ },
+ {
+  "key": "comeback_17",
+  "group": "comeback",
+  "topic": "Come Back 17",
+  "when": "",
+  "title": "Your comeback is overdue. 😏",
+  "body": "Let’s hear you speak again!"
+ },
+ {
+  "key": "comeback_18",
+  "group": "comeback",
+  "topic": "Come Back 18",
+  "when": "",
+  "title": "The practice room is too quiet. 🎙️",
+  "body": "Come make some noise!"
+ },
+ {
+  "key": "comeback_19",
+  "group": "comeback",
+  "topic": "Come Back 19",
+  "when": "",
+  "title": "A little birdie says you need practice. 🐦",
+  "body": "Well, what are you waiting for?"
+ },
+ {
+  "key": "comeback_20",
+  "group": "comeback",
+  "topic": "Come Back 20",
+  "when": "",
+  "title": "Ready for a fresh start? 💚",
+  "body": "One practice. That’s all it takes!"
+ },
+ {
+  "key": "comeback_21",
+  "group": "comeback",
+  "topic": "Come Back 21",
+  "when": "",
+  "title": "Your topics are getting dusty. 🫣",
+  "body": "Come pick one and give your speaking skills some attention!"
+ },
+ {
+  "key": "comeback_22",
+  "group": "comeback",
+  "topic": "Come Back 22",
+  "when": "",
+  "title": "We haven’t heard you speak in a while!",
+  "body": "Don’t let your practice habit disappear. Come back to Loquiex!"
+ },
+ {
+  "key": "comeback_23",
+  "group": "comeback",
+  "topic": "Come Back 23",
+  "when": "",
+  "title": "Remember us? 🥹",
+  "body": "We’ve still got plenty of topics waiting for you. Come back and practice!"
+ },
+ {
+  "key": "comeback_24",
+  "group": "comeback",
+  "topic": "Come Back 24",
+  "when": "",
+  "title": "It’s not too late to start again.",
+  "body": "Forget the missed days. Open Loquiex and pick up where you left off!"
+ },
+ {
+  "key": "first_practice",
+  "group": "celebrations",
+  "topic": "First practice",
+  "when": "",
+  "title": "Well, well, well. Someone has started practicing ! 👏",
+  "body": "That’s your first session done. Let’s keep this going!"
+ },
+ {
+  "key": "streak_3",
+  "group": "celebrations",
+  "topic": "3-day streak",
+  "when": "",
+  "title": "Three days already?! 🥳",
+  "body": "Look at you showing up consistently. Let’s make it four!"
+ },
+ {
+  "key": "streak_7",
+  "group": "celebrations",
+  "topic": "7-day streak",
+  "when": "",
+  "title": "A whole week!",
+  "body": "Seven days of practicing . Now that’s what I like to see!"
+ },
+ {
+  "key": "streak_14",
+  "group": "celebrations",
+  "topic": "14-day streak",
+  "when": "",
+  "title": "Two weeks of showing up!",
+  "body": "You’re building a habit. Keep going, {name}. 🥳"
+ },
+ {
+  "key": "streak_30",
+  "group": "celebrations",
+  "topic": "30-day streak",
+  "when": "",
+  "title": "30 DAYS?!",
+  "body": "At this point, you and practice are becoming besties. 😂"
+ },
+ {
+  "key": "streak_at_risk",
+  "group": "celebrations",
+  "topic": "Streak at risk (8:40pm)",
+  "when": "",
+  "title": "Your streak is in danger, {name}. ⚠️",
+  "body": "Are you really going to let all that effort go to waste?"
+ },
+ {
+  "key": "streak_saved",
+  "group": "celebrations",
+  "topic": "Streak saved",
+  "when": "",
+  "title": "PHEW! That was close.😭",
+  "body": "Your streak is safe. We weren’t ready to say goodbye!"
+ },
+ {
+  "key": "streak_restored",
+  "group": "celebrations",
+  "topic": "Streak restored (during grace hour)",
+  "when": "",
+  "title": "Look who’s back in business!",
+  "body": "Your streak has been restored. Let’s keep it alive."
+ },
+ {
+  "key": "sessions_10",
+  "group": "milestones",
+  "topic": "10 sessions",
+  "when": "",
+  "title": "10 practices down!",
+  "body": "You’re putting in the work. Keep showing up, {name}."
+ },
+ {
+  "key": "sessions_25",
+  "group": "milestones",
+  "topic": "25 sessions",
+  "when": "",
+  "title": "25 SESSIONS?!",
+  "body": "That’s 25 times you chose to get better. We love to see it. 💚"
+ },
+ {
+  "key": "sessions_50",
+  "group": "milestones",
+  "topic": "50 sessions",
+  "when": "",
+  "title": "Fifty times you showed up!",
+  "body": "Imagine what consistent practice can do. Keep going!"
+ },
+ {
+  "key": "sessions_100",
+  "group": "milestones",
+  "topic": "100 sessions",
+  "when": "",
+  "title": "ONE HUNDRED?! 🎉",
+  "body": "You’re not playing with this communication thing. Congratulations, {name}."
+ },
+ {
+  "key": "minutes_10",
+  "group": "milestones",
+  "topic": "Practice minutes (when they practice for up to 10 minutes in a day)",
+  "when": "",
+  "title": "Wow… Look at all that practice time!",
+  "body": "You’ve spent 10 minutes working on your communication skills today. Keep it up, {name}. 🥳"
+ },
+ {
+  "key": "tip_spin_jar",
+  "group": "features",
+  "topic": "Spin the Jar (those who have been consistently using other categories except Surprise Me)",
+  "when": "",
+  "title": "Tired of choosing categories?",
+  "body": "Let the jar decide. Go spin and see what you’ll be talking about today!"
+ },
+ {
+  "key": "tip_research",
+  "group": "features",
+  "topic": "Research Mode (those who haven’t tried Research Mode 7 days after registering or haven’t tried it in a week)",
+  "when": "",
+  "title": "Want to sound more intelligent?",
+  "body": "Give Research Mode a try. Open Loquiex to get a topic."
+ },
+ {
+  "key": "tip_yap",
+  "group": "features",
+  "topic": "Yap Mode (those who haven’t tried Yap Mode 7 days after registering or haven’t tried it in a week)",
+  "when": "",
+  "title": "You have a lot to say, don’t you? 😂",
+  "body": "Head over to Yap Mode and let those thoughts out!"
+ },
+ {
+  "key": "tip_group",
+  "group": "features",
+  "topic": "Group practice (those who haven’t tried Group Practice 7 days after registering or haven’t tried it in a week)",
+  "when": "",
+  "title": "Practicing alone again?",
+  "body": "Get others involved. It’s time to put your speaking skills to work with a group!"
+ },
+ {
+  "key": "ai_limit_reached",
+  "group": "limits",
+  "topic": "Daily limit reached",
+  "when": "",
+  "title": "That’s all your AI feedback for today.",
+  "body": "You can still keep going without feedback or simply upgrade your plan to get more allowances."
+ },
+ {
+  "key": "limit_reset",
+  "group": "limits",
+  "topic": "Limit reset (12am)",
+  "when": "",
+  "title": "Your feedback & group call allowances are back! 😁",
+  "body": "Another day to keep moving, {name}."
+ },
+ {
+  "key": "call_limit_reached",
+  "group": "limits",
+  "topic": "Call limit reached",
+  "when": "",
+  "title": "Want more call time?",
+  "body": "You’ve reached today’s limit, {name}. Upgrade your plan to get more call time."
+ },
+ {
+  "key": "call_5_min",
+  "group": "calls",
+  "topic": "5 minutes before the call",
+  "when": "",
+  "title": "Your call starts in 5! ⏰",
+  "body": "You asked us to remind you. Well, here we are! Get ready to join the call."
+ },
+ {
+  "key": "call_host_started",
+  "group": "calls",
+  "topic": "Host starts the call",
+  "when": "",
+  "title": "We’re LIVE! 🗣️",
+  "body": "The host has started the call. Jump in before your spot gets taken!"
+ },
+ {
+  "key": "public_practice",
+  "group": "public",
+  "topic": "New public practice available",
+  "when": "",
+  "title": "There’s a new practice happening! 🥳",
+  "body": "{name of host} is hosting a call now. Join in and get some speaking practice."
+ }
+]

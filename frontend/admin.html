@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Round 37 (Sheriff): admin.html is the page Vercel serves for /admin, so
+     phones read the admin app details (admin.webmanifest) as soon as the page
+     opens and Add to Home Screen installs "Loquiex Admin". Same app code as
+     index.html. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Round 17: the Loquiex icon in the browser tab (was the Vite logo). -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#131513" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Loquiex Admin" />
+    <link rel="apple-touch-icon" href="/icons/admin-icon-180.png" />
+    <!-- Round 37: the admin pages have their own Home Screen app. -->
+    <link rel="manifest" href="/admin.webmanifest" />
+    <!-- in index.html <head> -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Loquiex Admin</title>
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-M5JM5GR11X"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-M5JM5GR11X");
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

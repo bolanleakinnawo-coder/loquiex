@@ -54,17 +54,28 @@ async function remindDue(now = new Date()) {
     const recipients = [doc.host, ...(doc.reminders || []), ...teamIds].map(String);
     const unique = [...new Set(recipients)];
     const users = await User.find({ _id: { $in: unique } })
-      .select("pushSubscriptions")
+      .select("pushSubscriptions firstName fullName username")
       .lean();
+    const autoPush = require("./autoPush");
     for (const user of users) {
       const isHost = String(user._id) === String(doc.host);
+      // Round 38 (Sheriff): people who asked to be reminded (and the team)
+      // get "Your call starts in 5!" from Admin > Notifications. The host's
+      // own reminder is unchanged.
+      const custom = isHost ? null : await autoPush.textFor("call_5_min", user);
+      if (!isHost && !custom) {
+        // Switched off in Admin: in-app reminder only.
+        emitToUser(user._id, "group:reminder", {
+          id: String(doc._id),
+          title,
+          startsAt: new Date(doc.startsAt).toISOString(),
+          isHost,
+        });
+        continue;
+      }
       const payload = {
-        title: isHost
-          ? `Your group practice starts ${when}`
-          : `Group practice starts ${when}`,
-        body: isHost
-          ? `"${title}". Open Loquiex to start it.`
-          : `"${title}", hosted by ${doc.hostName || "a member"}.`,
+        title: isHost ? `Your group practice starts ${when}` : custom.title,
+        body: isHost ? `"${title}". Open Loquiex to start it.` : custom.body,
         url: "/app/practice?tab=group",
         tag: `group-scheduled-${doc._id}`,
         kind: "group-scheduled",

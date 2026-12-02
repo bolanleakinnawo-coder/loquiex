@@ -1,0 +1,364 @@
+LOQUIEX TERMS AND CONDITIONS
+
+1. Introduction
+
+Welcome to Loquiex.
+
+Loquiex is a communication and speaking practice platform designed to help you develop your ability to think clearly, express your ideas and communicate more effectively through regular practice and AI-powered feedback.
+
+These Terms and Conditions govern your access to and use of the Loquiex website, application, features, subscriptions and related services.
+
+By creating an account, purchasing a subscription or using Loquiex, you agree to these Terms and Conditions. If you do not agree with them, you should not use the platform.
+
+Loquiex is operated by Oladoja Taiwo Mosunmola under the brand name Loquiex.
+
+In these Terms, references to “Loquiex”, “we”, “us” or “our” mean the Loquiex service and its operator. References to “you” or “your” mean the individual accessing or using the platform.
+
+2. Eligibility
+
+You must be at least 18 years old to create an account or use Loquiex.
+
+By registering or using the platform, you confirm that you meet this age requirement and have the legal capacity to enter into these Terms.
+
+Individuals under the age of 18 are not permitted to use Loquiex.
+
+3. Your Account
+
+To access certain features, you must create a Loquiex account.
+
+When creating an account, you agree to:
+
+* Provide accurate and up-to-date information.
+* Keep your login details secure.
+* Not share your account with another person.
+* Notify us if you suspect unauthorised access to your account.
+* Take responsibility for activities carried out through your account, except where caused by our failure to meet applicable legal obligations.
+
+You must not create an account using another person’s identity or information without their authorisation.
+
+We reserve the right to restrict or suspend accounts where we reasonably believe these Terms have been violated, an account is being misused or the security of the platform is at risk.
+
+4. About Loquiex
+
+Loquiex provides tools and resources designed to support communication development through speaking practice.
+
+Depending on your subscription and the features currently available, the platform may include:
+
+* Speaking practice activities.
+* Timed speaking exercises.
+* Topic prompts and practice categories.
+* AI-powered feedback on speaking performance.
+* Research and preparation tools.
+* Personal practice history and progress tracking.
+* Streaks and other practice-related features.
+* Community, group practice and learning features when made available.
+
+The availability of particular features may depend on your plan, usage limits, technical requirements and whether the feature has been launched.
+
+We may introduce, modify, suspend or discontinue features as Loquiex develops.
+
+5. Free and Paid Subscriptions
+
+Loquiex may offer free and paid subscription plans.
+
+The features, usage limits and benefits available under each plan are described on the platform at the time of purchase.
+
+5.1 Free Plan
+
+Loquiex provides a free plan that allows users to access selected features without purchasing a subscription.
+
+The free plan is intended to remain available even after a paid subscription expires. However, the features and limits included in the free plan may change as the platform develops.
+
+5.2 Paid Plans
+
+Paid subscriptions provide access to additional features and usage limits according to the plan purchased.
+
+By purchasing a paid plan, you agree to pay the displayed subscription price and any applicable charges before the paid features are activated.
+
+Your access to paid features is subject to the duration and conditions of your selected subscription.
+
+5.3 Usage Limits
+
+Certain features may have daily, monthly or session-based usage limits.
+
+These limits may apply to AI feedback, group practice duration, participant numbers or other subscription benefits.
+
+We may adjust usage limits where reasonably necessary to maintain the platform, manage service capacity or update subscription offerings. Any material changes affecting an existing paid subscription will be handled in accordance with applicable law and any commitments already made to you.
+
+6. Payments and Subscription Renewal
+
+Payments for Loquiex subscriptions are processed through Paystack or another payment provider made available on the platform.
+
+You agree to provide accurate payment information and authorise the payment provider to process the transaction.
+
+6.1 Subscription Renewal
+
+Loquiex offers both manual subscription renewal and automatic monthly renewal for users who subscribe using a debit or credit card.
+
+When subscribing with a card, you may choose to authorise automatic monthly payments. If you select this option, your subscription will automatically renew each month, and the applicable subscription fee will be charged to your saved card details.
+
+If you choose not to enable automatic renewal, your subscription will follow the manual renewal arrangement. You will need to make another payment when your subscription expires if you wish to continue accessing paid features.
+
+By enabling automatic renewal, you authorise Loquiex and its payment provider to charge your saved payment method for subsequent subscription periods until the automatic renewal arrangement is cancelled.
+
+You are responsible for ensuring that your payment method remains valid and has sufficient funds to complete scheduled payments.
+
+6.2 Subscription Expiry
+
+When your paid subscription expires:
+
+* Your access to paid features will end.
+* Your account will remain active unless you delete it or it is suspended or terminated under these Terms.
+* You may continue using the features available under the free plan.
+
+Your saved practice history and account information will remain subject to our Privacy Policy.
+
+7. Subscription Upgrades
+
+If you wish to move from your current subscription plan to a higher plan, you may be able to upgrade through the options made available on Loquiex.
+
+Where an upgrade is supported, the amount previously paid for your existing subscription may be credited towards the higher plan, and you will be required to pay the remaining balance.
+
+The applicable upgrade amount and any conditions will be displayed or communicated before you complete the upgrade.
+
+8. Refund Policy
+
+We want users to have a clear understanding of how payments and refunds work on Loquiex.
+
+Because paid subscriptions provide access to digital features and services, payments are generally non-refundable once the subscription has been activated and the paid features have been made available.
+
+However, refund requests may be considered in the following circumstances:
+
+8.1 Circumstances That Generally Do Not Qualify for a Refund
+
+We generally do not issue refunds for:
+
+* Change of mind after purchasing a subscription.
+* Loss of interest in using Loquiex.
+* No longer needing the service.
+* Failure to use a subscription after it has been activated.
+* Purchasing the wrong plan, where an upgrade option is available.
+
+If you purchase the wrong plan, you may be able to upgrade to a higher plan. Where the upgrade option is supported, the amount previously paid may be credited towards the new plan, and you will pay the remaining balance.
+
+8.2 Circumstances That May Qualify for a Refund or Other Remedy
+
+We may investigate and provide an appropriate remedy where:
+
+* You were charged twice for the same transaction or subscription.
+* Your payment was deducted but your subscription was not activated.
+* A technical failure on our part prevents you from accessing a paid feature and we are unable to resolve the issue within a reasonable time.
+* We are unable to provide the service you paid for.
+
+Depending on the circumstances, the appropriate remedy may be subscription activation, restoration of access, a credit, an extension or a refund.
+
+8.3 Refund Requests
+
+All refund requests must be submitted to loquiexapp@gmail.com with relevant payment details and a clear explanation of the issue.
+
+We may request additional information to verify the transaction and investigate the request.
+
+Refund requests are assessed individually. Nothing in this policy excludes or limits any refund, remedy or consumer right that must be provided under applicable law.
+
+9. AI-Powered Feedback
+
+Loquiex uses artificial intelligence to provide feedback on your speaking practice.
+
+This feedback may assess areas such as grammar, vocabulary, organisation, filler words, pace and pauses.
+
+You understand and agree that:
+
+* AI-generated feedback is intended as a learning aid.
+* AI feedback may occasionally contain errors, omissions or inaccurate assessments.
+* Feedback is generated based on the information processed and the capabilities of the AI services used.
+* AI feedback is not a substitute for professional instruction, assessment or advice.
+* We do not guarantee that using Loquiex will produce a particular level of improvement or a specific outcome.
+
+Your progress depends on several factors, including consistency, preparation, practice and how you apply the feedback you receive.
+
+We may update the AI systems, feedback criteria and scoring methods used by the platform as the service develops.
+
+10. Voice Recordings and User Content
+
+When you use Loquiex, you may submit voice recordings and other information as part of your practice.
+
+You retain your rights to the content you create and submit, subject to any rights belonging to other people.
+
+By submitting content, you grant Loquiex a limited, non-exclusive right to store, process and use that content as necessary to:
+
+* Provide the speaking practice service.
+* Generate transcripts and AI feedback.
+* Display your practice history within your account.
+* Maintain and secure the platform.
+* Meet applicable legal obligations.
+
+We do not claim ownership of your voice recordings or personal practice content.
+
+Your recordings are not publicly displayed through Loquiex.
+
+You must only submit recordings and other content that you have the right to provide. You must not record or submit another person’s voice without the necessary permission or lawful basis.
+
+Our handling, storage and deletion of recordings, transcripts and related information are explained in our Privacy Policy.
+
+11. Recording Retention and Account Deletion
+
+Your voice recordings, transcripts and AI feedback are retained in connection with your account until you delete your account.
+
+Loquiex does not currently provide an option to delete individual recordings.
+
+If you want your account and associated information removed, you may request account deletion through the options made available on Loquiex.
+
+Account Restoration Period
+
+After requesting account deletion, you have a period of 30 days within which you may restore your account.
+
+If you choose to restore your account within this period, you can regain access to your account and its associated information, subject to the availability of the restoration feature.
+
+Once the 30-day restoration period has passed, your account will no longer be eligible for restoration, and its associated recordings, transcripts, AI feedback and other account data will be permanently deleted from Loquiex’s active systems.
+
+Certain payment and transaction records may be retained where required for legal, accounting, tax, fraud prevention or dispute-resolution purposes.
+
+Further details are available in our Privacy Policy.
+
+12. Acceptable Use
+
+You agree to use Loquiex responsibly and lawfully.
+
+You must not:
+
+* Use the platform for unlawful, fraudulent or harmful activities.
+* Attempt to access another user’s account or personal information without authorisation.
+* Interfere with the platform’s security or functionality.
+* Attempt to reverse engineer, copy, modify or exploit the platform’s underlying software, except where permitted by applicable law.
+* Use bots, scripts or automated methods to misuse platform features.
+* Upload content that infringes another person’s intellectual property or privacy rights.
+* Impersonate another person or misrepresent your identity.
+* Harass, threaten, abuse or discriminate against other users.
+* Disrupt the experience of other users.
+* Attempt to bypass subscription restrictions or usage limits.
+* Resell, redistribute or commercially exploit Loquiex features or content without our written permission.
+
+We may investigate suspected misuse and take appropriate action, including restricting access, suspending accounts or terminating accounts where necessary.
+
+13. Community and Group Features
+
+Where Loquiex makes community, accountability, speaking partner or group practice features available, users must interact respectfully and responsibly.
+
+You agree not to use these features to:
+
+* Harass, intimidate or threaten other participants.
+* Share another user’s personal information without permission.
+* Publish offensive, unlawful or inappropriate material.
+* Disrupt group sessions or interfere with other participants’ experience.
+* Use the community for spam, scams or unauthorised advertising.
+
+You are responsible for the content and conduct you contribute to community spaces.
+
+We reserve the right to remove content, restrict participation or suspend access where community rules or these Terms are violated.
+
+Some community and learning features may not yet be available. Their use will be subject to any additional rules or guidelines communicated when they are launched.
+
+14. Intellectual Property
+
+Loquiex, including its name, branding, design, interface, software, original content, learning materials, features and other platform elements, is owned by or licensed to Loquiex.
+
+You may use the platform for your personal, non-commercial communication development, subject to these Terms.
+
+You must not copy, reproduce, distribute, modify, sell, publish or commercially exploit Loquiex materials or platform content without our prior written permission, except where permitted by applicable law.
+
+Your use of Loquiex does not give you ownership of our intellectual property.
+
+15. Third-Party Services
+
+Loquiex relies on third-party services to provide certain features, including payment processing, data storage, transcription, analytics and AI feedback.
+
+These services may be subject to separate terms, privacy policies and technical requirements.
+
+We are not responsible for the independent actions, policies, availability or technical failures of third-party providers, except to the extent that applicable law makes us responsible.
+
+Your use of third-party services may also be subject to the terms and policies of those providers.
+
+16. Platform Availability and Changes
+
+We aim to keep Loquiex available and functioning properly. However, we do not guarantee uninterrupted access.
+
+The platform may occasionally be unavailable due to:
+
+* Scheduled maintenance.
+* Technical issues.
+* Internet or network interruptions.
+* Third-party service outages.
+* Security incidents.
+* Circumstances beyond our reasonable control.
+
+We may update, improve, modify, suspend or discontinue parts of the platform as necessary.
+
+Where a change materially affects a paid service you have already purchased, we will take reasonable steps to address the impact and comply with applicable consumer protection obligations.
+
+17. Suspension and Termination
+
+We may suspend, restrict or terminate your access to Loquiex if:
+
+* You materially breach these Terms.
+* You use the platform unlawfully or fraudulently.
+* You attempt to compromise the security or integrity of the platform.
+* Your conduct creates a risk to other users or the service.
+* We are required to do so by law or a competent authority.
+
+Where reasonably possible, we will provide notice and an explanation before taking action.
+
+You may stop using Loquiex at any time. You may also request account deletion by contacting loquiexapp@gmail.com.
+
+Suspension or termination does not automatically entitle you to a refund. Any refund or other remedy will be assessed in accordance with our Refund Policy and applicable law.
+
+18. Limitation of Liability
+
+Loquiex is provided as a communication practice and learning platform. We make reasonable efforts to maintain its functionality and provide useful learning tools, but we do not guarantee specific communication, educational, professional or personal outcomes.
+
+To the fullest extent permitted by applicable law, Loquiex will not be liable for indirect, incidental, special or consequential losses arising from your use of the platform, including loss of profits, opportunities, business or data.
+
+Nothing in these Terms excludes or limits liability that cannot legally be excluded or limited under applicable law, including liability for fraud, wilful misconduct or any mandatory consumer protection rights.
+
+Where we are legally responsible for a loss, our liability will be assessed in accordance with applicable law and the circumstances of the claim.
+
+19. Privacy
+
+Your use of Loquiex is also governed by our Privacy Policy, which explains how we collect, use, store, process and protect your personal information.
+
+By using Loquiex, you acknowledge that you have been given access to our Privacy Policy.
+
+You can review it on the Loquiex website.
+
+20. Changes to These Terms
+
+We may update these Terms from time to time to reflect changes to the platform, our services, subscription arrangements or applicable legal requirements.
+
+When we make changes, we will update the effective date of these Terms.
+
+Where changes materially affect your rights or obligations, we will take reasonable steps to notify you.
+
+Your continued use of Loquiex after updated Terms take effect means you accept the revised Terms, subject to any consent requirements imposed by applicable law.
+
+If you do not agree with the updated Terms, you should stop using the platform.
+
+21. Governing Law and Disputes
+
+These Terms are governed by the laws of the Federal Republic of Nigeria.
+
+If you have a complaint or dispute concerning Loquiex, we encourage you to contact us first so we can try to resolve the matter directly.
+
+Nothing in these Terms prevents you from exercising any rights or remedies available to you under applicable Nigerian law or approaching a competent regulatory authority or court.
+
+22. Contact Us
+
+If you have questions about these Terms and Conditions, your subscription, payments or use of Loquiex, you can contact us:
+
+Loquiex
+
+Operated by: Oladoja Taiwo Mosunmola
+
+Email: loquiexapp@gmail.com
+
+Website: https://loquiex.app
+
+Effective date: 1st December 2026

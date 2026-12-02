@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.get("/", async (req, res) => {
   try {
-    const testimonials = await Testimonial.find({ status: "approved" })
+    const testimonials = await Testimonial.find({ status: "approved", hiddenForDeletion: { $ne: true } })
       .select("quote displayName createdAt")
       .sort({ reviewedAt: -1, createdAt: -1 })
       .limit(12)

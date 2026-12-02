@@ -37,8 +37,8 @@ const NAV_LINKS = [
 const FOOTER_SUPPORT = [
   { label: "FAQs", href: "#faqs" },
   { label: "Contact", href: "/app/help" },
-  { label: "Privacy policy", href: "#privacy-policy" },
-  { label: "Terms and conditions", href: "#terms-and-conditions" },
+  { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "Terms and conditions", href: "/terms-and-conditions" },
 ];
 
 const JOURNEY = [

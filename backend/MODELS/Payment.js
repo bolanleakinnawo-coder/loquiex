@@ -59,6 +59,8 @@ const paymentSchema = new mongoose.Schema(
     // account soon after another one. Shown in Admin so it can be refunded.
     possibleDuplicate: { type: Boolean, default: false },
     duplicateOf: { type: String, default: "" },
+    // Round 37: charged automatically to the saved card (Auto renew).
+    renewal: { type: Boolean, default: false },
     // Set by Admin after refunding the payment in Paystack.
     refundedAt: { type: Date, default: null },
   },

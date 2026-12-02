@@ -15,6 +15,9 @@ const recordingSchema = new mongoose.Schema(
     // Analytics: "jar" (Spin the Jar), "yap" (Yap Mode), "research"
     // (Research Mode). Empty on practices saved before round 14.
     feature: { type: String, default: "" },
+    // Round 38: Spin the Jar with "Surprise me" (true) or a chosen category
+    // (false). Not set on older practices. Used for the Spin the Jar tip.
+    surpriseMe: { type: Boolean },
     level: { type: Number, required: true },
     durationSeconds: { type: Number, required: true },
     audioUrl: { type: String, required: true },

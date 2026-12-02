@@ -18,7 +18,7 @@ const WORDS = {
   payment_failed: ["{name}", "{item}", "{amount}", "{reference}", "{date}", "{support}"],
   sub_expiring: ["{name}", "{plan}", "{date}", "{support}"],
   sub_expired: ["{name}", "{plan}", "{date}", "{support}"],
-  account_deleted: ["{name}", "{support}"],
+  account_deleted: ["{name}", "{date}", "{support}"],
   team_invite: ["{admin}", "{team}", "{plan}", "{support}"],
 };
 
@@ -101,10 +101,13 @@ function EmailCard({ email, onSaved }) {
               {" "}Type {"{button}"} on its own line to place the button there; otherwise it goes at the end.
             </small>
           </label>
-          <label className="adm-check">
-            <input type="checkbox" checked={buttonOn} onChange={(e) => setButtonOn(e.target.checked)} />
-            Add a button
-          </label>
+          {/* Round 37: the restore button can't be switched off. */}
+          {!email.button.alwaysOn && (
+            <label className="adm-check">
+              <input type="checkbox" checked={buttonOn} onChange={(e) => setButtonOn(e.target.checked)} />
+              Add a button
+            </label>
+          )}
           {buttonOn && (
             <>
               <label className="adm-field">
@@ -112,7 +115,11 @@ function EmailCard({ email, onSaved }) {
                 <input value={buttonLabel} maxLength={60} onChange={(e) => setButtonLabel(e.target.value)} />
               </label>
               {email.button.fixedLink ? (
-                <small className="adm-note">The button opens each team&apos;s own invitation link.</small>
+                <small className="adm-note">
+                  {email.key === "account_deleted"
+                    ? "The button opens each member's own restore link. It works for 30 days. {date} is the last day they can restore."
+                    : "The button opens each team's own invitation link."}
+                </small>
               ) : (
                 <label className="adm-field">
                   <span>Button link</span>

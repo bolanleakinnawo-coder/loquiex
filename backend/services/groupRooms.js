@@ -551,6 +551,8 @@ function registerGroupHandlers(socket) {
       // Round 13 (Sheriff): a planned practice that has started tells the
       // people who asked to be reminded, so "Remind me" becomes "Join now".
       else if (planned) notifyReminded(planned, room, access.user, userId);
+      // Round 38 (Sheriff): a public practice tells everyone else.
+      if (!room.private && !team) notifyPublic(room, access.user, userId, planned);
     } catch (err) {
       console.error("group:create", err);
       fail(ack, "error");
@@ -819,6 +821,10 @@ async function chargeMinutes() {
         if (summary.left !== null && summary.left <= 0) {
           io.to(member.socketId).emit("group:time-up");
           removeMember(member.userId);
+          // Round 38 (Sheriff): "Want more call time?"
+          require("./autoPush")
+            .callLimitReached(member.userId)
+            .catch((err) => console.error("Call limit notification failed:", err.message));
         }
       } catch (err) {
         console.error("group minutes", err);
@@ -889,22 +895,42 @@ function notifyReminded(planned, room, host, hostId) {
     }
   }
   if (!pushReady()) return;
-  User.find({ _id: { $in: others } }, { pushSubscriptions: 1 })
+  // Round 38 (Sheriff): "We're LIVE!" (Admin > Notifications, Host starts
+  // the call). Switched off there: no phone notification.
+  const autoPush = require("./autoPush");
+  User.find({ _id: { $in: others } }, { pushSubscriptions: 1, firstName: 1, fullName: 1, username: 1 })
     .then((users) =>
       Promise.all(
         users.map((u) =>
-          sendPushToUser(u, {
-            title: `${hostName} started the practice`,
-            body: "Join now in Group Practice.",
+          autoPush.sendTo(u, "call_host_started", {}, {
             url,
             tag: `planned-practice-${room.code}`,
-            kind: "group-scheduled",
             action: "Join now",
           }),
         ),
       ),
     )
     .catch((err) => console.error("Planned practice push failed:", err.message));
+}
+
+// Round 38 (Sheriff): "There's a new practice happening!" to everyone with
+// notifications on, except the host and anyone already told the call has
+// started (Remind me). A host reconnecting doesn't send it again for 30 min.
+const publicNotified = new Map(); // hostId -> time
+function notifyPublic(room, host, hostId, planned) {
+  const last = publicNotified.get(String(hostId)) || 0;
+  if (Date.now() - last < 30 * 60 * 1000) return;
+  publicNotified.set(String(hostId), Date.now());
+  const hostName = host.fullName || host.username || "Someone";
+  require("./autoPush")
+    .publicPracticeStarted({
+      hostId,
+      hostName,
+      url: `/app/group-practice/join/${room.code}`,
+      tag: `public-practice-${room.code}`,
+      skip: planned ? planned.reminders || [] : [],
+    })
+    .catch((err) => console.error("Public practice push failed:", err.message));
 }
 
 // The team's practice that is on right now, if any (for My Team).

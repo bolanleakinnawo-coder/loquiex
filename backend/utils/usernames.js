@@ -17,11 +17,11 @@ function usernameQuery(value) {
 // saved with capital letters. Skips any whose lowercase form is taken.
 async function lowercaseLegacyUsernames() {
   try {
-    const legacy = await User.find({ username: /[A-Z]/ }).select("username").lean();
+    const legacy = await User.find({ username: /[A-Z]/ }).withDeleted().select("username").lean();
     let fixed = 0;
     for (const user of legacy) {
       const lower = user.username.toLowerCase();
-      const taken = await User.exists({ username: lower, _id: { $ne: user._id } });
+      const taken = await User.exists({ username: lower, _id: { $ne: user._id } }).withDeleted();
       if (taken) {
         console.error(`Username "${user.username}" kept as is: "${lower}" is taken.`);
         continue;

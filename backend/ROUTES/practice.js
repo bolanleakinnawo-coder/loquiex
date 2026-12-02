@@ -66,6 +66,7 @@ router.post(
         wentWell,
         improveNextTime,
         feature,
+        surpriseMe,
       } = req.body;
 
       if (!topic || !level || !durationSeconds) {
@@ -112,6 +113,9 @@ router.post(
         topic,
         category: category || "",
         feature: ["jar", "yap", "research"].includes(feature) ? feature : "",
+        ...(feature === "jar" && (surpriseMe === "true" || surpriseMe === "false")
+          ? { surpriseMe: surpriseMe === "true" }
+          : {}),
         isWordOfTheDay: isWordOfTheDay === "true",
         level: Number(level),
         durationSeconds: Number(durationSeconds),
@@ -129,7 +133,7 @@ router.post(
 
       const zone = await resolveTimeZone(req, user);
       const recordings = await Recording.find({ user: req.userId }).select(
-        "createdAt",
+        "createdAt durationSeconds",
       );
       const streak = getStreakStatus(recordings, zone);
       user.currentStreak = streak.current;
@@ -139,6 +143,12 @@ router.post(
 
       // Other open tabs/devices update their streak straight away.
       emitToUser(req.userId, "streak:status", streak);
+
+      // Round 38 (Sheriff): first practice, streak, milestone and practice
+      // time notifications.
+      require("../services/autoPush")
+        .afterPractice(req.userId, recordings, zone)
+        .catch((err) => console.error("Practice notifications failed:", err.message));
 
       res.status(201).json({
         recording,
@@ -569,8 +579,10 @@ router.post(
       // Daily allowance (the member's own calendar day): the free trial
       // gets Bloom's cap (round 18), or the paid plan's cap (Bloom 5, Flourish 12, Infinity none).
       const dailyLimit = aiDailyLimit(user);
+      let usedBefore = null;
       if (!testingForAll && dailyLimit !== null) {
         const { used } = await aiUsedToday(req, user, recording._id);
+        usedBefore = used;
         if (used >= dailyLimit) {
           // Round 18: the trial is Bloom, so it gets Bloom's daily message.
           if (!isPaid(user) && !isOnAiTrial(user)) {
@@ -645,6 +657,13 @@ router.post(
       recording.analysisStatus = "done";
       recording.analyzedAt = new Date();
       await recording.save();
+
+      // Round 38 (Sheriff): "That's all your AI feedback for today."
+      if (usedBefore !== null && usedBefore + 1 >= dailyLimit) {
+        require("../services/autoPush")
+          .aiLimitReached(user._id)
+          .catch((err) => console.error("AI limit notification failed:", err.message));
+      }
 
       res.json({ transcript, metrics, analysis });
     } catch (err) {

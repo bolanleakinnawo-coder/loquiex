@@ -10,6 +10,8 @@ import {
   Flame,
   LoaderCircle,
   Share2,
+  Eye,
+  RotateCcw,
 } from "lucide-react";
 import {
   LEVEL_META,
@@ -86,6 +88,69 @@ function getStoredUser() {
 
 // "Try again" navigates to this same page with the same prompt. Keying on the
 // navigation gives the new attempt a fresh session (timers, recorder, report).
+
+// Round 37 (Sheriff picked option 3): the topic stays hidden on the Prep and
+// Speaking screens until the member taps "See my topic"; it then slides up
+// from the bottom. The timer keeps running underneath.
+function SeeMyTopic({ prompt, category }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="session-topic-btn"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+      >
+        <Eye size={16} aria-hidden="true" />
+        See my topic
+      </button>
+      {open && (
+        <div
+          className="session-topic-backdrop"
+          onClick={() => setOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="session-topic-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="session-topic-label"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="session-topic-handle" aria-hidden="true" />
+            <p id="session-topic-label" className="session-topic-label">
+              YOUR TOPIC
+            </p>
+            <p className="session-topic-text">{prompt}</p>
+            {category?.title && (
+              <p className="session-topic-category">{category.title}</p>
+            )}
+            <button
+              type="button"
+              className="spin-jar-btn session-topic-done"
+              onClick={() => setOpen(false)}
+              autoFocus
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function PracticeSession() {
   const location = useLocation();
   return <PracticeSessionAttempt key={location.key} />;
@@ -102,6 +167,7 @@ function PracticeSessionAttempt() {
     isWordOfTheDay = false,
     isYap = false,
     isResearch = false,
+    surpriseMe,
   } = location.state || {};
   const currentUser = location.state?.user || getStoredUser();
   const username = capitalizeFirstLetter(
@@ -282,8 +348,14 @@ function PracticeSessionAttempt() {
       setIsRecording(true);
     } catch (err) {
       console.error("Mic access denied or unavailable:", err);
+      // Round 37: say what went wrong; the Try again button sits under it.
+      const name = err?.name || "";
       setMicError(
-        "We couldn't access your microphone. Check your browser permissions and try again.",
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "Microphone access is blocked. Allow the microphone for Loquiex in your browser or phone settings, then tap Try again."
+          : name === "NotFoundError" || name === "OverconstrainedError"
+            ? "We couldn't find a microphone on this device. Connect one, then tap Try again."
+            : "We couldn't access your microphone. Check your browser permissions and try again.",
       );
       setIsRecording(false);
       streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -350,6 +422,23 @@ function PracticeSessionAttempt() {
     stopRecording();
     setPhase("saving");
   }, [stopRecording]);
+
+  // Round 37: "I'm done speaking" always responds. With nothing recorded yet
+  // (microphone blocked or still waiting) it says so, and Try again shows,
+  // instead of doing nothing and leaving the member stuck.
+  const handleDoneSpeaking = () => {
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      goToReflect();
+      return;
+    }
+    setIsRequestingMic(false);
+    setMicError(
+      (current) =>
+        current ||
+        "Nothing has been recorded yet. Tap Try again to turn on your microphone.",
+    );
+  };
 
   const handleExit = () => {
     stopRecording();
@@ -492,6 +581,8 @@ function PracticeSessionAttempt() {
       formData.append("isWordOfTheDay", String(isWordOfTheDay));
       // Round 14: for Admin > Practice Analytics (popular practice feature).
       formData.append("feature", isResearch ? "research" : isYap ? "yap" : "jar");
+      // Round 38: Surprise me or a chosen category (Spin the Jar tip).
+      if (typeof surpriseMe === "boolean") formData.append("surpriseMe", String(surpriseMe));
 
       const res = await api.post("/api/practice/complete", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -577,6 +668,8 @@ function PracticeSessionAttempt() {
         </div>
 
         <p className="session-phase-label">Preparing...</p>
+
+        <SeeMyTopic prompt={prompt} category={category} />
 
         <div className="session-ring-wrapper">
           <svg viewBox="0 0 160 160" className="session-ring">
@@ -737,7 +830,23 @@ function PracticeSessionAttempt() {
             : `Speak for up to ${describeSpeakTime(speakTotal)}, and finish whenever you're ready.`}
         </p>
 
-        {micError && <p className="session-mic-error">{micError}</p>}
+        <SeeMyTopic prompt={prompt} category={category} />
+
+        {micError && (
+          <div className="session-mic-error-box" role="alert">
+            <p className="session-mic-error">{micError}</p>
+            {/* Round 37: a way to ask for the microphone again. */}
+            <button
+              type="button"
+              className="session-mic-retry"
+              onClick={startRecording}
+              disabled={isRequestingMic}
+            >
+              <RotateCcw size={16} aria-hidden="true" />
+              Try again
+            </button>
+          </div>
+        )}
 
         <div className={`session-waveform ${isRecording ? "active" : ""}`}>
           {waveformLevels.map((level, i) => (
@@ -778,12 +887,7 @@ function PracticeSessionAttempt() {
         </p>
         <button
           className="spin-jar-btn session-done-btn"
-          onClick={goToReflect}
-          disabled={
-            isRequestingMic ||
-            !mediaRecorderRef.current ||
-            mediaRecorderRef.current.state === "inactive"
-          }
+          onClick={handleDoneSpeaking}
         >
           I’m done speaking
         </button>

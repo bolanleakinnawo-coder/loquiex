@@ -4787,3 +4787,14 @@ a {
   opacity: 0.6;
   cursor: default;
 }
+
+/* Round 41 (Sheriff): 18+ and Terms agreement, under the email tick box. */
+.registration-terms {
+  margin-top: 10px;
+}
+
+.registration-terms label a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

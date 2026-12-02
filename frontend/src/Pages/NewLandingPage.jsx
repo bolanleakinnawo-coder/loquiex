@@ -115,8 +115,8 @@ const FAQS = [
 const FOOTER_SUPPORT = [
   { label: "Questions", href: "#faqs" },
   { label: "Contact", href: `mailto:${SUPPORT_EMAIL}` },
-  { label: "Privacy policy", href: "#privacy-policy" },
-  { label: "Terms and conditions", href: "#terms-and-conditions" },
+  { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "Terms and conditions", href: "/terms-and-conditions" },
 ];
 
 // Signed in on this device? (Storage can be blocked in private mode.)

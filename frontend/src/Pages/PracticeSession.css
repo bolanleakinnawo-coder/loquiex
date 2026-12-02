@@ -636,3 +636,169 @@
 .complete-page > .sh-open-btn {
   display: flex;
 }
+
+/* Round 37 (Sheriff picked option 3): "See my topic" button on the Prep and
+   Speaking screens; the topic slides up from the bottom when tapped. */
+.session-topic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  margin: 0 auto 28px;
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--olive-bright);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.session-topic-btn svg {
+  color: var(--olive-bright);
+}
+
+.session-topic-btn:hover,
+.session-topic-btn:focus-visible {
+  background: rgba(121, 119, 78, 0.16);
+}
+
+.session-speak-subtitle:has(+ .session-topic-btn) {
+  margin-bottom: 28px;
+}
+
+.session-speak-subtitle + .session-topic-btn {
+  margin-bottom: 40px;
+}
+
+.session-topic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.62);
+  animation: session-topic-fade 0.2s ease-out;
+}
+
+.session-topic-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  padding: 14px 24px calc(24px + env(safe-area-inset-bottom));
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  text-align: left;
+  animation: session-topic-up 0.28s ease-out;
+}
+
+.session-topic-handle {
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin: 0 auto 22px;
+  border-radius: 999px;
+  background: var(--olive-muted);
+}
+
+.session-topic-label {
+  margin: 0 0 10px;
+  color: var(--olive-bright);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.session-topic-text {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.session-topic-category {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.spin-jar-btn.session-topic-done {
+  max-width: none;
+  margin: 0;
+}
+
+@keyframes session-topic-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes session-topic-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-topic-backdrop,
+  .session-topic-sheet {
+    animation: none;
+  }
+}
+
+/* Round 37: microphone problem message with a Try again button. */
+.session-mic-error-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto 24px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.session-mic-error {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.session-mic-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.session-mic-retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

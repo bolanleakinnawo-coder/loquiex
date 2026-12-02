@@ -12,7 +12,7 @@ const EmailVerification = require("../MODELS/EmailVerification");
 const SignupCode = require("../MODELS/SignupCode");
 const { signToken, verifyToken } = require("../utils/authToken");
 const { disconnectUser } = require("../services/realtime");
-const { deleteAccount } = require("../services/accountDeletion");
+const { softDeleteAccount, restoreAccount } = require("../services/accountDeletion");
 const {
   sendEmail,
   passwordResetEmail,
@@ -117,6 +117,13 @@ const isStrongPassword = (password) =>
   /[0-9]/.test(password);
 
 const appUrl = () => (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+
+// Round 37: shown when a deleted account (restorable for 30 days) tries to
+// sign in, or its email is used to sign up again.
+const DELETED_LOGIN_MESSAGE =
+  "This account was deleted. To get it back, tap Restore my account in the email we sent when it was deleted. You have 30 days.";
+const DELETED_SIGNUP_MESSAGE =
+  "This email belongs to an account that was deleted in the last 30 days. To get it back, tap Restore my account in the email we sent when it was deleted.";
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
 // ---------- EMAIL VERIFICATION (round 17) ----------
@@ -242,7 +249,7 @@ router.post("/signup/check-username", usernameCheckLimiter, async (req, res) => 
   try {
     const username = String(req.body?.username || "").trim();
     if (!username) return res.json({ available: false });
-    const taken = await User.exists({ username: usernameLookup(username) });
+    const taken = await User.exists({ username: usernameLookup(username) }).withDeleted();
     if (taken) {
       return res.json({ available: false, message: "This username is already taken." });
     }
@@ -261,7 +268,13 @@ router.post("/signup/send-code", codeSendLimiter, async (req, res) => {
     if (!EMAIL_REGEX.test(email)) {
       return res.status(400).json({ message: "Please enter a valid email address." });
     }
-    if (await User.exists({ email })) {
+    // Round 37: a deleted account keeps its email for 30 days, so it can be
+    // restored.
+    const holder = await User.findOne({ email }).withDeleted().select("deletedAt").lean();
+    if (holder?.deletedAt) {
+      return res.status(409).json({ code: "ACCOUNT_DELETED", message: DELETED_SIGNUP_MESSAGE });
+    }
+    if (holder) {
       return res
         .status(409)
         .json({ message: "An account with this email already exists." });
@@ -341,6 +354,7 @@ router.post("/signup", signupLimiter, handleProfilePhotoUpload, async (req, res)
       username,
       email,
       marketingOptIn,
+      termsAccepted,
       phoneNumber,
       password,
       confirmPassword,
@@ -426,7 +440,10 @@ router.post("/signup", signupLimiter, handleProfilePhotoUpload, async (req, res)
 
     const existingEmail = await User.findOne({
       email: email.trim().toLowerCase(),
-    });
+    }).withDeleted();
+    if (existingEmail?.deletedAt) {
+      return res.status(409).json({ code: "ACCOUNT_DELETED", message: DELETED_SIGNUP_MESSAGE });
+    }
     if (existingEmail) {
       return res
         .status(409)
@@ -436,7 +453,7 @@ router.post("/signup", signupLimiter, handleProfilePhotoUpload, async (req, res)
     const normalizedUsername = normalizeUsername(username);
     const existingUsername = await User.findOne({
       username: usernameLookup(username),
-    });
+    }).withDeleted();
     if (existingUsername) {
       return res
         .status(409)
@@ -484,6 +501,7 @@ router.post("/signup", signupLimiter, handleProfilePhotoUpload, async (req, res)
       marketingOptIn: marketingOptIn === "true",
       marketingOptInAt:
         marketingOptIn === "true" ? new Date() : null,
+      termsAcceptedAt: termsAccepted === "true" ? new Date() : null,
       // Round 14: the free trial starts only when the member chooses it.
       trialByChoice: true,
       // Round 18: verified with the sign up code.
@@ -571,7 +589,7 @@ router.post("/login", loginLimiter, async (req, res) => {
         { email: identifier.trim().toLowerCase() },
         { username: usernameLookup(identifier) },
       ],
-    });
+    }).withDeleted();
 
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials." });
@@ -580,6 +598,12 @@ router.post("/login", loginLimiter, async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // Round 37: a deleted account can't sign in. It can be restored with
+    // the button in the account deleted email, within 30 days.
+    if (user.deletedAt) {
+      return res.status(403).json({ code: "ACCOUNT_DELETED", message: DELETED_LOGIN_MESSAGE });
     }
 
     const token = generateToken(user);
@@ -668,7 +692,7 @@ router.put(
           { username: usernameLookup(username) },
         ],
         _id: { $ne: req.user._id },
-      });
+      }).withDeleted();
       if (existingUser) {
         return res
           .status(409)
@@ -958,13 +982,24 @@ router.delete("/account", deleteLimiter, authenticate, async (req, res) => {
       });
     }
 
-    const { fullName, email } = req.user;
-    await deleteAccount(req.user);
+    const { fullName, firstName, email } = req.user;
+    // Round 37 (Sheriff): the account can be restored within 30 days. It is
+    // hidden now and removed for good after that (services/accountDeletion.js).
+    const { token, restoreBy } = await softDeleteAccount(req.user);
 
     // Round 19 (Sheriff): now an automatic email in Admin > Emails
-    // (editable, can be switched off).
-    require("../services/autoEmails")
-      .sendAutoEmailTo("account_deleted", { email, name: fullName })
+    // (editable, can be switched off). Round 37: it carries the member's own
+    // Restore my account button; {date} is the last day to restore.
+    const base = appUrl();
+    if (!base) console.error("Account deleted: APP_URL is not set, so no restore link can be made.");
+    const autoEmails = require("../services/autoEmails");
+    autoEmails
+      .sendAutoEmailTo(
+        "account_deleted",
+        { email, name: firstName || fullName },
+        { date: autoEmails.formatDate(restoreBy) },
+        { buttonUrl: base ? `${base}/restore-account?token=${token}` : "" },
+      )
       .catch((e) => console.error("Account-deleted email failed:", e.message));
 
     res.json({ message: "Your account has been deleted." });
@@ -973,6 +1008,25 @@ router.delete("/account", deleteLimiter, authenticate, async (req, res) => {
     res
       .status(500)
       .json({ message: "We couldn't delete your account just now. Please try again." });
+  }
+});
+
+// ---------- RESTORE A DELETED ACCOUNT (round 37) ----------
+// The Restore my account button in the account deleted email opens
+// /restore-account?token=..., which calls this. Works for 30 days.
+router.post("/restore-account", resetLimiter, async (req, res) => {
+  try {
+    const user = await restoreAccount(req.body?.token);
+    if (!user) {
+      return res.status(400).json({
+        code: "RESTORE_LINK_INVALID",
+        message: "This restore link has expired or has already been used.",
+      });
+    }
+    res.json({ restored: true, message: "Your account is back." });
+  } catch (err) {
+    console.error("Account restore failed:", err);
+    res.status(500).json({ message: "We couldn't restore your account just now. Please try again." });
   }
 });
 

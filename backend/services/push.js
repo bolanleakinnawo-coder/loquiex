@@ -3,6 +3,7 @@
 // Generate the keys once with:  npx web-push generate-vapid-keys
 const webpush = require("web-push");
 const User = require("../MODELS/User");
+const { fillName, hasNamePlaceholder, NAME_FIELDS } = require("../utils/fillName");
 
 let configured = false;
 
@@ -27,10 +28,37 @@ function pushReady() {
   return configured;
 }
 
+// Round 40 (Sheriff): a last check before anything reaches a phone. If a
+// {name} placeholder (any spelling) is still in the heading or text, it is
+// replaced with the member's real first name, so it never shows as "{name}".
+async function withRealName(user, payload) {
+  const { title, body } = payload || {};
+  if (!hasNamePlaceholder(title) && !hasNamePlaceholder(body)) return payload;
+  let who = user;
+  if (!firstNameKnown(user)) {
+    who = (await User.findById(user._id, NAME_FIELDS).lean().catch(() => null)) || user;
+  }
+  return {
+    ...payload,
+    title: title === undefined ? title : fillName(title, who),
+    body: body === undefined ? body : fillName(body, who),
+  };
+}
+
+function firstNameKnown(user) {
+  return Boolean(
+    String(user?.firstName || "").trim() ||
+      String(user?.fullName || "").trim() ||
+      user?.displayUsername ||
+      user?.username,
+  );
+}
+
 // Sends one notification to every device the member allowed. Devices whose
 // subscription has expired (404/410) are removed.
 async function sendPushToUser(user, payload) {
   if (!configured || !user.pushSubscriptions?.length) return 0;
+  payload = await withRealName(user, payload);
   const body = JSON.stringify(payload);
   const expired = [];
   let delivered = 0;
@@ -67,4 +95,4 @@ async function sendPushToUser(user, payload) {
   return delivered;
 }
 
-module.exports = { setupPush, pushReady, sendPushToUser };
+module.exports = { setupPush, pushReady, sendPushToUser, withRealName };
