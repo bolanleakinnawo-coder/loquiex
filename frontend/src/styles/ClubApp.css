@@ -232,7 +232,7 @@
 .cl-intro-photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   border-radius: 16px;
   object-fit: cover;
 }
@@ -1611,5 +1611,230 @@
   .cl-target {
     width: 64px;
     height: 64px;
+  }
+}
+
+/* ==========================================================
+   Round 43 (Sheriff's correction): CTAs use our CTA colour
+   (Home "Spin for a topic": olive #646742, 10px corners,
+   14px / 600) and the type is lighter, matching Home / Learn /
+   Practice: section 22px, card titles 15-17px, body 13-14px.
+   ========================================================== */
+.cl-btn {
+  min-height: 46px;
+  padding: 13px 20px;
+  border-radius: 10px;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cl-btn:hover:not(:disabled),
+.cl-btn-light:hover:not(:disabled) {
+  background: var(--olive-bright);
+}
+
+.cl-btn-sm {
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.cl-btn-light {
+  border-radius: 10px;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+}
+
+.cl-plus,
+.cl-copy,
+.cl-board-icon,
+.cl-react-icon,
+.cl-stack .cl-avatar-plus {
+  background: var(--olive-primary);
+  color: var(--text-primary);
+}
+
+.cl-plus:hover,
+.cl-copy:hover {
+  background: var(--olive-bright);
+}
+
+.cl-copy {
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cl-react.is-on .cl-react-icon {
+  background: var(--olive-bright);
+  color: var(--text-primary);
+}
+
+.cl-tabs button.is-active,
+.cl-filters button.is-active,
+.cl-seg button.is-active {
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cl-tabs button,
+.cl-filters button,
+.cl-seg button {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cl-link,
+.cl-upload-pick {
+  color: var(--olive-bright);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Type */
+.cl-intro-title,
+.cl-head-title,
+.cl-win-title {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 700;
+}
+
+.cl-intro-sub,
+.cl-head-sub,
+.cl-win-sub {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.cl-intro-text,
+.cl-help,
+.cl-post-text,
+.cl-done p {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.cl-intro-count strong {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.cl-intro-room,
+.cl-update-body h3,
+.cl-win-hero h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cl-section-title,
+.cl-sheet-title,
+.cl-acc-title {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.cl-section-title-sm,
+.cl-acc-h {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cl-topbar h1,
+.cl-acc-top h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cl-post-who strong,
+.cl-poster strong,
+.cl-comment-meta strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cl-post-who em {
+  font-weight: 500;
+}
+
+.cl-sheet-text strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cl-sheet-text span,
+.cl-poster div span,
+.cl-update .cl-post-who > span:nth-child(2) {
+  font-size: 13px;
+}
+
+.cl-label,
+.cl-checkin-q,
+.cl-upload strong,
+.cl-evidence strong,
+.cl-done .cl-done-title,
+.cl-mine strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cl-label-lg {
+  font-size: 15px;
+}
+
+.cl-avatar {
+  font-weight: 500;
+}
+
+.cl-code-head {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cl-code-row strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cl-board-link,
+.cl-rank-name,
+.cl-progress-mid {
+  font-size: 14px;
+}
+
+.cl-podium-spot strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cl-stats strong {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.cl-checkin-day {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.cl-progress strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cl-pill {
+  font-weight: 500;
+}
+
+.cl-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 480px) {
+  .cl-filters button {
+    padding: 0 8px;
+    font-size: 13px;
   }
 }
