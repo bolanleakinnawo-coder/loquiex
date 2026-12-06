@@ -1838,3 +1838,12 @@
     font-size: 13px;
   }
 }
+
+/* Share a win in the Club = the Profile Share a Win page (pf-* classes). */
+.cl-win-page .cl-poster {
+  margin-top: 0;
+}
+
+.cl-win-rules {
+  margin-top: -4px;
+}

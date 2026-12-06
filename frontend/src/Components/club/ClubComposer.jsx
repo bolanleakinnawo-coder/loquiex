@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, ClipboardPaste, MessagesSquare, Trophy, Users } from "lucide-react";
 import api from "../../api/axios";
+import "../../Pages/Profile.css";
 import { Avatar } from "./ClubPost";
 import { errorText, me } from "./clubUtils";
 
@@ -153,44 +154,66 @@ export function ClubComposer({ kind, onCancel, onPublished, onError }) {
   );
 
   if (kind === "win") {
+    // Sheriff: exactly our earlier Share a Win page (Profile > Share a Win),
+    // with only two things added: the "<name> / Posting to Loquiex Club" line
+    // and the community guideline. The "every submission is reviewed" note
+    // is removed (Club wins are not approved one by one).
     return (
-      <form className="cl-compose cl-card" onSubmit={publish}>
-        <div className="cl-topbar cl-topbar-plain">
-          <button type="button" className="cl-icon-btn" aria-label="Back" onClick={onCancel}>
-            <ArrowLeft size={22} />
-          </button>
-          <button type="button" className="cl-cancel" onClick={onCancel}>
-            Cancel
-          </button>
-        </div>
-        <h1 className="cl-win-title">Share a Win</h1>
-        <p className="cl-win-sub">Your communication journey deserves to be celebrated.</p>
+      <div className="profile-content pf-win-page cl-win-page">
+        <button type="button" className="pf-back pf-back-link" onClick={onCancel}>
+          <ArrowLeft size={18} /> Loquiex Club
+        </button>
+
+        <header className="pf-page-header">
+          <h1>Share a Win</h1>
+          <p>Your communication journey deserves to be celebrated.</p>
+        </header>
+
         <Poster />
-        <section className="cl-win-hero">
-          <span className="cl-sheet-icon">
-            <Trophy size={26} aria-hidden="true" />
+
+        <section className="pf-panel pf-win-hero">
+          <span className="pf-row-icon pf-win-hero-icon">
+            <Trophy size={26} />
           </span>
-          <span>
+          <span className="pf-win-hero-text">
             <h2>What&apos;s a communication win you&apos;re celebrating today?</h2>
             <p>Big or small, tell us about the moment.</p>
           </span>
         </section>
-        <label className="cl-label" htmlFor="cl-win-text">
-          Your win
-        </label>
-        {textarea('E.g. "I finally spoke up in a meeting at work."', "cl-win-text")}
-        {error && <p className="cl-error">{error}</p>}
-        <button type="submit" className="cl-btn cl-btn-wide" disabled={busy}>
-          {busy ? "Sharing..." : "Share my win"}
-        </button>
-        <p className="cl-rules">{RULES_SHORT}</p>
-      </form>
+
+        <form className="pf-win-form" onSubmit={publish}>
+          <label className="pf-win-label" htmlFor="cl-win-text">
+            Your win
+          </label>
+          <textarea
+            id="cl-win-text"
+            className="pf-win-textarea"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setError("");
+            }}
+            maxLength={limit}
+            rows={5}
+            placeholder='E.g. "I finally spoke up in a meeting at work."'
+          />
+          <span className="pf-win-count">
+            {text.length}/{limit}
+          </span>
+          {error && <p className="form-error">{error}</p>}
+          <button type="submit" className="pf-win-submit" disabled={busy}>
+            {busy ? "Sharing..." : "Share my win"}
+          </button>
+        </form>
+
+        <p className="cl-rules cl-win-rules">{RULES_SHORT}</p>
+      </div>
     );
   }
 
   if (kind === "discussion") {
     return (
-      <form className="cl-compose cl-card" onSubmit={publish}>
+      <form className="cl-compose" onSubmit={publish}>
         <TopBar title="Start a discussion" onCancel={onCancel} />
         <Poster />
         <label className="cl-label cl-label-lg" htmlFor="cl-disc-text">
@@ -208,7 +231,7 @@ export function ClubComposer({ kind, onCancel, onPublished, onError }) {
   }
 
   return (
-    <form className="cl-compose cl-card" onSubmit={publish}>
+    <form className="cl-compose" onSubmit={publish}>
       <TopBar title="Find a speaking partner" onCancel={onCancel} />
       <Poster />
       <label className="cl-label cl-label-lg" htmlFor="cl-partner-text">
