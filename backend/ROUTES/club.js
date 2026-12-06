@@ -1,0 +1,432 @@
+// Round 43 (Sheriff): the Loquiex Club API.
+// Every request is checked: signed in (auth), then allowed to use the Club
+// (tester email or Club opened to everyone in Admin > Club). Anyone else gets
+// 403 CLUB_CLOSED, so the Club can't leak even if the app shows it by mistake.
+const express = require("express");
+const multer = require("multer");
+const rateLimit = require("express-rate-limit");
+const { randomUUID } = require("crypto");
+const { PutObjectCommand } = require("@aws-sdk/client-s3");
+const r2 = require("../config/r2");
+const auth = require("../middleware/auth");
+const User = require("../MODELS/User");
+const Recording = require("../MODELS/Recording");
+const ClubMember = require("../MODELS/ClubMember");
+const ClubPost = require("../MODELS/ClubPost");
+const ClubComment = require("../MODELS/ClubComment");
+const ClubChallenge = require("../MODELS/ClubChallenge");
+const ClubCheckIn = require("../MODELS/ClubCheckIn");
+const { canUseClub } = require("../services/clubAccess");
+const { dayKey, dayNumber, challengeView } = require("../services/clubChallenge");
+
+const router = express.Router();
+
+const POST_LIMITS = { win: 280, discussion: 280, partner: 100 };
+const COMMENT_LIMIT = 500;
+const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
+
+const evidenceUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
+
+const writeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  keyGenerator: (req) => String(req.userId),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "You're posting a lot. Please try again later." },
+});
+
+router.use(auth);
+
+// Does this member see the real Club? The app asks this first; the answer is
+// only for display. Every other route below checks again on its own.
+router.get("/access", async (req, res) => {
+  try {
+    res.json({ open: await canUseClub(req.userId) });
+  } catch (error) {
+    console.error("Club access check failed:", error);
+    res.json({ open: false });
+  }
+});
+
+router.use(async (req, res, next) => {
+  try {
+    if (await canUseClub(req.userId)) return next();
+    return res.status(403).json({ code: "CLUB_CLOSED", message: "The Loquiex Club is not open yet." });
+  } catch (error) {
+    console.error("Club access check failed:", error);
+    return res.status(503).json({ message: "Please try again in a moment." });
+  }
+});
+
+// ---------- helpers ----------
+
+function firstNameOf(user) {
+  const first = String(user?.firstName || "").trim() || String(user?.fullName || "").trim().split(/\s+/)[0] || "";
+  const name = first || String(user?.displayUsername || user?.username || "Member");
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+const USER_FIELDS = "firstName fullName displayUsername username profileImageUrl";
+
+function personView(user) {
+  const name = firstNameOf(user);
+  return { name, initial: name.charAt(0).toUpperCase(), photo: user?.profileImageUrl || "" };
+}
+
+function postView(post, viewerId) {
+  const viewer = String(viewerId);
+  const author =
+    post.kind === "update"
+      ? { name: post.authorName || "Loquiex", initial: (post.authorName || "L").charAt(0).toUpperCase(), photo: post.authorPhotoUrl || "" }
+      : personView(post.user);
+  return {
+    id: String(post._id),
+    kind: post.kind,
+    text: post.text,
+    code: post.code || "",
+    title: post.title || "",
+    authorRole: post.authorRole || "",
+    author,
+    createdAt: post.createdAt,
+    reactions: (post.reactions || []).length,
+    reacted: (post.reactions || []).some((id) => String(id) === viewer),
+    comments: post.commentsCount || 0,
+    mine: post.user && String(post.user._id || post.user) === viewer,
+  };
+}
+
+async function isMember(userId) {
+  return Boolean(await ClubMember.exists({ user: userId }));
+}
+
+async function requireMember(req, res, next) {
+  try {
+    if (await isMember(req.userId)) return next();
+    return res.status(403).json({ code: "CLUB_JOIN", message: "Join Loquiex Club first." });
+  } catch (error) {
+    console.error("Club member check failed:", error);
+    return res.status(503).json({ message: "Please try again in a moment." });
+  }
+}
+
+async function memberUserIds() {
+  const rows = await ClubMember.find().select("user").lean();
+  return rows.map((r) => r.user);
+}
+
+// ---------- home: join state, member count, latest update ----------
+
+router.get("/home", async (req, res) => {
+  try {
+    const [joined, memberCount, recent, update] = await Promise.all([
+      isMember(req.userId),
+      ClubMember.countDocuments(),
+      ClubMember.find().sort({ createdAt: -1 }).limit(12).populate("user", USER_FIELDS).lean(),
+      ClubPost.findOne({ kind: "update", removedAt: null }).sort({ createdAt: -1 }).lean(),
+    ]);
+    const preview = recent.filter((m) => m.user).slice(0, 3).map((m) => personView(m.user));
+    res.json({
+      joined,
+      memberCount,
+      preview,
+      update: update ? postView(update, req.userId) : null,
+    });
+  } catch (error) {
+    console.error("Club home failed:", error);
+    res.status(500).json({ message: "Could not load the Club." });
+  }
+});
+
+router.post("/join", async (req, res) => {
+  try {
+    await ClubMember.updateOne({ user: req.userId }, { $setOnInsert: { user: req.userId } }, { upsert: true });
+    res.json({ joined: true, memberCount: await ClubMember.countDocuments() });
+  } catch (error) {
+    if (error.code === 11000) return res.json({ joined: true, memberCount: await ClubMember.countDocuments() });
+    console.error("Club join failed:", error);
+    res.status(500).json({ message: "Could not join the Club. Please try again." });
+  }
+});
+
+// Everything below is for members only.
+router.use(requireMember);
+
+// ---------- feed ----------
+
+const FEED_KINDS = { all: ["win", "discussion", "partner"], win: ["win"], discussion: ["discussion"], partner: ["partner"] };
+
+router.get("/posts", async (req, res) => {
+  try {
+    const kinds = FEED_KINDS[req.query.kind] || FEED_KINDS.all;
+    const filter = { removedAt: null, kind: { $in: kinds } };
+    const before = req.query.before ? new Date(req.query.before) : null;
+    if (before && !Number.isNaN(before.getTime())) filter.createdAt = { $lt: before };
+    const posts = await ClubPost.find(filter).sort({ createdAt: -1 }).limit(20).populate("user", USER_FIELDS).lean();
+    res.json({ posts: posts.filter((p) => p.user).map((p) => postView(p, req.userId)), more: posts.length === 20 });
+  } catch (error) {
+    console.error("Club feed failed:", error);
+    res.status(500).json({ message: "Could not load posts." });
+  }
+});
+
+router.post("/posts", writeLimiter, async (req, res) => {
+  try {
+    const kind = String(req.body?.kind || "");
+    if (!POST_LIMITS[kind]) return res.status(400).json({ message: "Unknown post type." });
+    const text = String(req.body?.text || "").trim();
+    if (!text) return res.status(400).json({ message: "Write something first." });
+    if (text.length > POST_LIMITS[kind]) {
+      return res.status(400).json({ message: `Keep it under ${POST_LIMITS[kind]} characters.` });
+    }
+    let code = "";
+    if (kind === "partner") {
+      code = String(req.body?.code || "").trim().toUpperCase().replace(/\s+/g, "").slice(0, 20);
+      if (!code) return res.status(400).json({ message: "Enter your Group Practice code." });
+    }
+    const post = await ClubPost.create({ user: req.userId, kind, text, code });
+    const full = await ClubPost.findById(post._id).populate("user", USER_FIELDS).lean();
+    res.status(201).json({ post: postView(full, req.userId) });
+  } catch (error) {
+    console.error("Club post failed:", error);
+    res.status(500).json({ message: "Could not publish. Please try again." });
+  }
+});
+
+function validId(id) {
+  return /^[a-f0-9]{24}$/i.test(String(id || ""));
+}
+
+router.delete("/posts/:id", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const result = await ClubPost.updateOne(
+      { _id: req.params.id, user: req.userId, removedAt: null },
+      { $set: { removedAt: new Date() } },
+    );
+    if (!result.matchedCount) return res.status(404).json({ message: "Post not found." });
+    res.json({ removed: true });
+  } catch (error) {
+    console.error("Club post delete failed:", error);
+    res.status(500).json({ message: "Could not delete the post." });
+  }
+});
+
+router.post("/posts/:id/report", writeLimiter, async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("reports").lean();
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    if (!(post.reports || []).some((r) => String(r.user) === String(req.userId))) {
+      await ClubPost.updateOne({ _id: post._id }, { $push: { reports: { user: req.userId, at: new Date() } } });
+    }
+    res.json({ reported: true });
+  } catch (error) {
+    console.error("Club report failed:", error);
+    res.status(500).json({ message: "Could not report the post." });
+  }
+});
+
+router.post("/posts/:id/react", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("reactions").lean();
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    const has = (post.reactions || []).some((id) => String(id) === String(req.userId));
+    const updated = await ClubPost.findByIdAndUpdate(
+      post._id,
+      has ? { $pull: { reactions: req.userId } } : { $addToSet: { reactions: req.userId } },
+      { new: true },
+    )
+      .select("reactions")
+      .lean();
+    res.json({ reacted: !has, reactions: (updated?.reactions || []).length });
+  } catch (error) {
+    console.error("Club reaction failed:", error);
+    res.status(500).json({ message: "Could not save your reaction." });
+  }
+});
+
+router.get("/posts/:id/comments", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const comments = await ClubComment.find({ post: req.params.id }).sort({ createdAt: 1 }).limit(200).populate("user", USER_FIELDS).lean();
+    res.json({
+      comments: comments
+        .filter((c) => c.user)
+        .map((c) => ({ id: String(c._id), text: c.text, createdAt: c.createdAt, author: personView(c.user) })),
+    });
+  } catch (error) {
+    console.error("Club comments failed:", error);
+    res.status(500).json({ message: "Could not load comments." });
+  }
+});
+
+router.post("/posts/:id/comments", writeLimiter, async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const text = String(req.body?.text || "").trim();
+    if (!text) return res.status(400).json({ message: "Write a comment first." });
+    if (text.length > COMMENT_LIMIT) return res.status(400).json({ message: `Keep it under ${COMMENT_LIMIT} characters.` });
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("_id").lean();
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    const comment = await ClubComment.create({ post: post._id, user: req.userId, text });
+    const updated = await ClubPost.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } }, { new: true }).select("commentsCount").lean();
+    const user = await User.findById(req.userId).select(USER_FIELDS).lean();
+    res.status(201).json({
+      comment: { id: String(comment._id), text, createdAt: comment.createdAt, author: personView(user) },
+      comments: updated?.commentsCount || 0,
+    });
+  } catch (error) {
+    console.error("Club comment failed:", error);
+    res.status(500).json({ message: "Could not post your comment." });
+  }
+});
+
+// ---------- leaderboard: minutes practised by Club members ----------
+
+function rangeStart(range) {
+  // Week starts Monday, month on the 1st, in Lagos time (UTC+1, no DST).
+  const now = new Date(Date.now() + 60 * 60 * 1000);
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (range === "week") start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  else if (range === "month") start.setUTCDate(1);
+  else return null;
+  return new Date(start.getTime() - 60 * 60 * 1000);
+}
+
+router.get("/leaderboard", async (req, res) => {
+  try {
+    const range = ["week", "month", "all"].includes(req.query.range) ? req.query.range : "week";
+    const members = await memberUserIds();
+    const match = { user: { $in: members } };
+    const since = rangeStart(range);
+    if (since) match.createdAt = { $gte: since };
+    const totals = await Recording.aggregate([
+      { $match: match },
+      { $group: { _id: "$user", seconds: { $sum: "$durationSeconds" } } },
+      { $sort: { seconds: -1 } },
+    ]);
+    const ranked = totals.filter((t) => t.seconds >= 60);
+    const top = ranked.slice(0, 20);
+    const users = await User.find({ _id: { $in: top.map((t) => t._id) } }).select(USER_FIELDS).lean();
+    const byId = new Map(users.map((u) => [String(u._id), u]));
+    const rows = top
+      .filter((t) => byId.has(String(t._id)))
+      .map((t, i) => ({
+        rank: i + 1,
+        ...personView(byId.get(String(t._id))),
+        minutes: Math.floor(t.seconds / 60),
+        me: String(t._id) === String(req.userId),
+      }));
+    const myIndex = ranked.findIndex((t) => String(t._id) === String(req.userId));
+    const mine = totals.find((t) => String(t._id) === String(req.userId));
+    res.json({
+      range,
+      rows,
+      me: {
+        rank: myIndex >= 0 ? myIndex + 1 : null,
+        minutes: Math.floor((mine?.seconds || 0) / 60),
+      },
+    });
+  } catch (error) {
+    console.error("Club leaderboard failed:", error);
+    res.status(500).json({ message: "Could not load the leaderboard." });
+  }
+});
+
+// ---------- accountability ----------
+
+async function activeChallenge() {
+  const today = dayKey();
+  const list = await ClubChallenge.find({ startDate: { $lte: today } }).sort({ startDate: -1, createdAt: -1 }).lean();
+  return list.find((c) => dayNumber(c, today) <= c.totalDays) || null;
+}
+
+async function challengePayload(challenge, userId) {
+  const today = dayKey();
+  const day = dayNumber(challenge, today);
+  const [progress, mineToday] = await Promise.all([
+    ClubCheckIn.aggregate([
+      { $match: { challenge: challenge._id } },
+      { $group: { _id: "$user", count: { $sum: 1 }, last: { $max: "$createdAt" } } },
+      { $sort: { count: -1, last: 1 } },
+    ]),
+    ClubCheckIn.findOne({ challenge: challenge._id, user: userId, day }).lean(),
+  ]);
+  const users = await User.find({ _id: { $in: progress.map((p) => p._id) } }).select(USER_FIELDS).lean();
+  const byId = new Map(users.map((u) => [String(u._id), u]));
+  const members = progress
+    .filter((p) => byId.has(String(p._id)))
+    .map((p) => ({ ...personView(byId.get(String(p._id))), count: p.count, me: String(p._id) === String(userId) }));
+  return {
+    ...challengeView(challenge, today),
+    committed: members.length,
+    members,
+    today: mineToday
+      ? { submitted: true, imageUrl: mineToday.imageUrl, submittedAt: mineToday.createdAt }
+      : { submitted: false },
+  };
+}
+
+router.get("/challenge", async (req, res) => {
+  try {
+    const challenge = await activeChallenge();
+    if (!challenge) return res.json({ challenge: null });
+    res.json({ challenge: await challengePayload(challenge, req.userId) });
+  } catch (error) {
+    console.error("Club challenge failed:", error);
+    res.status(500).json({ message: "Could not load the challenge." });
+  }
+});
+
+router.post(
+  "/challenge/:id/checkin",
+  writeLimiter,
+  (req, res, next) => {
+    evidenceUpload.single("evidence")(req, res, (error) => {
+      if (!error) return next();
+      if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ message: "The image must be smaller than 8 MB." });
+      }
+      return res.status(400).json({ message: "Could not read the image." });
+    });
+  },
+  async (req, res) => {
+    if (!validId(req.params.id)) return res.status(404).json({ message: "Challenge not found." });
+    try {
+      const challenge = await ClubChallenge.findById(req.params.id).lean();
+      const today = dayKey();
+      if (!challenge) return res.status(404).json({ message: "Challenge not found." });
+      const day = dayNumber(challenge, today);
+      if (day < 1 || day > challenge.totalDays) return res.status(400).json({ message: "This challenge is not running today." });
+      if (!req.file) return res.status(400).json({ message: "Choose your practice image first." });
+      const ext = IMAGE_TYPES[req.file.mimetype];
+      if (!ext) return res.status(400).json({ message: "Please choose an image (JPG, PNG or WebP)." });
+      if (await ClubCheckIn.exists({ challenge: challenge._id, user: req.userId, day })) {
+        return res.json({ challenge: await challengePayload(challenge, req.userId) });
+      }
+      const key = `club/checkins/${randomUUID()}.${ext}`;
+      await r2.send(
+        new PutObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key, Body: req.file.buffer, ContentType: req.file.mimetype }),
+      );
+      try {
+        await ClubCheckIn.create({
+          challenge: challenge._id,
+          user: req.userId,
+          day,
+          imageKey: key,
+          imageUrl: `${process.env.R2_PUBLIC_URL}/${key}`,
+        });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+      }
+      res.status(201).json({ challenge: await challengePayload(challenge, req.userId) });
+    } catch (error) {
+      console.error("Club check-in failed:", error);
+      res.status(500).json({ message: "Could not submit your check-in. Please try again." });
+    }
+  },
+);
+
+module.exports = router;

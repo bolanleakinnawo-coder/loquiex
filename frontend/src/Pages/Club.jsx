@@ -1,7 +1,14 @@
 // Round 17 (Sheriff): the Club tab. Before the Club opens it shows Sheriff's
 // "We're opening soon!" card with the opening date (data/club.js).
+// Round 43 (Sheriff): the real Club shows only to the tester emails in
+// Admin > Club, or to everyone once "Open the Club to everyone" is on.
+// The server decides (GET /api/club/access) and checks again on every Club
+// request, so everyone else keeps seeing this coming soon card unchanged.
+import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
+import api from "../api/axios";
 import { CLUB_OPENS_AT } from "../data/club";
+import ClubApp from "../Components/club/ClubApp";
 import "../styles/Club.css";
 
 const openingDay = new Date(CLUB_OPENS_AT)
@@ -9,6 +16,25 @@ const openingDay = new Date(CLUB_OPENS_AT)
   .toUpperCase();
 
 export default function Club() {
+  const [access, setAccess] = useState("checking"); // checking | open | closed
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .get("/api/club/access")
+      .then(({ data }) => alive && setAccess(data?.open === true ? "open" : "closed"))
+      .catch(() => alive && setAccess("closed"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (access === "checking") return <div className="learn-content club-page" aria-busy="true" />;
+  if (access === "open") return <ClubApp onClosed={() => setAccess("closed")} />;
+  return <ClubComingSoon />;
+}
+
+function ClubComingSoon() {
   return (
     <div className="learn-content club-page">
       <header className="learn-header">

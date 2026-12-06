@@ -54,8 +54,28 @@ function firstNameKnown(user) {
   );
 }
 
-// Sends one notification to every device the member allowed. Devices whose
-// subscription has expired (404/410) are removed.
+// Round 42 (Sheriff): one notification per phone, never two.
+// A phone can hold more than one subscription for the same member, for
+// example Loquiex added to the Home Screen twice, or the Loquiex Admin app
+// also allowing notifications. Each one used to get its own copy, so the
+// same message arrived twice. Subscriptions from the same kind of device
+// (same browser details) are now treated as one phone: only the newest gets
+// the message, and the next newest is tried only if that one has expired.
+function phonesOf(subscriptions) {
+  const groups = new Map();
+  subscriptions.forEach((sub, i) => {
+    const ua = String(sub.userAgent || "").trim();
+    const id = ua ? `ua:${ua}` : `sub:${i}`;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(sub);
+  });
+  const time = (sub) => new Date(sub.createdAt || 0).getTime() || 0;
+  return [...groups.values()].map((subs) => subs.sort((a, b) => time(b) - time(a)));
+}
+
+// Sends one notification to every device the member allowed (one per
+// phone, see above). Devices whose subscription has expired (404/410) are
+// removed.
 async function sendPushToUser(user, payload) {
   if (!configured || !user.pushSubscriptions?.length) return 0;
   payload = await withRealName(user, payload);
@@ -64,23 +84,28 @@ async function sendPushToUser(user, payload) {
   let delivered = 0;
 
   await Promise.all(
-    user.pushSubscriptions.map(async (sub) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: sub.endpoint, keys: sub.keys },
-          body,
-          { TTL: 6 * 60 * 60, urgency: "normal", topic: payload.tag },
-        );
-        delivered += 1;
-      } catch (err) {
-        if (err.statusCode === 404 || err.statusCode === 410) {
-          expired.push(sub.endpoint);
-        } else {
-          console.error(
-            "Push failed:",
-            err.statusCode,
-            err.body || err.message,
+    phonesOf(user.pushSubscriptions).map(async (subs) => {
+      for (const sub of subs) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: sub.keys },
+            body,
+            { TTL: 6 * 60 * 60, urgency: "normal", topic: payload.tag },
           );
+          delivered += 1;
+          return;
+        } catch (err) {
+          if (err.statusCode === 404 || err.statusCode === 410) {
+            expired.push(sub.endpoint);
+            // That one has gone: try the next subscription on this phone.
+          } else {
+            console.error(
+              "Push failed:",
+              err.statusCode,
+              err.body || err.message,
+            );
+            return;
+          }
         }
       }
     }),

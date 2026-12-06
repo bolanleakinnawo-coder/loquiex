@@ -77,6 +77,8 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/user", userRoutes);
+// Round 43: Admin > Club (mounted before the main admin routes).
+app.use("/api/admin/club", require("./ROUTES/adminClub"));
 app.use("/api/admin", require("./ROUTES/admin"));
 app.use("/api/waitlist", require("./ROUTES/waitlist"));
 app.use("/api/learn-notifications", require("./ROUTES/learnNotifications"));
@@ -88,6 +90,8 @@ app.use("/api/push", require("./ROUTES/push"));
 app.use("/api/group", require("./ROUTES/group"));
 app.use("/api/billing", require("./ROUTES/billing"));
 app.use("/api/team", require("./ROUTES/team"));
+// Round 43 (Sheriff): Loquiex Club (testers only until opened in Admin > Club).
+app.use("/api/club", require("./ROUTES/club"));
 connectDB().then(() => {
   // Moves older mixed-case usernames to lowercase (fast indexed sign-in).
   require("./utils/usernames").lowercaseLegacyUsernames();

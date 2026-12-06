@@ -10,6 +10,7 @@ import Practice from "../Pages/Practice";
 import Challenges from "../Pages/Challenges";
 import Learn from "../Pages/Learn";
 import Club from "../Pages/Club";
+import AdminClub from "../Pages/AdminClub";
 import Library from "../Pages/Library";
 import Profile from "../Pages/Profile";
 import AdminTestimonials from "../Pages/AdminTestimonials";
@@ -115,6 +116,8 @@ export default function AppRoutes() {
         <Route path="notifications" element={<AdminNotifications />} />
         <Route path="emails" element={<AdminEmails />} />
         <Route path="free-infinity" element={<AdminFreeInfinity />} />
+        {/* Round 43 (Sheriff): Club testers, launch switch, challenges, updates, posts. */}
+        <Route path="club" element={<AdminClub />} />
         <Route
           path="product-notifications"
           element={<AdminProductNotifications />}
