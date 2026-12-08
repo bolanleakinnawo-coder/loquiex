@@ -4,10 +4,11 @@
    body 13-14px, buttons 14px. Phone first, wider layout from 1100px. */
 
 .cl-page {
-  --cl-fill: #1b1d18;
-  --cl-fill-2: #23251e;
-  --cl-sage: #8a8b6c;
-  --cl-sage-soft: rgba(121, 119, 78, 0.22);
+  /* Round 46: brand palette only (globals.css :root). */
+  --cl-fill: var(--bg-secondary);
+  --cl-fill-2: var(--border);
+  --cl-sage: var(--olive-bright);
+  --cl-sage-soft: var(--olive-primary);
   max-width: 1200px;
   margin: 0 auto;
   gap: 18px;
@@ -126,11 +127,11 @@
 .cl-btn-light {
   border-radius: 999px;
   background: var(--text-primary);
-  color: #15160f;
+  color: var(--text-primary);
 }
 
 .cl-btn-light:hover:not(:disabled) {
-  background: #fff;
+  background: var(--olive-bright);
 }
 
 .cl-icon-btn {
@@ -295,7 +296,7 @@
 .cl-stack .cl-avatar {
   margin-left: -10px;
   border: 2px solid var(--bg-card);
-  background: #2c2f25;
+  background: var(--olive-primary);
 }
 
 .cl-stack .cl-avatar:first-child {
@@ -312,7 +313,7 @@
   gap: 4px;
   padding: 6px;
   border-radius: 14px;
-  background: #0f110e;
+  background: var(--bg-primary);
 }
 
 .cl-tabs button {
@@ -374,7 +375,7 @@
   padding: 10px 14px 10px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #1a1c15;
+  background: var(--bg-secondary);
   color: var(--text-primary);
   font-size: 15px;
   text-align: left;
@@ -428,7 +429,7 @@
 }
 
 .cl-plus:hover {
-  background: #8b8960;
+  background: var(--olive-bright);
 }
 
 .cl-filters {
@@ -478,7 +479,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: #151714;
+  background: var(--bg-card);
 }
 
 .cl-post-head,
@@ -581,7 +582,7 @@
 
 .cl-react.is-on .cl-react-icon {
   background: var(--olive-bright);
-  color: #f3d9c9;
+  color: var(--text-primary);
 }
 
 /* Group Practice code box */
@@ -589,7 +590,7 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #1f211b;
+  background: var(--bg-secondary);
 }
 
 .cl-code-head {
@@ -737,7 +738,7 @@
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #10110f;
+  background: var(--bg-primary);
   color: var(--text-primary);
   font: inherit;
   font-size: 14px;
@@ -819,8 +820,8 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: #22241c;
-  color: #d8d1b4;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 .cl-sheet-text {
@@ -953,7 +954,7 @@
   resize: vertical;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #10110f;
+  background: var(--bg-primary);
   color: var(--text-primary);
   font: inherit;
   font-size: 15px;
@@ -986,7 +987,7 @@
   padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #10110f;
+  background: var(--bg-primary);
 }
 
 .cl-code-input input {
@@ -1042,7 +1043,7 @@
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: linear-gradient(135deg, #1c1e18, #131513);
+  background: linear-gradient(135deg, var(--bg-secondary), #131513);
 }
 
 .cl-win-hero h2 {
@@ -1154,12 +1155,12 @@
 }
 
 .cl-podium-spot.is-first .cl-avatar {
-  box-shadow: 0 0 0 3px #d2b878;
+  box-shadow: 0 0 0 3px var(--text-primary);
 }
 
 .cl-podium-spot.is-first .cl-podium-rank,
 .cl-podium-spot.is-first .cl-podium-min {
-  color: #d2b878;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -1179,7 +1180,7 @@
 }
 
 .cl-rank-list .cl-avatar {
-  background: #2a2c25;
+  background: var(--olive-primary);
 }
 
 .cl-rank-n {
@@ -1206,7 +1207,7 @@
 .cl-mine {
   padding: 14px 16px;
   border-radius: 14px;
-  background: #22241c;
+  background: var(--bg-secondary);
 }
 
 .cl-mine strong {
@@ -1254,12 +1255,12 @@
 .cl-pill-active,
 .cl-pill-done {
   background: var(--cl-sage-soft);
-  color: #c9c6a0;
+  color: var(--text-primary);
 }
 
 .cl-pill-pending {
-  background: rgba(210, 184, 120, 0.14);
-  color: #d2b878;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
   letter-spacing: 0;
 }
 
@@ -1323,7 +1324,7 @@
   gap: 10px;
   padding: 18px;
   border-radius: 18px;
-  background: #1b1d17;
+  background: var(--bg-secondary);
 }
 
 .cl-checkin .cl-rule {
@@ -1351,14 +1352,14 @@
   justify-content: center;
   width: 76px;
   height: 76px;
-  border: 2px solid #a6a383;
+  border: 2px solid var(--olive-bright);
   border-radius: 50%;
-  color: #c9c6a0;
+  color: var(--text-primary);
 }
 
 .cl-target.is-done {
   border-color: transparent;
-  background: #2a2d23;
+  background: var(--bg-secondary);
 }
 
 .cl-checkin-q {
@@ -1375,7 +1376,7 @@
   gap: 8px;
   width: 100%;
   padding: 18px 16px;
-  border: 1px solid #3a3b31;
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: transparent;
   color: var(--text-primary);
@@ -1398,8 +1399,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #2a2d23;
-  color: #c9c6a0;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 .cl-upload-preview {
@@ -1421,7 +1422,7 @@
 .cl-done {
   padding: 14px 16px;
   border-radius: 14px;
-  background: #24271f;
+  background: var(--bg-secondary);
 }
 
 .cl-done p {
@@ -1436,7 +1437,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
-  color: #c9c6a0;
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 600;
 }
@@ -1454,7 +1455,7 @@
   height: 80px;
   overflow: hidden;
   border-radius: 12px;
-  background: #2a2d23;
+  background: var(--bg-secondary);
 }
 
 .cl-evidence-thumb img {
@@ -1482,7 +1483,7 @@
 }
 
 .cl-evidence-check {
-  color: #c9c6a0;
+  color: var(--text-primary);
 }
 
 .cl-progress {
@@ -1501,8 +1502,8 @@
 }
 
 .cl-progress .cl-avatar {
-  background: #a6a383;
-  color: #1a1b15;
+  background: var(--olive-bright);
+  color: var(--text-primary);
 }
 
 .cl-progress-mid {
@@ -1520,14 +1521,14 @@
   height: 6px;
   overflow: hidden;
   border-radius: 6px;
-  background: #2c2e27;
+  background: var(--border);
 }
 
 .cl-bar span {
   display: block;
   height: 100%;
   border-radius: 6px;
-  background: #a6a383;
+  background: var(--olive-bright);
 }
 
 .cl-progress strong {
@@ -2480,7 +2481,7 @@
   padding: 16px;
   border: 1px solid var(--olive-bright);
   border-radius: 16px;
-  background: rgba(100, 103, 66, 0.18);
+  background: var(--bg-secondary);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
@@ -2785,12 +2786,13 @@
 
 /* ==========================================================
    Round 46 (Sheriff): Loquiex Leaderboard = the Home
-   leaderboard (streak + speaking time), new design.
+   leaderboard, with This week / This month / All time.
+   Compact, brand colours only.
    ========================================================== */
 .cl-lb {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
 }
 
@@ -2799,115 +2801,125 @@
   border-bottom: 0;
 }
 
+.cl-lb .cl-help {
+  margin: -6px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.cl-lb .cl-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cl-lb .cl-seg button {
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cl-lb .cl-seg button.is-active {
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .cl-lb-grid,
 .cl-lb-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
 .cl-lb-col .cl-section-title {
-  margin: 0;
+  margin: 2px 0 0;
 }
 
-/* Podium */
+/* Top three: no bars, compact. */
 .cl-lb-podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: 8px;
-  padding: 18px 12px 0;
-  overflow: hidden;
+  gap: 6px;
+  padding: 14px 10px 16px;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(121, 119, 78, 0.35), transparent 70%),
-    var(--bg-card);
+  border-radius: 16px;
+  background: var(--bg-card);
 }
 
 .cl-lb-spot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
   text-align: center;
 }
 
 .cl-lb-crown {
   display: flex;
-  height: 24px;
-  color: #e2b95c;
+  height: 18px;
+  color: var(--text-primary);
 }
 
 .cl-lb-ring {
   position: relative;
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   border-radius: 50%;
   background: var(--olive-bright);
 }
 
-/* Medal colours from the Home leaderboard. */
 .cl-lb-spot-1 .cl-lb-ring {
-  background: #e2b95c;
-}
-
-.cl-lb-spot-2 .cl-lb-ring {
-  background: #b8c2ca;
-}
-
-.cl-lb-spot-3 .cl-lb-ring {
-  background: #be835b;
+  background: var(--text-primary);
 }
 
 .cl-lb-ring .cl-avatar {
+  width: 44px;
+  height: 44px;
   border: 2px solid var(--bg-card);
-}
-
-.cl-lb-spot-2 .cl-lb-ring .cl-avatar,
-.cl-lb-spot-3 .cl-lb-ring .cl-avatar {
-  width: 52px;
-  height: 52px;
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .cl-lb-spot-1 .cl-lb-ring .cl-avatar {
-  width: 68px;
-  height: 68px;
-  font-size: 26px;
+  width: 56px;
+  height: 56px;
+  font-size: 21px;
 }
 
 .cl-lb-badge {
   position: absolute;
-  bottom: -6px;
+  bottom: -5px;
   left: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   transform: translateX(-50%);
   border: 2px solid var(--bg-card);
   border-radius: 50%;
   background: var(--olive-primary);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-}
-
-.cl-lb-spot-1 .cl-lb-badge {
-  background: #e2b95c;
-  color: #1a1b14;
 }
 
 .cl-lb-spot strong {
   max-width: 100%;
-  margin-top: 8px;
+  margin-top: 7px;
   overflow: hidden;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2916,10 +2928,10 @@
 .cl-lb-spot-streak {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .cl-lb-spot-streak svg,
@@ -2932,68 +2944,29 @@
   font-size: 12px;
 }
 
-.cl-lb-step {
-  display: block;
-  width: 100%;
-  height: 34px;
-  margin-top: 10px;
-  border-radius: 12px 12px 0 0;
-  background: rgba(100, 103, 66, 0.45);
-}
-
-.cl-lb-spot-1 .cl-lb-step {
-  height: 56px;
-  background: var(--olive-primary);
-}
-
-.cl-lb-spot-3 .cl-lb-step {
-  height: 22px;
-}
-
-/* Your position */
+/* Your position: one compact row. */
 .cl-lb-mine {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1px solid var(--olive-bright);
-  border-radius: 18px;
-  background: rgba(100, 103, 66, 0.2);
+  border-radius: 14px;
+  background: var(--bg-secondary);
 }
 
 .cl-lb-mine-label {
-  color: var(--text-secondary);
-  font-size: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.cl-lb-mine-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
 }
 
 .cl-lb-mine-rank {
-  min-width: 56px;
   color: var(--text-primary);
-  font-size: 30px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1;
-}
-
-.cl-lb-mine-who {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.cl-lb-mine-who strong {
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .cl-lb-mine-none {
@@ -3001,11 +2974,11 @@
   font-size: 13px;
 }
 
-/* Rankings */
+/* Rankings: compact rows. */
 .cl-lb-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3014,22 +2987,28 @@
 .cl-lb-list li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--bg-card);
 }
 
 .cl-lb-list li.is-me {
   border-color: var(--olive-bright);
-  background: rgba(100, 103, 66, 0.2);
+  background: var(--bg-secondary);
+}
+
+.cl-lb-list .cl-avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
 }
 
 .cl-lb-n {
-  width: 22px;
+  width: 20px;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   text-align: center;
 }
@@ -3048,24 +3027,28 @@
 .cl-lb-stats {
   display: inline-flex;
   flex: 0 0 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 12px;
+  gap: 10px;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .cl-lb-stats > span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   white-space: nowrap;
 }
 
 .cl-lb-mine .cl-lb-stats {
-  justify-content: flex-start;
   color: var(--text-primary);
-  font-size: 13px;
+}
+
+@media (max-width: 360px) {
+  .cl-lb-stats {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
 }
 
 @media (min-width: 1000px) {

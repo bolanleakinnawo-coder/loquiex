@@ -171,29 +171,40 @@ router.post(
 // every LEADERBOARD_TTL_MS and shared by everyone in between (it is loaded on
 // every Home visit). Same answer for every member.
 const LEADERBOARD_TTL_MS = 5 * 60 * 1000;
-let leaderboardCache = { at: 0, data: null, pending: null };
+// Round 46: one cache per period. "all" is the Home leaderboard; the Club
+// leaderboard also has "week" (from Monday) and "month" (from the 1st),
+// ranked the same way but counting only practice in that period. Days are
+// UTC, as on Home.
+const leaderboardCaches = {};
 
-// Round 46 (Sheriff): the Club leaderboard uses this same ranking, so the
-// cache also keeps the whole streak ranking (`full`), not just the top 5.
-async function getLeaderboard() {
-  if (leaderboardCache.data && Date.now() - leaderboardCache.at < LEADERBOARD_TTL_MS) {
-    return leaderboardCache;
-  }
-  if (!leaderboardCache.pending) {
-    leaderboardCache.pending = buildLeaderboard()
+function periodStart(range) {
+  const now = new Date();
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (range === "week") start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  else if (range === "month") start.setUTCDate(1);
+  else return null;
+  return start;
+}
+
+async function getLeaderboard(range = "all") {
+  const key = ["week", "month"].includes(range) ? range : "all";
+  const cache = (leaderboardCaches[key] ||= { at: 0, data: null, full: null, pending: null });
+  if (cache.data && Date.now() - cache.at < LEADERBOARD_TTL_MS) return cache;
+  if (!cache.pending) {
+    cache.pending = buildLeaderboard(periodStart(key))
       .then(({ data, full }) => {
-        leaderboardCache = { at: Date.now(), data, full, pending: null };
-        return leaderboardCache;
+        Object.assign(cache, { at: Date.now(), data, full, pending: null });
+        return cache;
       })
       .catch((err) => {
-        leaderboardCache.pending = null;
+        cache.pending = null;
         throw err;
       });
   }
   try {
-    return await leaderboardCache.pending;
+    return await cache.pending;
   } catch (err) {
-    if (leaderboardCache.data) return leaderboardCache;
+    if (cache.data) return cache;
     throw err;
   }
 }
@@ -207,9 +218,10 @@ router.get("/leaderboard", authMiddleware, async (_req, res) => {
   }
 });
 
-async function buildLeaderboard() {
+async function buildLeaderboard(since = null) {
   {
     const statsByUser = await Recording.aggregate([
+      ...(since ? [{ $match: { createdAt: { $gte: since } } }] : []),
       {
         $group: {
           _id: {

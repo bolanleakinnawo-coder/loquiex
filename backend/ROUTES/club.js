@@ -463,11 +463,13 @@ router.put("/notify-settings", async (req, res) => {
 // ---------- leaderboard (Round 46, Sheriff) ----------
 // The same leaderboard as the Home tab: every Loquiex member ranked by
 // current streak, ties going to whoever spoke longer during that streak.
-// "Your position" is the member's real place in that ranking.
+// This week / This month count only practice in that period; All time is
+// exactly the Home leaderboard. "Your position" is the member's real place.
 
 router.get("/leaderboard", async (req, res) => {
   try {
-    const { full = [] } = await require("./practice").getLeaderboard();
+    const range = ["week", "month", "all"].includes(req.query.range) ? req.query.range : "week";
+    const { full = [] } = await require("./practice").getLeaderboard(range);
     const view = (entry, index) => {
       const name = String(entry.username || "Member");
       return {
@@ -482,6 +484,7 @@ router.get("/leaderboard", async (req, res) => {
     };
     const myIndex = full.findIndex((entry) => entry.userId === String(req.userId));
     res.json({
+      range,
       rows: full.slice(0, 20).map(view),
       total: full.length,
       me: myIndex >= 0 ? view(full[myIndex], myIndex) : null,

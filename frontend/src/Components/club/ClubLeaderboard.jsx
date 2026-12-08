@@ -2,6 +2,8 @@
 // leaderboard as the Home tab: every Loquiex member ranked by current
 // streak (ties go to whoever spoke longer during that streak).
 // "Your position" is the member's real place on Loquiex.
+// This week / This month count only practice in that period (Sheriff's
+// screenshot); All time is exactly the Home leaderboard.
 import { useEffect, useState } from "react";
 import { ArrowLeft, Crown, Flame, Mic } from "lucide-react";
 import api from "../../api/axios";
@@ -19,6 +21,12 @@ function speakingTime(value) {
   if (minutes > 0) return `${minutes}m ${pad(seconds)}s`;
   return `${seconds}s`;
 }
+
+const RANGES = [
+  ["week", "This week", "See who's putting in the practice this week."],
+  ["month", "This month", "See who's putting in the practice this month."],
+  ["all", "All time", "See who's putting in the practice."],
+];
 
 const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
 
@@ -38,13 +46,14 @@ function Stats({ row }) {
 }
 
 export default function ClubLeaderboard({ onBack, onError }) {
+  const [range, setRange] = useState("week");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
     api
-      .get("/api/club/leaderboard")
+      .get("/api/club/leaderboard", { params: { range } })
       .then(({ data: d }) => alive && setData(d))
       .catch((e) => {
         onError?.(e);
@@ -53,7 +62,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
     return () => {
       alive = false;
     };
-  }, [onError]);
+  }, [range, onError]);
 
   const rows = data?.rows || [];
   const podium = [rows[1], rows[0], rows[2]];
@@ -69,6 +78,26 @@ export default function ClubLeaderboard({ onBack, onError }) {
         <h1 id="cl-board-title">Loquiex Leaderboard</h1>
         <span />
       </div>
+      <p className="cl-help">{RANGES.find((r) => r[0] === range)[2]}</p>
+      <div className="cl-seg" role="tablist" aria-label="Leaderboard period">
+        {RANGES.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={range === id}
+            className={range === id ? "is-active" : ""}
+            onClick={() => {
+              if (id === range) return;
+              setData(null);
+              setError("");
+              setRange(id);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {!data && !error && <p className="cl-muted">Loading…</p>}
       {error && <p className="cl-empty">{error}</p>}
@@ -82,10 +111,10 @@ export default function ClubLeaderboard({ onBack, onError }) {
                 row ? (
                   <div key={row.rank} className={`cl-lb-spot cl-lb-spot-${row.rank}${row.me ? " is-me" : ""}`}>
                     <span className="cl-lb-crown" aria-hidden="true">
-                      {row.rank === 1 && <Crown size={22} />}
+                      {row.rank === 1 && <Crown size={16} />}
                     </span>
                     <span className="cl-lb-ring">
-                      <Avatar person={row} size={row.rank === 1 ? "xl" : "lg"} />
+                      <Avatar person={row} size="md" />
                       <span className="cl-lb-badge">{row.rank}</span>
                     </span>
                     <strong>{row.me ? "You" : row.name}</strong>
@@ -94,7 +123,6 @@ export default function ClubLeaderboard({ onBack, onError }) {
                       {days(row.streak)}
                     </span>
                     <span className="cl-lb-spot-time">{speakingTime(row.seconds)}</span>
-                    <span className="cl-lb-step" aria-hidden="true" />
                   </div>
                 ) : (
                   <div key={`empty-${i}`} className="cl-lb-spot is-empty" />
@@ -105,14 +133,9 @@ export default function ClubLeaderboard({ onBack, onError }) {
 
           {data && (
             <div className="cl-lb-mine">
+              <span className="cl-lb-mine-rank">{me ? `#${me.rank}` : "–"}</span>
               <span className="cl-lb-mine-label">Your position</span>
-              <div className="cl-lb-mine-row">
-                <span className="cl-lb-mine-rank">{me ? `#${me.rank}` : "–"}</span>
-                <span className="cl-lb-mine-who">
-                  <strong>You</strong>
-                  {me ? <Stats row={me} /> : <span className="cl-lb-mine-none">Not ranked yet</span>}
-                </span>
-              </div>
+              {me ? <Stats row={me} /> : <span className="cl-lb-mine-none">Not ranked yet</span>}
             </div>
           )}
         </div>
@@ -124,7 +147,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
               {rest.map((row) => (
                 <li key={row.rank} className={row.me ? "is-me" : ""}>
                   <span className="cl-lb-n">{row.rank}</span>
-                  <Avatar person={row} size="sm" />
+                  <Avatar person={row} size="xs" />
                   <span className="cl-lb-name">{row.me ? "You" : row.name}</span>
                   <Stats row={row} />
                 </li>
