@@ -61,11 +61,33 @@ function firstNameKnown(user) {
 // same message arrived twice. Subscriptions from the same kind of device
 // (same browser details) are now treated as one phone: only the newest gets
 // the message, and the next newest is tried only if that one has expired.
+// Round 43 (Sheriff: still arriving twice): grouping by the full browser
+// details was not enough. Those details change with every iPhone update
+// ("OS 18_1" becomes "OS 18_2") and differ between Safari and a Home Screen
+// app, so one iPhone could still end up in two groups and get two copies.
+// Subscriptions are now grouped by the kind of device (iPhone, iPad,
+// Android, Mac, Windows, Linux): one copy per kind of device, sent to the
+// newest subscription, with the next newest tried only if that one expired.
+function deviceOf(userAgent) {
+  const ua = String(userAgent || "");
+  if (/iPhone|iPod/i.test(ua)) return "iphone";
+  if (/iPad/i.test(ua)) return "ipad";
+  if (/Android/i.test(ua)) return "android";
+  if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
+  if (/Windows/i.test(ua)) return "windows";
+  if (/CrOS/i.test(ua)) return "chromebook";
+  if (/Linux/i.test(ua)) return "linux";
+  return "";
+}
+
 function phonesOf(subscriptions) {
   const groups = new Map();
+  const seen = new Set();
   subscriptions.forEach((sub, i) => {
-    const ua = String(sub.userAgent || "").trim();
-    const id = ua ? `ua:${ua}` : `sub:${i}`;
+    if (!sub?.endpoint || seen.has(sub.endpoint)) return; // same subscription saved twice
+    seen.add(sub.endpoint);
+    const device = deviceOf(sub.userAgent);
+    const id = device ? `device:${device}` : `sub:${i}`;
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(sub);
   });

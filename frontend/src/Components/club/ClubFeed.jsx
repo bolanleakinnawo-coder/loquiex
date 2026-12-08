@@ -13,7 +13,7 @@ const FILTERS = [
   ["discussion", "Discussions"],
 ];
 
-export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onError }) {
+export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onOpenPost, onError }) {
   const [filter, setFilter] = useState("all");
   const [posts, setPosts] = useState(null);
   const [more, setMore] = useState(false);
@@ -67,8 +67,8 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onError 
       <div className="cl-side">
         {update && (
           <section className="cl-section">
-            <h2 className="cl-section-title">Updates</h2>
-            <UpdateCard post={update} onError={onError} />
+            <h2 className="cl-section-title cl-section-title-sm">Updates</h2>
+            <UpdateCard post={update} onError={onError} onOpenComments={onOpenPost} />
           </section>
         )}
         <section className="cl-section">
@@ -83,13 +83,13 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onError 
         </section>
       </div>
 
-      <section className="cl-card cl-convo" aria-labelledby="cl-convo-title">
+      <section className="cl-convo" aria-labelledby="cl-convo-title">
         <div className="cl-convo-head">
-          <h2 id="cl-convo-title" className="cl-section-title">
+          <h2 id="cl-convo-title" className="cl-section-title cl-section-title-sm">
             Join the Conversation
           </h2>
           <button type="button" className="cl-plus" aria-label="Create a post" onClick={onCreate}>
-            <Plus size={24} />
+            <Plus size={20} />
           </button>
         </div>
         <div className="cl-filters" role="tablist" aria-label="Filter posts">
@@ -128,6 +128,7 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onError 
               key={post.id}
               post={post}
               onError={onError}
+              onOpenComments={onOpenPost}
               onRemoved={(id) => setPosts((list) => list.filter((p) => p.id !== id))}
             />
           ))}

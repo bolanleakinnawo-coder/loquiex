@@ -18,6 +18,9 @@ const ClubChallenge = require("../MODELS/ClubChallenge");
 const ClubCheckIn = require("../MODELS/ClubCheckIn");
 const { canUseClub } = require("../services/clubAccess");
 const { dayKey, dayNumber, challengeView } = require("../services/clubChallenge");
+const { getFounder, FOUNDER_TAG } = require("../services/clubFounder");
+const ClubNotification = require("../MODELS/ClubNotification");
+const notify = require("../services/clubNotify");
 
 const router = express.Router();
 
@@ -74,11 +77,16 @@ function personView(user) {
   return { name, initial: name.charAt(0).toUpperCase(), photo: user?.profileImageUrl || "" };
 }
 
-function postView(post, viewerId) {
+// Round 44: updates show the founder picture saved in Admin > Club.
+function postView(post, viewerId, founder) {
   const viewer = String(viewerId);
   const author =
     post.kind === "update"
-      ? { name: post.authorName || "Loquiex", initial: (post.authorName || "L").charAt(0).toUpperCase(), photo: post.authorPhotoUrl || "" }
+      ? {
+          name: post.authorName || "Loquiex",
+          initial: (post.authorName || "L").charAt(0).toUpperCase(),
+          photo: founder?.photoUrl || post.authorPhotoUrl || "",
+        }
       : personView(post.user);
   return {
     id: String(post._id),
@@ -119,18 +127,19 @@ async function memberUserIds() {
 
 router.get("/home", async (req, res) => {
   try {
-    const [joined, memberCount, recent, update] = await Promise.all([
+    const [joined, memberCount, recent, update, founder] = await Promise.all([
       isMember(req.userId),
       ClubMember.countDocuments(),
       ClubMember.find().sort({ createdAt: -1 }).limit(12).populate("user", USER_FIELDS).lean(),
       ClubPost.findOne({ kind: "update", removedAt: null }).sort({ createdAt: -1 }).lean(),
+      getFounder(),
     ]);
     const preview = recent.filter((m) => m.user).slice(0, 3).map((m) => personView(m.user));
     res.json({
       joined,
       memberCount,
       preview,
-      update: update ? postView(update, req.userId) : null,
+      update: update ? postView(update, req.userId, founder) : null,
     });
   } catch (error) {
     console.error("Club home failed:", error);
@@ -186,6 +195,7 @@ router.post("/posts", writeLimiter, async (req, res) => {
     }
     const post = await ClubPost.create({ user: req.userId, kind, text, code });
     const full = await ClubPost.findById(post._id).populate("user", USER_FIELDS).lean();
+    if (full?.user) notify.newPost(full, full.user);
     res.status(201).json({ post: postView(full, req.userId) });
   } catch (error) {
     console.error("Club post failed:", error);
@@ -205,6 +215,7 @@ router.delete("/posts/:id", async (req, res) => {
       { $set: { removedAt: new Date() } },
     );
     if (!result.matchedCount) return res.status(404).json({ message: "Post not found." });
+    await ClubNotification.deleteMany({ post: req.params.id });
     res.json({ removed: true });
   } catch (error) {
     console.error("Club post delete failed:", error);
@@ -230,7 +241,7 @@ router.post("/posts/:id/report", writeLimiter, async (req, res) => {
 router.post("/posts/:id/react", async (req, res) => {
   if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
   try {
-    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("reactions").lean();
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("reactions user text").lean();
     if (!post) return res.status(404).json({ message: "Post not found." });
     const has = (post.reactions || []).some((id) => String(id) === String(req.userId));
     const updated = await ClubPost.findByIdAndUpdate(
@@ -240,6 +251,10 @@ router.post("/posts/:id/react", async (req, res) => {
     )
       .select("reactions")
       .lean();
+    if (!has && post.user) {
+      const liker = await User.findById(req.userId).select(USER_FIELDS).lean();
+      if (liker) notify.liked(post, liker);
+    }
     res.json({ reacted: !has, reactions: (updated?.reactions || []).length });
   } catch (error) {
     console.error("Club reaction failed:", error);
@@ -247,14 +262,57 @@ router.post("/posts/:id/react", async (req, res) => {
   }
 });
 
+// Round 44: one post, for the Post conversation page.
+router.get("/posts/:id", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
+  try {
+    const [post, founder] = await Promise.all([
+      ClubPost.findOne({ _id: req.params.id, removedAt: null }).populate("user", USER_FIELDS).lean(),
+      getFounder(),
+    ]);
+    if (!post || (post.kind !== "update" && !post.user)) return res.status(404).json({ message: "Post not found." });
+    res.json({ post: postView(post, req.userId, founder) });
+  } catch (error) {
+    console.error("Club post failed:", error);
+    res.status(500).json({ message: "Could not load the post." });
+  }
+});
+
+// Round 44: comments show the founder picture and tag for the founder's
+// account, and "Author" for the person who wrote the post.
+function commentView(comment, viewerId, founder, postAuthorId) {
+  const user = comment.user;
+  const author = personView(user);
+  const isFounder = Boolean(founder.email) && String(user?.email || "").toLowerCase() === founder.email;
+  if (isFounder && founder.photoUrl) author.photo = founder.photoUrl;
+  let tag = "";
+  if (isFounder) tag = FOUNDER_TAG;
+  else if (postAuthorId && String(user?._id) === String(postAuthorId)) tag = "Author";
+  const viewer = String(viewerId);
+  return {
+    id: String(comment._id),
+    parent: comment.parent ? String(comment.parent) : null,
+    text: comment.text,
+    createdAt: comment.createdAt,
+    author,
+    tag,
+    likes: (comment.likes || []).length,
+    liked: (comment.likes || []).some((id) => String(id) === viewer),
+  };
+}
+
+const COMMENT_USER_FIELDS = `${USER_FIELDS} email`;
+
 router.get("/posts/:id/comments", async (req, res) => {
   if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
   try {
-    const comments = await ClubComment.find({ post: req.params.id }).sort({ createdAt: 1 }).limit(200).populate("user", USER_FIELDS).lean();
+    const [post, comments, founder] = await Promise.all([
+      ClubPost.findById(req.params.id).select("user").lean(),
+      ClubComment.find({ post: req.params.id }).sort({ createdAt: 1 }).limit(500).populate("user", COMMENT_USER_FIELDS).lean(),
+      getFounder(),
+    ]);
     res.json({
-      comments: comments
-        .filter((c) => c.user)
-        .map((c) => ({ id: String(c._id), text: c.text, createdAt: c.createdAt, author: personView(c.user) })),
+      comments: comments.filter((c) => c.user).map((c) => commentView(c, req.userId, founder, post?.user)),
     });
   } catch (error) {
     console.error("Club comments failed:", error);
@@ -268,18 +326,143 @@ router.post("/posts/:id/comments", writeLimiter, async (req, res) => {
     const text = String(req.body?.text || "").trim();
     if (!text) return res.status(400).json({ message: "Write a comment first." });
     if (text.length > COMMENT_LIMIT) return res.status(400).json({ message: `Keep it under ${COMMENT_LIMIT} characters.` });
-    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("_id").lean();
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("_id user text").lean();
     if (!post) return res.status(404).json({ message: "Post not found." });
-    const comment = await ClubComment.create({ post: post._id, user: req.userId, text });
-    const updated = await ClubPost.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } }, { new: true }).select("commentsCount").lean();
-    const user = await User.findById(req.userId).select(USER_FIELDS).lean();
+    // A reply always hangs under the top comment (one level, as in Sheriff's design).
+    let parent = null;
+    if (req.body?.parent) {
+      if (!validId(req.body.parent)) return res.status(404).json({ message: "Comment not found." });
+      const target = await ClubComment.findOne({ _id: req.body.parent, post: post._id }).select("_id parent").lean();
+      if (!target) return res.status(404).json({ message: "Comment not found." });
+      parent = target.parent || target._id;
+    }
+    const comment = await ClubComment.create({ post: post._id, user: req.userId, parent, text });
+    const [updated, full, founder] = await Promise.all([
+      ClubPost.findByIdAndUpdate(post._id, { $inc: { commentsCount: 1 } }, { new: true }).select("commentsCount").lean(),
+      ClubComment.findById(comment._id).populate("user", COMMENT_USER_FIELDS).lean(),
+      getFounder(),
+    ]);
+    if (full?.user) notify.commented(post, full.user, text);
     res.status(201).json({
-      comment: { id: String(comment._id), text, createdAt: comment.createdAt, author: personView(user) },
+      comment: commentView(full, req.userId, founder, post.user),
       comments: updated?.commentsCount || 0,
     });
   } catch (error) {
     console.error("Club comment failed:", error);
     res.status(500).json({ message: "Could not post your comment." });
+  }
+});
+
+// Round 44: Like on a comment (tap again to undo).
+router.post("/comments/:id/like", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Comment not found." });
+  try {
+    const comment = await ClubComment.findById(req.params.id).select("likes").lean();
+    if (!comment) return res.status(404).json({ message: "Comment not found." });
+    const has = (comment.likes || []).some((id) => String(id) === String(req.userId));
+    const updated = await ClubComment.findByIdAndUpdate(
+      comment._id,
+      has ? { $pull: { likes: req.userId } } : { $addToSet: { likes: req.userId } },
+      { new: true },
+    )
+      .select("likes")
+      .lean();
+    res.json({ liked: !has, likes: (updated?.likes || []).length });
+  } catch (error) {
+    console.error("Club comment like failed:", error);
+    res.status(500).json({ message: "Could not save your like." });
+  }
+});
+
+// ---------- notifications (Round 45, Sheriff's two designs) ----------
+
+function notificationView(n) {
+  const name = n.name || "Loquiex Club";
+  return {
+    id: String(n._id),
+    kind: n.kind,
+    name,
+    initial: name.charAt(0).toUpperCase(),
+    photo: n.photo || "",
+    title: n.title,
+    body: n.body,
+    post: n.post ? String(n.post) : null,
+    read: Boolean(n.readAt),
+    createdAt: n.createdAt,
+  };
+}
+
+router.get("/notifications", async (req, res) => {
+  try {
+    const filter = { user: req.userId };
+    if (req.query.filter === "unread") filter.readAt = null;
+    const [list, unread, founder] = await Promise.all([
+      ClubNotification.find(filter).sort({ createdAt: -1 }).limit(100).lean(),
+      ClubNotification.countDocuments({ user: req.userId, readAt: null }),
+      getFounder(),
+    ]);
+    res.json({
+      notifications: list.map((n) => {
+        const view = notificationView(n);
+        // Updates always show the founder picture saved in Admin > Club.
+        if ((n.kind === "announcement" || n.kind === "important") && founder.photoUrl) view.photo = founder.photoUrl;
+        return view;
+      }),
+      unread,
+    });
+  } catch (error) {
+    console.error("Club notifications failed:", error);
+    res.status(500).json({ message: "Could not load notifications." });
+  }
+});
+
+router.post("/notifications/read-all", async (req, res) => {
+  try {
+    await ClubNotification.updateMany({ user: req.userId, readAt: null }, { $set: { readAt: new Date() } });
+    res.json({ unread: 0 });
+  } catch (error) {
+    console.error("Club notifications read failed:", error);
+    res.status(500).json({ message: "Could not mark them as read." });
+  }
+});
+
+router.post("/notifications/:id/read", async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Notification not found." });
+  try {
+    await ClubNotification.updateOne({ _id: req.params.id, user: req.userId, readAt: null }, { $set: { readAt: new Date() } });
+    res.json({ read: true });
+  } catch (error) {
+    console.error("Club notification read failed:", error);
+    res.status(500).json({ message: "Could not mark it as read." });
+  }
+});
+
+const PREF_KEYS = ["posts", "likes", "comments", "announcements", "important"];
+
+function prefsOf(member) {
+  const n = member?.notify || {};
+  return Object.fromEntries(PREF_KEYS.map((k) => [k, n[k] !== false]));
+}
+
+router.get("/notify-settings", async (req, res) => {
+  try {
+    const member = await ClubMember.findOne({ user: req.userId }).select("notify").lean();
+    res.json({ settings: prefsOf(member) });
+  } catch (error) {
+    console.error("Club notification settings failed:", error);
+    res.status(500).json({ message: "Could not load your settings." });
+  }
+});
+
+router.put("/notify-settings", async (req, res) => {
+  try {
+    const body = req.body?.settings || {};
+    const set = Object.fromEntries(PREF_KEYS.map((k) => [`notify.${k}`, body[k] === true]));
+    const member = await ClubMember.findOneAndUpdate({ user: req.userId }, { $set: set }, { new: true }).select("notify").lean();
+    res.json({ settings: prefsOf(member) });
+  } catch (error) {
+    console.error("Club notification settings save failed:", error);
+    res.status(500).json({ message: "Could not save your settings." });
   }
 });
 

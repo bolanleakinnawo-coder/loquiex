@@ -83,6 +83,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
       {error && <p className="cl-empty">{error}</p>}
       {data && rows.length === 0 && <p className="cl-empty">No practice yet.</p>}
 
+      <div className="cl-board-grid">
       {rows.length > 0 && (
         <div className="cl-podium-card">
           <p className="cl-eyebrow">TOP PRACTICERS</p>
@@ -104,7 +105,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
       )}
 
       {rest.length > 0 && (
-        <>
+        <div className="cl-board-rank">
           <h2 className="cl-section-title cl-section-title-sm">Rankings</h2>
           <ol className="cl-rank-list">
             {rest.map((row) => (
@@ -116,7 +117,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
               </li>
             ))}
           </ol>
-        </>
+        </div>
       )}
 
       {data && (
@@ -128,6 +129,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
           </p>
         </div>
       )}
+      </div>
     </section>
   );
 }

@@ -15,6 +15,8 @@ const clubPostSchema = new mongoose.Schema(
     authorName: { type: String, default: "" },
     authorRole: { type: String, default: "" },
     authorPhotoUrl: { type: String, default: "" },
+    // Round 45: an update is a Club announcement, or an Important community update.
+    important: { type: Boolean, default: false },
     reactions: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     commentsCount: { type: Number, default: 0 },
     reports: [

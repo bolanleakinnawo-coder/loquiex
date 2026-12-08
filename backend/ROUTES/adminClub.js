@@ -15,6 +15,8 @@ const ClubChallenge = require("../MODELS/ClubChallenge");
 const ClubCheckIn = require("../MODELS/ClubCheckIn");
 const ClubComment = require("../MODELS/ClubComment");
 const access = require("../services/clubAccess");
+const founderSettings = require("../services/clubFounder");
+const notify = require("../services/clubNotify");
 const { dayKey, challengeView, isValidDay } = require("../services/clubChallenge");
 
 const router = express.Router();
@@ -115,6 +117,66 @@ router.delete("/challenges/:id", async (req, res) => {
   }
 });
 
+// ---------- founder (Round 44) ----------
+// One saved profile picture, shown on every update and on the founder's
+// comments and replies, plus the founder's account email.
+
+router.get("/founder", async (_req, res) => {
+  try {
+    res.json(await founderSettings.getFounder());
+  } catch (error) {
+    console.error("Admin club founder failed:", error);
+    res.status(500).json({ message: "Could not load the founder settings." });
+  }
+});
+
+router.put("/founder/email", async (req, res) => {
+  try {
+    res.json(await founderSettings.setFounderEmail(req.body?.email));
+  } catch (error) {
+    if (error.status === 400) return res.status(400).json({ message: error.message });
+    console.error("Admin club founder email failed:", error);
+    res.status(500).json({ message: "Could not save the email." });
+  }
+});
+
+router.post(
+  "/founder/photo",
+  (req, res, next) => {
+    photoUpload.single("photo")(req, res, (error) => {
+      if (!error) return next();
+      if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ message: "The photo must be smaller than 5 MB." });
+      }
+      return res.status(400).json({ message: "Could not read the photo." });
+    });
+  },
+  async (req, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ message: "Choose a photo." });
+      const ext = IMAGE_TYPES[req.file.mimetype];
+      if (!ext) return res.status(400).json({ message: "The photo must be JPG, PNG or WebP." });
+      const key = `club/founder/${randomUUID()}.${ext}`;
+      await r2.send(
+        new PutObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key, Body: req.file.buffer, ContentType: req.file.mimetype }),
+      );
+      res.json(await founderSettings.setFounderPhoto(`${process.env.R2_PUBLIC_URL}/${key}`));
+    } catch (error) {
+      console.error("Admin club founder photo failed:", error);
+      res.status(500).json({ message: "Could not save the photo." });
+    }
+  },
+);
+
+router.delete("/founder/photo", async (_req, res) => {
+  try {
+    res.json(await founderSettings.setFounderPhoto(""));
+  } catch (error) {
+    console.error("Admin club founder photo remove failed:", error);
+    res.status(500).json({ message: "Could not remove the photo." });
+  }
+});
+
 // ---------- updates ----------
 
 router.get("/updates", async (_req, res) => {
@@ -128,6 +190,7 @@ router.get("/updates", async (_req, res) => {
         authorName: u.authorName,
         authorRole: u.authorRole,
         authorPhotoUrl: u.authorPhotoUrl,
+        important: Boolean(u.important),
         createdAt: u.createdAt,
         reactions: (u.reactions || []).length,
         comments: u.commentsCount || 0,
@@ -177,7 +240,11 @@ router.post(
         authorName: authorName.slice(0, 60),
         authorRole: authorRole.slice(0, 80),
         authorPhotoUrl,
+        important: req.body?.kind === "important",
       });
+      // Round 45: tell members (Club Notifications page + phone).
+      const founder = await founderSettings.getFounder();
+      notify.update(post, post.important ? "important" : "announcement", founder.photoUrl || authorPhotoUrl);
       res.status(201).json({ id: String(post._id) });
     } catch (error) {
       console.error("Admin club update create failed:", error);
@@ -220,6 +287,7 @@ router.delete("/posts/:id", async (req, res) => {
     const result = await ClubPost.updateOne({ _id: req.params.id, removedAt: null }, { $set: { removedAt: new Date() } });
     if (!result.matchedCount) return res.status(404).json({ message: "Post not found." });
     await ClubComment.deleteMany({ post: req.params.id });
+    await require("../MODELS/ClubNotification").deleteMany({ post: req.params.id });
     res.json({ removed: true });
   } catch (error) {
     console.error("Admin club post remove failed:", error);

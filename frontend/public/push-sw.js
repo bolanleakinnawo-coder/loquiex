@@ -23,7 +23,8 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/app/home" },
     actions:
       // Round 38: automated notifications have one button.
-      data.kind === "group-scheduled" || data.kind === "learn" || data.kind === "auto" || isAdmin
+      // Round 45: Club notifications too.
+      data.kind === "group-scheduled" || data.kind === "learn" || data.kind === "auto" || data.kind === "club" || isAdmin
         ? [{ action: "open", title: data.action || "Open Loquiex" }]
         : [
             { action: "open", title: data.action || "Practise today" },

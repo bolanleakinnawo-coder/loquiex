@@ -848,3 +848,66 @@
     font-size: 13px;
   }
 }
+
+/* Round 44: Admin > Club > Updates, founder profile picture. */
+.adm-founder-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.adm-founder-photo img,
+.adm-founder-photo > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.adm-file-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.adm-file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Round 45: Admin > Club > Updates, "Send as". */
+.adm-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm-kind > span {
+  flex: 1 0 100%;
+}
+
+.adm-kind label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.adm-kind input {
+  accent-color: var(--olive-primary);
+}

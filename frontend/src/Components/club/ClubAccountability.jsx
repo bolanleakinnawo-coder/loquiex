@@ -72,6 +72,8 @@ function Challenge({ challenge: c, onChange, onError }) {
       </div>
       <hr className="cl-rule" />
 
+      <div className="cl-acc-cols">
+      <div className="cl-acc-col">
       <div className="cl-acc-row">
         <h4 className="cl-acc-h">Daily check-in</h4>
         <span className={`cl-pill ${submitted ? "cl-pill-done" : "cl-pill-pending"}`}>
@@ -93,9 +95,13 @@ function Challenge({ challenge: c, onChange, onError }) {
         <hr className="cl-rule" />
         {submitted ? <Submitted c={c} /> : <CheckInForm c={c} onChange={onChange} onError={onError} />}
       </div>
+      </div>
 
-      <hr className="cl-rule" />
-      <Progress c={c} />
+      <hr className="cl-rule cl-acc-split" />
+      <div className="cl-acc-col">
+        <Progress c={c} />
+      </div>
+      </div>
     </>
   );
 }

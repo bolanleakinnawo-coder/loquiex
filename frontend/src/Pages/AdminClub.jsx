@@ -3,6 +3,8 @@
 //         switch "Open the Club to everyone".
 // Challenges: create the challenges shown on the Accountability tab.
 // Updates: post the updates shown at the top of the Community Feed.
+//          Round 44: the founder's saved picture (add, change, remove) and
+//          account email (her comments show the picture + "Founder, Loquiex").
 // Posts: remove posts that break the community rules (reported ones first).
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/axios";
@@ -270,13 +272,120 @@ function Challenges() {
   );
 }
 
-function Updates() {
-  const [list, setList] = useState(null);
-  const [form, setForm] = useState({ authorName: "", authorRole: "", title: "", text: "" });
-  const [photo, setPhoto] = useState(null);
+function Founder() {
+  const [founder, setFounder] = useState(null);
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const [inputKey, setInputKey] = useState(0);
+
+  useEffect(() => {
+    api
+      .get("/api/admin/club/founder")
+      .then(({ data }) => {
+        setFounder(data);
+        setEmail(data.email || "");
+      })
+      .catch((e) => setError(msg(e, "Could not load the founder settings.")));
+  }, []);
+
+  const call = async (fn, done) => {
+    setBusy(true);
+    setError("");
+    setNote("");
+    try {
+      const { data } = await fn();
+      setFounder(data);
+      setNote(done);
+    } catch (e) {
+      setError(msg(e, "Could not save."));
+    } finally {
+      setBusy(false);
+      setInputKey((k) => k + 1);
+    }
+  };
+
+  const upload = (file) => {
+    if (!file) return;
+    const data = new FormData();
+    data.append("photo", file);
+    call(() => api.post("/api/admin/club/founder/photo", data), "Picture saved.");
+  };
+
+  if (!founder) {
+    return error ? (
+      <p className="admin-overview-error" role="alert">
+        {error}
+      </p>
+    ) : null;
+  }
+
+  return (
+    <article className="adm-card">
+      <div className="adm-email-title">
+        <strong>Founder profile picture</strong>
+        <span>Shown on every update, and beside the founder&apos;s comments and replies in the Club.</span>
+      </div>
+      <div className="adm-founder-photo">
+        {founder.photoUrl ? (
+          <img src={founder.photoUrl} alt="Founder profile picture" />
+        ) : (
+          <span>No picture</span>
+        )}
+        <label className="adm-primary adm-file-btn">
+          {founder.photoUrl ? "Change picture" : "Add picture"}
+          <input
+            key={inputKey}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={(e) => upload(e.target.files?.[0])}
+          />
+        </label>
+        {founder.photoUrl && (
+          <button
+            type="button"
+            className="adm-text-btn"
+            disabled={busy}
+            onClick={() => call(() => api.delete("/api/admin/club/founder/photo"), "Picture removed.")}
+          >
+            Remove picture
+          </button>
+        )}
+      </div>
+      <form
+        className="adm-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          call(() => api.put("/api/admin/club/founder/email", { email }), "Email saved.");
+        }}
+      >
+        <label className="adm-field">
+          <span>Founder&apos;s account email (her comments and replies show the picture and &quot;Founder, Loquiex&quot;)</span>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
+        </label>
+        <button type="submit" className="adm-primary" disabled={busy || email.trim() === (founder.email || "")}>
+          Save email
+        </button>
+      </form>
+      {note && <p className="adm-sub">{note}</p>}
+      {error && (
+        <p className="admin-overview-error" role="alert">
+          {error}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function Updates() {
+  const [list, setList] = useState(null);
+  // Round 45: kind = Club announcement or Important community update
+  // (members get a notification for the kind they left on).
+  const [form, setForm] = useState({ authorName: "", authorRole: "", title: "", text: "", kind: "announcement" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
     api
@@ -298,14 +407,8 @@ function Updates() {
     try {
       const data = new FormData();
       Object.entries(form).forEach(([k, v]) => data.append(k, v));
-      if (photo) data.append("photo", photo);
-      else if (list?.[0]?.authorPhotoUrl && list[0].authorName === form.authorName.trim()) {
-        data.append("authorPhotoUrl", list[0].authorPhotoUrl);
-      }
       await api.post("/api/admin/club/updates", data);
       setForm((f) => ({ ...f, title: "", text: "" }));
-      setPhoto(null);
-      setInputKey((k) => k + 1);
       load();
     } catch (e) {
       setError(msg(e, "Could not post the update."));
@@ -329,6 +432,7 @@ function Updates() {
 
   return (
     <>
+      <Founder />
       {error && (
         <p className="admin-overview-error" role="alert">
           {error}
@@ -345,10 +449,6 @@ function Updates() {
             <input value={form.authorRole} maxLength={80} onChange={set("authorRole")} placeholder="Founder & Community Lead" />
           </label>
           <label className="adm-field">
-            <span>Photo (optional; if left empty, the last photo for this name is used)</span>
-            <input key={inputKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] || null)} />
-          </label>
-          <label className="adm-field">
             <span>Title</span>
             <input value={form.title} maxLength={160} onChange={set("title")} placeholder="A place to grow together" />
           </label>
@@ -356,6 +456,17 @@ function Updates() {
             <span>Update</span>
             <textarea rows={4} value={form.text} maxLength={2000} onChange={set("text")} />
           </label>
+          <fieldset className="adm-field adm-kind">
+            <span>Send as</span>
+            <label>
+              <input type="radio" name="club-update-kind" value="announcement" checked={form.kind === "announcement"} onChange={set("kind")} />
+              Club announcement
+            </label>
+            <label>
+              <input type="radio" name="club-update-kind" value="important" checked={form.kind === "important"} onChange={set("kind")} />
+              Important community update
+            </label>
+          </fieldset>
           <button
             type="submit"
             className="adm-primary"
@@ -364,7 +475,10 @@ function Updates() {
             Post update
           </button>
         </form>
-        <p className="adm-sub">The newest update shows under Updates on the Community Feed.</p>
+        <p className="adm-sub">
+          The newest update shows under Updates on the Community Feed. Members are notified on the Club Notifications
+          page and on their phone (if they allowed phone notifications).
+        </p>
       </article>
       <article className="adm-card adm-list">
         {list === null ? (
@@ -376,7 +490,7 @@ function Updates() {
             {list.map((u) => (
               <li key={u.id}>
                 <span>
-                  <strong>{u.title}</strong> · {u.authorName}
+                  <strong>{u.title}</strong> · {u.authorName} · {u.important ? "Important community update" : "Club announcement"}
                   <br />
                   {when(u.createdAt)} · {u.reactions} reactions · {u.comments} comments
                 </span>
