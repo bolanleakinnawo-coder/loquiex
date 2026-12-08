@@ -10,7 +10,6 @@ const { PutObjectCommand } = require("@aws-sdk/client-s3");
 const r2 = require("../config/r2");
 const auth = require("../middleware/auth");
 const User = require("../MODELS/User");
-const Recording = require("../MODELS/Recording");
 const ClubMember = require("../MODELS/ClubMember");
 const ClubPost = require("../MODELS/ClubPost");
 const ClubComment = require("../MODELS/ClubComment");
@@ -116,11 +115,6 @@ async function requireMember(req, res, next) {
     console.error("Club member check failed:", error);
     return res.status(503).json({ message: "Please try again in a moment." });
   }
-}
-
-async function memberUserIds() {
-  const rows = await ClubMember.find().select("user").lean();
-  return rows.map((r) => r.user);
 }
 
 // ---------- home: join state, member count, latest update ----------
@@ -466,51 +460,31 @@ router.put("/notify-settings", async (req, res) => {
   }
 });
 
-// ---------- leaderboard: minutes practised by Club members ----------
-
-function rangeStart(range) {
-  // Week starts Monday, month on the 1st, in Lagos time (UTC+1, no DST).
-  const now = new Date(Date.now() + 60 * 60 * 1000);
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  if (range === "week") start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
-  else if (range === "month") start.setUTCDate(1);
-  else return null;
-  return new Date(start.getTime() - 60 * 60 * 1000);
-}
+// ---------- leaderboard (Round 46, Sheriff) ----------
+// The same leaderboard as the Home tab: every Loquiex member ranked by
+// current streak, ties going to whoever spoke longer during that streak.
+// "Your position" is the member's real place in that ranking.
 
 router.get("/leaderboard", async (req, res) => {
   try {
-    const range = ["week", "month", "all"].includes(req.query.range) ? req.query.range : "week";
-    const members = await memberUserIds();
-    const match = { user: { $in: members } };
-    const since = rangeStart(range);
-    if (since) match.createdAt = { $gte: since };
-    const totals = await Recording.aggregate([
-      { $match: match },
-      { $group: { _id: "$user", seconds: { $sum: "$durationSeconds" } } },
-      { $sort: { seconds: -1 } },
-    ]);
-    const ranked = totals.filter((t) => t.seconds >= 60);
-    const top = ranked.slice(0, 20);
-    const users = await User.find({ _id: { $in: top.map((t) => t._id) } }).select(USER_FIELDS).lean();
-    const byId = new Map(users.map((u) => [String(u._id), u]));
-    const rows = top
-      .filter((t) => byId.has(String(t._id)))
-      .map((t, i) => ({
-        rank: i + 1,
-        ...personView(byId.get(String(t._id))),
-        minutes: Math.floor(t.seconds / 60),
-        me: String(t._id) === String(req.userId),
-      }));
-    const myIndex = ranked.findIndex((t) => String(t._id) === String(req.userId));
-    const mine = totals.find((t) => String(t._id) === String(req.userId));
+    const { full = [] } = await require("./practice").getLeaderboard();
+    const view = (entry, index) => {
+      const name = String(entry.username || "Member");
+      return {
+        rank: index + 1,
+        name: name.charAt(0).toUpperCase() + name.slice(1),
+        initial: name.charAt(0).toUpperCase(),
+        photo: entry.profileImageUrl || "",
+        streak: entry.currentStreak,
+        seconds: entry.streakSpeakingTimeSeconds || 0,
+        me: entry.userId === String(req.userId),
+      };
+    };
+    const myIndex = full.findIndex((entry) => entry.userId === String(req.userId));
     res.json({
-      range,
-      rows,
-      me: {
-        rank: myIndex >= 0 ? myIndex + 1 : null,
-        minutes: Math.floor((mine?.seconds || 0) / 60),
-      },
+      rows: full.slice(0, 20).map(view),
+      total: full.length,
+      me: myIndex >= 0 ? view(full[myIndex], myIndex) : null,
     });
   } catch (error) {
     console.error("Club leaderboard failed:", error);

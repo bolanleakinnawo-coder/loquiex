@@ -173,26 +173,36 @@ router.post(
 const LEADERBOARD_TTL_MS = 5 * 60 * 1000;
 let leaderboardCache = { at: 0, data: null, pending: null };
 
+// Round 46 (Sheriff): the Club leaderboard uses this same ranking, so the
+// cache also keeps the whole streak ranking (`full`), not just the top 5.
+async function getLeaderboard() {
+  if (leaderboardCache.data && Date.now() - leaderboardCache.at < LEADERBOARD_TTL_MS) {
+    return leaderboardCache;
+  }
+  if (!leaderboardCache.pending) {
+    leaderboardCache.pending = buildLeaderboard()
+      .then(({ data, full }) => {
+        leaderboardCache = { at: Date.now(), data, full, pending: null };
+        return leaderboardCache;
+      })
+      .catch((err) => {
+        leaderboardCache.pending = null;
+        throw err;
+      });
+  }
+  try {
+    return await leaderboardCache.pending;
+  } catch (err) {
+    if (leaderboardCache.data) return leaderboardCache;
+    throw err;
+  }
+}
+
 router.get("/leaderboard", authMiddleware, async (_req, res) => {
   try {
-    if (leaderboardCache.data && Date.now() - leaderboardCache.at < LEADERBOARD_TTL_MS) {
-      return res.json(leaderboardCache.data);
-    }
-    if (!leaderboardCache.pending) {
-      leaderboardCache.pending = buildLeaderboard()
-        .then((data) => {
-          leaderboardCache = { at: Date.now(), data, pending: null };
-          return data;
-        })
-        .catch((err) => {
-          leaderboardCache.pending = null;
-          throw err;
-        });
-    }
-    res.json(await leaderboardCache.pending);
+    res.json((await getLeaderboard()).data);
   } catch (err) {
     console.error("Failed to fetch leaderboard:", err);
-    if (leaderboardCache.data) return res.json(leaderboardCache.data);
     res.status(500).json({ message: "Failed to fetch leaderboard." });
   }
 });
@@ -288,7 +298,7 @@ async function buildLeaderboard() {
       metric === "currentStreak"
         ? entry.currentStreak > 0 && entry.streakSpeakingTimeSeconds > 0
         : entry[metric] > 0 && entry.speakingTimeSeconds > 0;
-    const rankBy = (metric) =>
+    const sortedBy = (metric) =>
       entries
         .filter((entry) => hasPractised(entry, metric))
         .sort(
@@ -298,7 +308,9 @@ async function buildLeaderboard() {
               ? right[tieBreak(metric)] - left[tieBreak(metric)]
               : 0) ||
             left.username.localeCompare(right.username),
-        )
+        );
+    const rankBy = (metric) =>
+      sortedBy(metric)
         .slice(0, 5)
         .map((entry) => ({
           userId: entry.userId,
@@ -321,9 +333,12 @@ async function buildLeaderboard() {
         }));
 
     return {
-      streak: rankBy("currentStreak"),
-      sessions: rankBy("sessions"),
-      speakingTime: rankBy("speakingTimeSeconds"),
+      data: {
+        streak: rankBy("currentStreak"),
+        sessions: rankBy("sessions"),
+        speakingTime: rankBy("speakingTimeSeconds"),
+      },
+      full: sortedBy("currentStreak"),
     };
   }
 }
@@ -703,3 +718,4 @@ function formatSpeakingTime(totalSeconds) {
 }
 
 module.exports = router;
+module.exports.getLeaderboard = getLeaderboard;
