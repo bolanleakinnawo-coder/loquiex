@@ -2751,3 +2751,33 @@
   font-size: 13px;
   text-align: center;
 }
+
+/* Round 45 fix (Sheriff): "Community Feed" must show in full. Each tab
+   takes the width its label needs, so all three still fit the screen
+   without cutting any word off. */
+.cl-tabs button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .cl-tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cl-tabs {
+    gap: 0;
+    padding: 3px;
+  }
+
+  .cl-tabs button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
