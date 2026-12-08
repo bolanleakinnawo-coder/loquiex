@@ -110,11 +110,6 @@ function Access() {
             <div className="adm-email-top">
               <div className="adm-email-title">
                 <strong>Open the Club to everyone</strong>
-                <span>
-                  {settings.openToAll
-                    ? "On: every member sees the Loquiex Club."
-                    : "Off: only the tester emails below see the Club. Everyone else sees the Club coming soon page."}
-                </span>
                 <span>{settings.members} joined so far</span>
               </div>
               <label className="adm-switch">
@@ -244,7 +239,6 @@ function Challenges() {
             Create challenge
           </button>
         </form>
-        <p className="adm-sub">The running challenge shows on the Accountability tab. Day 1 is the start date.</p>
       </article>
       <article className="adm-card adm-list">
         {list === null ? (
@@ -325,7 +319,6 @@ function Founder() {
     <article className="adm-card">
       <div className="adm-email-title">
         <strong>Founder profile picture</strong>
-        <span>Shown on every update, and beside the founder&apos;s comments and replies in the Club.</span>
       </div>
       <div className="adm-founder-photo">
         {founder.photoUrl ? (
@@ -362,7 +355,7 @@ function Founder() {
         }}
       >
         <label className="adm-field">
-          <span>Founder&apos;s account email (her comments and replies show the picture and &quot;Founder, Loquiex&quot;)</span>
+          <span>Founder&apos;s account email</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
         </label>
         <button type="submit" className="adm-primary" disabled={busy || email.trim() === (founder.email || "")}>
@@ -475,10 +468,6 @@ function Updates() {
             Post update
           </button>
         </form>
-        <p className="adm-sub">
-          The newest update shows under Updates on the Community Feed. Members are notified on the Club Notifications
-          page and on their phone (if they allowed phone notifications).
-        </p>
       </article>
       <article className="adm-card adm-list">
         {list === null ? (
