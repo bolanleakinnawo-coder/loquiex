@@ -213,15 +213,15 @@ function RichEditor({ value, onChange, placeholder, label }) {
       <div className="lra-tools" role="toolbar" aria-label={`${label} formatting`}>
         {tools.map(([cmd, Icon, name]) => (
           <button key={cmd} type="button" aria-label={name} onMouseDown={(e) => e.preventDefault()} onClick={() => run(cmd)}>
-            <Icon size={18} />
+            <Icon size={16} />
           </button>
         ))}
         <span className="lra-tools-sep" aria-hidden="true" />
         <button type="button" aria-label="Smaller text" onMouseDown={(e) => e.preventDefault()} onClick={() => resize(-1)}>
-          <Minus size={18} />
+          <Minus size={16} />
         </button>
         <button type="button" aria-label="Bigger text" onMouseDown={(e) => e.preventDefault()} onClick={() => resize(1)}>
-          <Plus size={18} />
+          <Plus size={16} />
         </button>
       </div>
       <div
@@ -406,7 +406,7 @@ function ResourceForm({ initial, all, onClose }) {
         <div className="lra-tiles">
           {FORMATS.map(([id, label, Icon]) => (
             <button key={id} type="button" className={`lra-tile ${f.format === id ? "is-on" : ""}`} aria-pressed={f.format === id} onClick={() => set("format", id)}>
-              <Icon size={20} aria-hidden="true" />
+              <Icon size={18} aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -415,7 +415,7 @@ function ResourceForm({ initial, all, onClose }) {
         <div className="lra-tiles lra-tiles-4">
           {PLACEMENTS.map(([id, label, Icon]) => (
             <button key={id} type="button" className={`lra-tile ${f.placements.includes(id) ? "is-on" : ""}`} aria-pressed={f.placements.includes(id)} onClick={() => togglePlacement(id)}>
-              <Icon size={20} aria-hidden="true" />
+              <Icon size={18} aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -458,7 +458,7 @@ function ResourceForm({ initial, all, onClose }) {
           </div>
         ) : (
           <button type="button" className="lra-drop" disabled={busy === "cover"} onClick={() => coverInput.current?.click()}>
-            <ImagePlus size={34} aria-hidden="true" />
+            <ImagePlus size={26} aria-hidden="true" />
             <strong>{busy === "cover" ? "Uploading…" : "Upload cover image"}</strong>
             <span>PNG, JPG or WEBP</span>
           </button>
@@ -502,7 +502,7 @@ function ResourceForm({ initial, all, onClose }) {
           }}
         />
         <button type="button" className="lra-drop" disabled={busy === "previews"} onClick={() => previewInput.current?.click()}>
-          <Copy size={30} aria-hidden="true" />
+          <Copy size={24} aria-hidden="true" />
           <strong>{busy === "previews" ? "Uploading…" : "Upload preview images or PDF"}</strong>
           <span>Add multiple pages for customers to preview.</span>
         </button>

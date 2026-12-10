@@ -45,7 +45,7 @@
   align-items: center;
   gap: 8px;
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .lra-status {
@@ -79,7 +79,7 @@
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -94,13 +94,13 @@
 .lra-head h1 {
   margin: 0 0 4px;
   color: var(--text-primary);
-  font-size: clamp(24px, 4vw, 32px);
+  font-size: 22px;
 }
 
 .lra-help {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -141,14 +141,14 @@
 .lra-block h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .lra-block h3 {
   margin: 6px 0 0;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -167,13 +167,13 @@
 .lra-money {
   width: 100%;
   box-sizing: border-box;
-  padding: 13px 14px;
+  padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .lra-field textarea {
@@ -227,7 +227,7 @@
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
   cursor: pointer;
 }
@@ -272,12 +272,12 @@
 
 .lra-drop strong {
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: 14px;
 }
 
 .lra-drop span {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .lra-cover {
@@ -304,7 +304,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .lra-file span {
@@ -327,7 +327,7 @@
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -385,8 +385,9 @@
 }
 
 .lra-editable {
-  min-height: 140px;
-  padding: 14px;
+  min-height: 120px;
+  padding: 12px;
+  font-size: 14px;
   border: 1px solid transparent;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   color: var(--text-primary);
@@ -477,7 +478,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .lra-listing-card {
@@ -491,19 +492,19 @@
 }
 
 .lra-final .lra-btn {
-  min-height: 52px;
+  min-height: 44px;
   border-radius: var(--radius-md);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .lra-publish {
-  min-height: 54px;
+  min-height: 46px;
   border: 0;
   border-radius: var(--radius-md);
   background: var(--olive-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
