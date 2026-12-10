@@ -4,7 +4,7 @@
 // Accountability and Events. All numbers come from the server.
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Bell, CalendarDays, Users } from "lucide-react";
+import { Bell, CalendarDays, Plus, Users } from "lucide-react";
 import api from "../../api/axios";
 import communityPhoto from "../../assets/club-community.png";
 import ClubFeed from "./ClubFeed";
@@ -18,8 +18,9 @@ import { errorText } from "./clubUtils";
 import "../../styles/ClubApp.css";
 
 const TABS = [
-  ["feed", "Community Feed"],
+  ["feed", "Feed"],
   ["accountability", "Accountability"],
+  ["leaderboard", "Leaderboard"],
   ["events", "Events"],
 ];
 
@@ -32,7 +33,9 @@ export default function ClubApp({ onClosed }) {
   const [home, setHome] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [tab, setTab] = useState("feed");
-  // main | leaderboard | win | discussion | partner | post | notifications | notif-settings
+  // Round 47: unread Club notifications, shown as a badge on the bell.
+  const [unread, setUnread] = useState(0);
+  // main | win | discussion | partner | post | notifications | notif-settings
   const [view, setView] = useState(() =>
     linkPost && /^[a-f0-9]{24}$/i.test(linkPost) ? "post" : linkView === "notifications" ? "notifications" : "main",
   );
@@ -74,6 +77,19 @@ export default function ClubApp({ onClosed }) {
   useEffect(() => {
     window.scrollTo?.(0, 0);
   }, [view, tab]);
+
+  const joined = Boolean(home?.joined);
+  useEffect(() => {
+    if (!joined || view !== "main") return undefined;
+    let alive = true;
+    api
+      .get("/api/club/notifications", { params: { filter: "unread" } })
+      .then(({ data }) => alive && setUnread(Number(data.unread) || 0))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [joined, view]);
 
   // Clear the notification link once it has been used.
   useEffect(() => {
@@ -157,14 +173,6 @@ export default function ClubApp({ onClosed }) {
     );
   }
 
-  if (view === "leaderboard") {
-    return (
-      <div className="learn-content club-page cl-page">
-        <ClubLeaderboard onBack={() => setView("main")} onError={handleError} />
-      </div>
-    );
-  }
-
   if (view === "post" && openPost) {
     return (
       <div className="learn-content club-page cl-page">
@@ -234,11 +242,12 @@ export default function ClubApp({ onClosed }) {
           </div>
           <button
             type="button"
-            className="cl-icon-btn"
-            aria-label="Notifications"
+            className="cl-icon-btn cl-bell"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
             onClick={() => setView("notifications")}
           >
             <Bell size={22} />
+            {unread > 0 && <span className="cl-bell-badge">{unread > 99 ? "99+" : unread}</span>}
           </button>
         </div>
         <div className="cl-members">
@@ -273,7 +282,6 @@ export default function ClubApp({ onClosed }) {
         <ClubFeed
           key={feedKey}
           update={home.update}
-          onOpenLeaderboard={() => setView("leaderboard")}
           onCreate={() => setSheetOpen(true)}
           onOpenPost={(post) => openConversation(post)}
           onError={handleError}
@@ -281,6 +289,8 @@ export default function ClubApp({ onClosed }) {
       )}
 
       {tab === "accountability" && <ClubAccountability onBack={() => setTab("feed")} onError={handleError} />}
+
+      {tab === "leaderboard" && <ClubLeaderboard onBack={() => setTab("feed")} onError={handleError} />}
 
       {tab === "events" && (
         <div className="club-stage cl-events">
@@ -291,6 +301,12 @@ export default function ClubApp({ onClosed }) {
             </h2>
           </section>
         </div>
+      )}
+
+      {tab === "feed" && (
+        <button type="button" className="cl-fab" aria-label="Create a post" onClick={() => setSheetOpen(true)}>
+          <Plus size={24} />
+        </button>
       )}
 
       {sheetOpen && (

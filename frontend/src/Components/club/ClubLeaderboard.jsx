@@ -2,8 +2,7 @@
 // leaderboard as the Home tab: every Loquiex member ranked by current
 // streak (ties go to whoever spoke longer during that streak).
 // "Your position" is the member's real place on Loquiex.
-// This week / This month count only practice in that period (Sheriff's
-// screenshot); All time is exactly the Home leaderboard.
+// Round 47 (Sheriff): a Club tab, all time only (= the Home leaderboard).
 import { useEffect, useState } from "react";
 import { ArrowLeft, Crown, Flame, Mic } from "lucide-react";
 import api from "../../api/axios";
@@ -21,12 +20,6 @@ function speakingTime(value) {
   if (minutes > 0) return `${minutes}m ${pad(seconds)}s`;
   return `${seconds}s`;
 }
-
-const RANGES = [
-  ["week", "This week", "See who's putting in the practice this week."],
-  ["month", "This month", "See who's putting in the practice this month."],
-  ["all", "All time", "See who's putting in the practice."],
-];
 
 const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
 
@@ -46,14 +39,13 @@ function Stats({ row }) {
 }
 
 export default function ClubLeaderboard({ onBack, onError }) {
-  const [range, setRange] = useState("week");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
     api
-      .get("/api/club/leaderboard", { params: { range } })
+      .get("/api/club/leaderboard", { params: { range: "all" } })
       .then(({ data: d }) => alive && setData(d))
       .catch((e) => {
         onError?.(e);
@@ -62,7 +54,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
     return () => {
       alive = false;
     };
-  }, [range, onError]);
+  }, [onError]);
 
   const rows = data?.rows || [];
   const podium = [rows[1], rows[0], rows[2]];
@@ -78,26 +70,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
         <h1 id="cl-board-title">Loquiex Leaderboard</h1>
         <span />
       </div>
-      <p className="cl-help">{RANGES.find((r) => r[0] === range)[2]}</p>
-      <div className="cl-seg" role="tablist" aria-label="Leaderboard period">
-        {RANGES.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={range === id}
-            className={range === id ? "is-active" : ""}
-            onClick={() => {
-              if (id === range) return;
-              setData(null);
-              setError("");
-              setRange(id);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <p className="cl-help">See who&apos;s putting in the practice.</p>
 
       {!data && !error && <p className="cl-muted">Loading…</p>}
       {error && <p className="cl-empty">{error}</p>}

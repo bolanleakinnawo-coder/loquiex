@@ -1,7 +1,8 @@
-// Round 43 (Sheriff): Community Feed tab: Updates, Loquiex Leaderboard and
-// Join the Conversation (filters All, Wins, Speaking Partners, Discussions).
-import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, Plus, Trophy } from "lucide-react";
+// Round 43 (Sheriff): Feed tab: Updates and Join the Conversation.
+// Round 47: the filter icon opens All, Wins, Speaking Partners, Discussions;
+// the post button floats at the bottom of the screen (ClubApp).
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Filter } from "lucide-react";
 import api from "../../api/axios";
 import ClubPost, { UpdateCard } from "./ClubPost";
 import { errorText } from "./clubUtils";
@@ -13,8 +14,10 @@ const FILTERS = [
   ["discussion", "Discussions"],
 ];
 
-export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onOpenPost, onError }) {
+export default function ClubFeed({ update, onOpenPost, onError }) {
   const [filter, setFilter] = useState("all");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const [posts, setPosts] = useState(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
@@ -46,6 +49,15 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onOpenPo
     fetchPosts(filter);
   }, [filter, fetchPosts]);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [menuOpen]);
+
   const loadMore = async () => {
     if (!posts?.length) return;
     setLoadingMore(true);
@@ -71,16 +83,6 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onOpenPo
             <UpdateCard post={update} onError={onError} onOpenComments={onOpenPost} />
           </section>
         )}
-        <section className="cl-section">
-          <h2 className="cl-section-title cl-section-title-sm">Loquiex Leaderboard</h2>
-          <button type="button" className="cl-board-link" onClick={onOpenLeaderboard}>
-            <span className="cl-board-icon">
-              <Trophy size={22} aria-hidden="true" />
-            </span>
-            <span>See who&apos;s leading this week</span>
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </section>
       </div>
 
       <section className="cl-convo" aria-labelledby="cl-convo-title">
@@ -88,28 +90,39 @@ export default function ClubFeed({ update, onOpenLeaderboard, onCreate, onOpenPo
           <h2 id="cl-convo-title" className="cl-section-title cl-section-title-sm">
             Join the Conversation
           </h2>
-          <button type="button" className="cl-plus" aria-label="Create a post" onClick={onCreate}>
-            <Plus size={20} />
-          </button>
-        </div>
-        <div className="cl-filters" role="tablist" aria-label="Filter posts">
-          {FILTERS.map(([id, label]) => (
+          <div className="cl-menu cl-filter-menu" ref={menuRef}>
             <button
-              key={id}
               type="button"
-              role="tab"
-              aria-selected={filter === id}
-              className={filter === id ? "is-active" : ""}
-              onClick={() => {
-                if (id === filter) return;
-                setPosts(null);
-                setError("");
-                setFilter(id);
-              }}
+              className="cl-icon-btn cl-filter-btn"
+              aria-label="Filter posts"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
             >
-              {label}
+              <Filter size={20} />
             </button>
-          ))}
+            {menuOpen && (
+              <div className="cl-menu-pop" role="menu">
+                {FILTERS.map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={filter === id}
+                    className={filter === id ? "is-active" : ""}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      if (id === filter) return;
+                      setPosts(null);
+                      setError("");
+                      setFilter(id);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {posts === null && <p className="cl-muted">Loading posts…</p>}

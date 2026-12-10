@@ -3059,3 +3059,268 @@
     gap: 24px;
   }
 }
+
+
+/* ==========================================================
+   Round 47 (Sheriff's corrections, 9-10 Dec)
+   ========================================================== */
+
+/* Smaller members row, so the tabs move up. */
+.cl-page .cl-members {
+  gap: 8px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+}
+
+.cl-page .cl-members .cl-avatar-xs {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.cl-page .cl-stack .cl-avatar {
+  margin-left: -6px;
+  border-width: 1.5px;
+}
+
+.cl-page .cl-stack .cl-avatar:first-child {
+  margin-left: 0;
+}
+
+/* Tabs: pills inside a dark rounded bar (Sheriff's picture). */
+.cl-page .cl-tabs {
+  gap: 8px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cl-page .cl-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.cl-page .cl-tabs button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cl-page .cl-tabs button.is-active {
+  background: var(--olive-bright);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+@media (min-width: 600px) {
+  .cl-page .cl-tabs button {
+    flex: 0 0 auto;
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 430px) {
+  .cl-page .cl-tabs {
+    gap: 5px;
+    padding: 5px;
+    border-radius: 18px;
+  }
+
+  .cl-page .cl-tabs button {
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .cl-page .cl-tabs {
+    gap: 4px;
+  }
+
+  .cl-page .cl-tabs button {
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cl-page .cl-tabs {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .cl-page .cl-tabs button {
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+}
+
+/* Unread badge on the bell. */
+.cl-page .cl-bell {
+  position: relative;
+  overflow: visible;
+}
+
+.cl-bell-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--bg-primary);
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Join the Conversation: title + filter icon, line under it. */
+.cl-page .cl-convo-head {
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cl-page .cl-filter-btn {
+  width: 36px;
+  height: 36px;
+  color: var(--olive-bright);
+}
+
+.cl-page .cl-filter-menu .cl-menu-pop {
+  top: 40px;
+  min-width: 190px;
+}
+
+.cl-page .cl-filter-menu .cl-menu-pop button.is-active {
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Posts: no box, just a line under each. */
+.cl-page .cl-post-list {
+  gap: 0;
+}
+
+.cl-page .cl-post-list .cl-post {
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.cl-page .cl-post-list .cl-post-foot {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Post text 1px smaller, a little faded (less than before). */
+.cl-page .cl-post-text,
+.cl-page .cl-update-body .cl-post-text {
+  color: color-mix(in srgb, var(--text-primary) 72%, var(--text-secondary));
+  font-size: 13px;
+}
+
+/* Post meta line ("Discussion · 1 hour ago") smaller. */
+.cl-page .cl-post-who span {
+  font-size: 12px;
+}
+
+/* "Reactions 12" / "Comments 4": 1px smaller; heart white, green when reacted. */
+.cl-page .cl-react,
+.cl-page .cl-comments-btn {
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cl-page .cl-react-heart {
+  flex: 0 0 auto;
+  color: var(--text-primary);
+}
+
+.cl-page .cl-react.is-on .cl-react-heart {
+  color: var(--olive-bright);
+}
+
+/* Floating post button at the bottom of the screen. */
+.cl-fab {
+  position: fixed;
+  right: max(20px, calc((100vw - 1200px) / 2 + 20px));
+  bottom: 28px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.cl-fab:hover {
+  background: var(--olive-bright);
+}
+
+@media (max-width: 760px) {
+  .cl-fab {
+    right: 18px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Accountability: smaller header parts. */
+.cl-page .cl-acc-top h2 {
+  font-size: 15px;
+}
+
+.cl-page .cl-pill-active {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(100, 103, 66, 0.28), rgba(100, 103, 66, 0.06) 70%), var(--bg-card);
+  font-size: 11px;
+}
+
+.cl-page .cl-acc-title + .cl-faint {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* The 3 overview boxes: Profile membership card background. */
+.cl-page .cl-stats div {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(100, 103, 66, 0.28), rgba(100, 103, 66, 0.06) 70%), var(--bg-card);
+}
+
+.cl-page .cl-stats span {
+  font-size: 12px;
+}
+
+/* Check-in done mark: same green ring as the pending target. */
+.cl-page .cl-target.is-done {
+  border-color: var(--olive-bright);
+  background: transparent;
+}

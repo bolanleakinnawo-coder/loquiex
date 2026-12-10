@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Heart, MoreHorizontal, Users } from "lucide-react";
 import api from "../../api/axios";
-import { errorText, plural, timeAgo } from "./clubUtils";
+import { errorText, timeAgo } from "./clubUtils";
 
 const KIND_LABEL = { win: "Win", discussion: "Discussion", partner: "Speaking Partner" };
 
@@ -52,17 +52,15 @@ function PostFooter({ post, onError, onOpenComments }) {
         onClick={toggle}
         aria-pressed={react.reacted}
       >
-        <span className="cl-react-icon">
-          <Heart size={15} fill={react.reacted ? "currentColor" : "none"} />
-        </span>
-        {plural(react.reactions, "reaction", "reactions")}
+        <Heart className="cl-react-heart" size={15} fill={react.reacted ? "currentColor" : "none"} aria-hidden="true" />
+        Reactions {react.reactions}
       </button>
       {onOpenComments ? (
         <button type="button" className="cl-comments-btn" onClick={() => onOpenComments(post)}>
-          {plural(post.comments, "comment", "comments")}
+          Comments {post.comments}
         </button>
       ) : (
-        <span className="cl-comments-btn">{plural(post.comments, "comment", "comments")}</span>
+        <span className="cl-comments-btn">Comments {post.comments}</span>
       )}
     </div>
   );
