@@ -58,3 +58,34 @@ export function splitTimeLeft(ms) {
     seconds: s % 60,
   };
 }
+
+// Testers see the new Learn page before launch day (server decides).
+export async function loadLearnAccess() {
+  const { data } = await api.get("/api/learn/access");
+  return Boolean(data.open);
+}
+
+export async function loadResource(slug) {
+  const { data } = await api.get(`/api/learn/resources/${encodeURIComponent(slug)}`);
+  return data;
+}
+
+export async function setSaved(slug, on) {
+  if (on) await api.post(`/api/learn/saved/${encodeURIComponent(slug)}`);
+  else await api.delete(`/api/learn/saved/${encodeURIComponent(slug)}`);
+  return on;
+}
+
+export async function claimFreeResource(productId) {
+  const { data } = await api.post("/api/learn/claim", { productId });
+  return data;
+}
+
+// ₦9,900 (whole naira) / $9.90.
+export function money(amount, currency = "NGN") {
+  if (amount == null) return "";
+  if (currency === "USD") return `$${Number(amount).toFixed(2)}`;
+  return `₦${Number(amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+}
+
+export const FORMAT_LABELS = { template: "Template", guide: "Guide", workbook: "Workbook" };

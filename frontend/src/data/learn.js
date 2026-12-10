@@ -2,7 +2,7 @@
 // the server (Articulate60-backend/utils/learn.js) decides what is charged
 // and whether the launch offer is still running. Keep the numbers in step.
 
-export const OFFER_FALLBACK_ENDS_AT = "2026-12-01T23:59:59+01:00";
+export const OFFER_FALLBACK_ENDS_AT = "2026-12-22T23:59:59+01:00";
 
 // Until this moment the Learn tab shows the "Coming soon" countdown instead
 // of the shop (Lagos time). The shop appears on its own once it passes.

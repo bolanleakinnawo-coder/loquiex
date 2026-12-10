@@ -79,6 +79,7 @@ app.get("/health", (_req, res) => {
 app.use("/user", userRoutes);
 // Round 43: Admin > Club (mounted before the main admin routes).
 app.use("/api/admin/club", require("./ROUTES/adminClub"));
+app.use("/api/admin/learn-resources", require("./ROUTES/adminLearn"));
 app.use("/api/admin", require("./ROUTES/admin"));
 app.use("/api/waitlist", require("./ROUTES/waitlist"));
 app.use("/api/learn-notifications", require("./ROUTES/learnNotifications"));

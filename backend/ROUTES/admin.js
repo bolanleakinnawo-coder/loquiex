@@ -102,7 +102,7 @@ router.get("/learn", async (_req, res) => {
       })),
       sales: sales.map((s) => ({
         productId: s._id.productId,
-        title: PRODUCTS[s._id.productId]?.title || s._id.productId,
+        title: require("../services/learnCatalog").titleOf(s._id.productId),
         currency: s._id.currency,
         count: s.count,
         amount: s.amountMinor / 100,
@@ -120,9 +120,9 @@ router.get("/learn", async (_req, res) => {
 
 // POST /api/admin/learn/books/:bookId/file — upload (or replace) a book PDF.
 // Members who already own the book are told it's ready to read.
-router.post("/learn/books/:bookId/file", (req, res) => {
+router.post("/learn/books/:bookId/file", async (req, res) => {
   const { bookId } = req.params;
-  if (!BOOKS[bookId]) return res.status(404).json({ message: "Unknown book." });
+  if (!(await require("../services/learnCatalog").isBook(bookId))) return res.status(404).json({ message: "Unknown book." });
   bookUpload.single("file")(req, res, async (error) => {
     if (error) {
       const tooBig = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
@@ -165,7 +165,7 @@ router.post("/learn/books/:bookId/file", (req, res) => {
 });
 
 async function notifyOwnersBookReady(bookId) {
-  const title = BOOKS[bookId].shortTitle;
+  const title = BOOKS[bookId]?.shortTitle || require("../services/learnCatalog").titleOf(bookId);
   const owners = await LibraryItem.find({ bookId }, { user: 1 }).lean();
   for (const { user: userId } of owners) {
     const payload = {
@@ -226,7 +226,7 @@ const { addMonths } = require("../utils/plans");
 const PLAN_NAMES = { bloom: "Bloom", flourish: "Flourish", infinity: "Infinity" };
 
 function itemName(p) {
-  if (p.kind === "book") return PRODUCTS[p.productId]?.title || p.productId;
+  if (p.kind === "book") return require("../services/learnCatalog").titleOf(p.productId);
   const months = p.months === 1 ? "1 month" : `${p.months} months`;
   return `${PLAN_NAMES[p.planId] || p.planId} · ${months}`;
 }
@@ -592,7 +592,7 @@ router.get("/dashboard", async (req, res) => {
         purchasesAll: byCurrency(bookAll),
         popular: bookPopular.map((b) => ({
           id: b._id,
-          title: PRODUCTS[b._id]?.title || b._id,
+          title: require("../services/learnCatalog").titleOf(b._id),
           count: b.count,
         })),
       },
@@ -883,7 +883,7 @@ router.delete("/free-infinity", async (req, res) => {
 // file is uploaded.
 router.delete("/learn/books/:bookId/file", async (req, res) => {
   const { bookId } = req.params;
-  if (!BOOKS[bookId]) return res.status(404).json({ message: "Unknown book." });
+  if (!(await require("../services/learnCatalog").isBook(bookId))) return res.status(404).json({ message: "Unknown book." });
   try {
     const previous = await BookFile.findOneAndDelete({ bookId }).lean();
     if (!previous) return res.status(404).json({ message: "No file has been uploaded for this book." });

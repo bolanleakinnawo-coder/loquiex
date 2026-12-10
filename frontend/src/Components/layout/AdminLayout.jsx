@@ -44,6 +44,7 @@ const ADMIN_GROUPS = [
       { to: "/admin/subscribers", label: "Email subscribers", icon: Mail },
       { to: "/admin/free-infinity", label: "Free Infinity", icon: InfinityIcon },
       { to: "/admin/club", label: "Club", icon: MessagesSquare },
+      { to: "/admin/learn", label: "Learn", icon: BookOpen },
       { to: "/admin/product-notifications", label: "Learn & books", icon: BellRing },
     ],
   },

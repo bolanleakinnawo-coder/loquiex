@@ -391,8 +391,8 @@ function moneyOf(payment) {
 
 function itemOf(payment) {
   if (payment.kind === "book") {
-    const { PRODUCTS } = require("../utils/learn");
-    return PRODUCTS[payment.productId]?.title || "Learn";
+    const { titleOf } = require("./learnCatalog");
+    return titleOf(payment.productId) || "Learn";
   }
   const months = payment.months === 1 ? "1 month" : `${payment.months || 1} months`;
   const base = String(payment.planId || "").replace(/-team$/, "");

@@ -16,7 +16,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 export default function BookReader() {
   const { bookId } = useParams();
   const navigate = useNavigate();
-  const book = BOOKS[bookId];
+  // Built-in books have their title here; resources made in Admin get theirs
+  // from the library.
+  const book = { shortTitle: BOOKS[bookId]?.shortTitle || "" };
+  const [title, setTitle] = useState(book.shortTitle);
 
   const [status, setStatus] = useState({ kind: "loading", percent: 0 });
   const [doc, setDoc] = useState(null);
@@ -31,7 +34,6 @@ export default function BookReader() {
 
   // Load the member's place in the book, then the book itself.
   useEffect(() => {
-    if (!book) return undefined;
     let alive = true;
     let loaded = null;
     (async () => {
@@ -42,6 +44,7 @@ export default function BookReader() {
           if (alive) setStatus({ kind: "not-owned" });
           return;
         }
+        if (alive && item.title) setTitle(item.title);
         if (!item.ready) {
           if (alive) setStatus({ kind: "not-ready" });
           return;
@@ -68,7 +71,7 @@ export default function BookReader() {
       alive = false;
       loaded?.destroy();
     };
-  }, [book, bookId]);
+  }, [bookId]);
 
   // Fit the page to the reading area.
   useEffect(() => {
@@ -173,7 +176,7 @@ export default function BookReader() {
           <ArrowLeft size={18} />
         </button>
         <div className="br-head-text">
-          <h1>{book?.shortTitle || "Book"}</h1>
+          <h1>{title || "Book"}</h1>
           {status.kind === "ready" && (
             <p>
               {percent}% completed · Page {page} of {total}
@@ -188,9 +191,8 @@ export default function BookReader() {
         </div>
       )}
 
-      {!book && <p className="lx-muted">We couldn’t find this book.</p>}
 
-      {book && status.kind === "loading" && (
+      {status.kind === "loading" && (
         <div className="br-state" role="status">
           <Loader2 size={22} className="lx-spin" aria-hidden="true" />
           <p>Opening your book{status.percent ? `… ${status.percent}%` : "…"}</p>

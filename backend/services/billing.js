@@ -9,6 +9,7 @@ const LibraryItem = require("../MODELS/LibraryItem");
 const { ownPlanIdOf, queuedPlanOf, addMonths } = require("../utils/plans");
 const Team = require("../MODELS/Team");
 const { PRODUCTS } = require("../utils/learn");
+const learnCatalog = require("./learnCatalog");
 const { TEAM_PLANS } = require("../utils/plans");
 const { applyTeamPayment } = require("./team");
 
@@ -145,11 +146,11 @@ async function findDuplicateOf(payment) {
     refundedAt: null,
   };
   if (payment.kind === "book") {
-    const books = PRODUCTS[payment.productId]?.books || [];
+    const books = (await learnCatalog.findProduct(payment.productId))?.books || PRODUCTS[payment.productId]?.books || [];
     const sameBooks = Object.entries(PRODUCTS)
       .filter(([, p]) => p.books.some((b) => books.includes(b)))
       .map(([id]) => id);
-    Object.assign(query, { kind: "book", productId: { $in: sameBooks } });
+    Object.assign(query, { kind: "book", productId: { $in: [...new Set([payment.productId, ...sameBooks])] } });
   } else {
     const at = new Date(payment.createdAt || Date.now()).getTime();
     Object.assign(query, {
@@ -325,7 +326,11 @@ async function applyToUser(payment) {
 async function addBooksToLibrary(payment) {
   const exists = await User.exists({ _id: payment.user });
   if (!exists) return { accountDeleted: true };
-  const product = PRODUCTS[payment.productId];
+  // A paid resource still counts even if it was unpublished after checkout.
+  const product =
+    PRODUCTS[payment.productId] ||
+    (await learnCatalog.findProduct(payment.productId)) ||
+    (await require("../MODELS/LearnResource").findOne({ slug: payment.productId }).lean().then((r) => (r ? { books: learnCatalog.booksOf(r) } : null)));
   if (!product) throw new Error(`Unknown product ${payment.productId} on ${payment.reference}`);
   await Promise.all(
     product.books.map((bookId) =>

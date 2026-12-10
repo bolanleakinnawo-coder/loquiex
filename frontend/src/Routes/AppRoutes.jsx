@@ -9,6 +9,8 @@ import Home from "../Pages/Home";
 import Practice from "../Pages/Practice";
 import Challenges from "../Pages/Challenges";
 import Learn from "../Pages/Learn";
+import LearnResource from "../Pages/LearnResource";
+import AdminLearnResources from "../Pages/AdminLearnResources";
 import Club from "../Pages/Club";
 import AdminClub from "../Pages/AdminClub";
 import Library from "../Pages/Library";
@@ -118,6 +120,8 @@ export default function AppRoutes() {
         <Route path="free-infinity" element={<AdminFreeInfinity />} />
         {/* Round 43 (Sheriff): Club testers, launch switch, challenges, updates, posts. */}
         <Route path="club" element={<AdminClub />} />
+        {/* Dec 2026 (Sheriff): the founder creates and edits Learn resources. */}
+        <Route path="learn" element={<AdminLearnResources />} />
         <Route
           path="product-notifications"
           element={<AdminProductNotifications />}
@@ -137,6 +141,7 @@ export default function AppRoutes() {
           <Route path="profile" element={<Profile />} />
           <Route path="club" element={<Club />} />
           <Route path="learn" element={<Learn />} />
+          <Route path="learn/r/:slug" element={<LearnResource />} />
           <Route
             path="learn/read/:bookId"
             element={

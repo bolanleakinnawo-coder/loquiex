@@ -24,22 +24,38 @@ const Payment = require("../MODELS/Payment");
 const LibraryItem = require("../MODELS/LibraryItem");
 const BookFile = require("../MODELS/BookFile");
 const LearnNotification = require("../MODELS/LearnNotification");
+const LearnSaved = require("../MODELS/LearnSaved");
+const catalog = require("../services/learnCatalog");
+const { canUseLearn } = require("../services/learnAccess");
 const paystack = require("../services/paystack");
 const { settlePayment } = require("../services/billing");
 const { returnUrlFor } = require("../utils/returnUrl");
 const { enabledCurrencies } = require("../utils/plans");
-const {
-  BOOKS,
-  PRODUCTS,
-  UPCOMING,
-  offerActive,
-  offerEndsAt,
-  priceMinorFor,
-  publicCatalog,
-} = require("../utils/learn");
+const { UPCOMING, offerActive, offerEndsAt } = require("../utils/learn");
 
 const router = express.Router();
 router.use(authMiddleware);
+
+// Does this member see the new Learn page? (Testers only until 19 Dec.)
+router.get("/access", async (req, res) => {
+  try {
+    res.json({ open: await canUseLearn(req.userId) });
+  } catch (error) {
+    console.error("Learn access check failed:", error);
+    res.json({ open: false });
+  }
+});
+
+// Every other Learn route checks again on its own.
+router.use(async (req, res, next) => {
+  try {
+    if (await canUseLearn(req.userId)) return next();
+    return res.status(403).json({ code: "LEARN_CLOSED", message: "Learn is not open yet." });
+  } catch (error) {
+    console.error("Learn access check failed:", error);
+    return res.status(503).json({ message: "Please try again in a moment." });
+  }
+});
 
 const REFERENCE_RE = /^LQX-[a-f0-9]{24}$/;
 
@@ -61,11 +77,12 @@ const progressLimiter = rateLimit({
   message: { message: "Please slow down a little." },
 });
 
-function publicItem(item, files = {}) {
-  const book = BOOKS[item.bookId];
+function publicItem(item, files = {}, info = {}) {
+  const book = info[item.bookId];
   return {
     bookId: item.bookId,
-    title: book?.shortTitle || item.bookId,
+    title: book?.title || item.bookId,
+    cover: book?.cover || "",
     productId: item.productId,
     purchasedAt: item.purchasedAt,
     percent: item.percent(),
@@ -84,7 +101,8 @@ async function libraryFor(userId) {
     BookFile.find({}, { bookId: 1, pages: 1 }).lean(),
   ]);
   const byBook = Object.fromEntries(files.map((f) => [f.bookId, f]));
-  return items.map((i) => publicItem(i, byBook));
+  const info = await catalog.bookInfo(items.map((i) => i.bookId));
+  return items.map((i) => publicItem(i, byBook, info));
 }
 
 // GET /api/learn — everything the Learn page needs.
@@ -92,10 +110,15 @@ router.get("/", async (req, res) => {
   try {
     const now = new Date();
     const currencies = enabledCurrencies();
-    const [library, requests] = await Promise.all([
+    const active = offerActive(now);
+    const [library, requests, resources, saved] = await Promise.all([
       libraryFor(req.userId),
       LearnNotification.find({ user: req.userId }, { productId: 1 }).lean(),
+      catalog.publishedResources(),
+      LearnSaved.find({ user: req.userId }, { slug: 1 }).sort({ createdAt: -1 }).lean(),
     ]);
+    const cards = resources.map((r) => catalog.cardOf(r, active));
+    const bySlug = Object.fromEntries(cards.map((c) => [c.id, c]));
     res.json({
       offer: {
         active: offerActive(now),
@@ -104,13 +127,91 @@ router.get("/", async (req, res) => {
       },
       available: paystack.isConfigured(),
       currencies,
-      products: publicCatalog(currencies, now),
+      resources: cards,
       library,
+      saved: saved.map((x) => bySlug[x.slug]).filter(Boolean),
       notify: requests.map((r) => r.productId),
     });
   } catch (err) {
     console.error("Learn load failed:", err);
     res.status(500).json({ message: "Couldn't load Learn. Please try again." });
+  }
+});
+
+// GET /api/learn/resources/:slug — the product page.
+router.get("/resources/:slug", async (req, res) => {
+  try {
+    const r = await catalog.publishedResources().then((all) => all.find((x) => x.slug === req.params.slug));
+    if (!r) return res.status(404).json({ message: "This resource isn't available." });
+    const now = new Date();
+    const [saved, includes] = await Promise.all([
+      LearnSaved.exists({ user: req.userId, slug: r.slug }),
+      catalog.bookInfo(catalog.booksOf(r)),
+    ]);
+    res.json({
+      resource: catalog.pageOf(r, offerActive(now)),
+      included: catalog.isBundle(r) ? r.includes.map((id) => ({ id, ...(includes[id] || { title: id }) })) : [],
+      saved: Boolean(saved),
+      offer: { active: offerActive(now), endsAt: offerEndsAt().toISOString(), serverNow: now.toISOString() },
+      currencies: enabledCurrencies(),
+      available: paystack.isConfigured(),
+      library: await libraryFor(req.userId),
+    });
+  } catch (err) {
+    console.error("Learn resource load failed:", err);
+    res.status(500).json({ message: "Couldn't load this resource. Please try again." });
+  }
+});
+
+// Bookmark on the product page: saved resources show in My Library.
+router.post("/saved/:slug", async (req, res) => {
+  try {
+    const exists = await catalog.publishedResources().then((all) => all.some((x) => x.slug === req.params.slug));
+    if (!exists) return res.status(404).json({ message: "This resource isn't available." });
+    await LearnSaved.updateOne(
+      { user: req.userId, slug: req.params.slug },
+      { $setOnInsert: { user: req.userId, slug: req.params.slug } },
+      { upsert: true },
+    );
+    res.status(201).json({ saved: true });
+  } catch (err) {
+    if (err.code === 11000) return res.status(201).json({ saved: true });
+    console.error("Save failed:", err);
+    res.status(500).json({ message: "Couldn't save this. Please try again." });
+  }
+});
+
+router.delete("/saved/:slug", async (req, res) => {
+  try {
+    await LearnSaved.deleteOne({ user: req.userId, slug: req.params.slug });
+    res.json({ saved: false });
+  } catch (err) {
+    console.error("Unsave failed:", err);
+    res.status(500).json({ message: "Please try again." });
+  }
+});
+
+// POST /api/learn/claim { productId } — a free resource goes straight into
+// the library (no payment).
+router.post("/claim", checkoutLimiter, async (req, res) => {
+  try {
+    const product = await catalog.findProduct(req.body?.productId);
+    if (!product || !product.free) return res.status(400).json({ message: "Choose a free resource." });
+    await Promise.all(
+      product.books.map((bookId) =>
+        LibraryItem.updateOne(
+          { user: req.userId, bookId },
+          { $setOnInsert: { productId: product.id, paymentRef: "free", purchasedAt: new Date() } },
+          { upsert: true },
+        ).catch((err) => {
+          if (err.code !== 11000) throw err;
+        }),
+      ),
+    );
+    res.status(201).json({ library: await libraryFor(req.userId) });
+  } catch (err) {
+    console.error("Free claim failed:", err);
+    res.status(500).json({ message: "Couldn't add this to your library. Please try again." });
   }
 });
 
@@ -124,8 +225,8 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
   }
   const productId = String(req.body?.productId || "");
   const currency = String(req.body?.currency || "NGN").toUpperCase();
-  const product = PRODUCTS[productId];
-  if (!product || product.retired) return res.status(400).json({ message: "Choose a book." });
+  const product = await catalog.findProduct(productId);
+  if (!product || product.free) return res.status(400).json({ message: "Choose a book." });
   if (!enabledCurrencies().includes(currency)) {
     return res.status(400).json({ message: "That currency isn't available." });
   }
@@ -139,7 +240,7 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found." });
 
     const now = new Date();
-    const amountMinor = priceMinorFor(productId, currency, now);
+    const amountMinor = product.priceMinor(currency, now);
     if (!amountMinor) return res.status(400).json({ message: "Choose a book." });
 
     const reference = `LQX-${crypto.randomBytes(12).toString("hex")}`;
@@ -219,7 +320,7 @@ router.post("/progress", progressLimiter, async (req, res) => {
   const bookId = String(req.body?.bookId || "");
   const page = Math.floor(Number(req.body?.page));
   const reportedTotal = Math.floor(Number(req.body?.totalPages));
-  if (!BOOKS[bookId] || !Number.isFinite(page) || page < 1) {
+  if (!(await catalog.isBook(bookId)) || !Number.isFinite(page) || page < 1) {
     return res.status(400).json({ message: "Invalid progress." });
   }
   try {
@@ -243,7 +344,7 @@ router.post("/progress", progressLimiter, async (req, res) => {
     item.lastReadAt = new Date();
     if (item.furthestPage >= total && !item.completedAt) item.completedAt = new Date();
     await item.save();
-    res.json({ item: publicItem(item, { [bookId]: file }) });
+    res.json({ item: publicItem(item, { [bookId]: file }, await catalog.bookInfo([bookId])) });
   } catch (err) {
     console.error("Progress save failed:", err);
     res.status(500).json({ message: "Couldn't save your progress." });
@@ -253,7 +354,7 @@ router.post("/progress", progressLimiter, async (req, res) => {
 // GET /api/learn/books/:bookId/file — streams the PDF to its owner.
 router.get("/books/:bookId/file", async (req, res) => {
   const { bookId } = req.params;
-  if (!BOOKS[bookId]) return res.status(404).json({ message: "Book not found." });
+  if (!(await catalog.isBook(bookId))) return res.status(404).json({ message: "Book not found." });
   try {
     const owns = await LibraryItem.exists({ user: req.userId, bookId });
     if (!owns) return res.status(403).json({ message: "This book isn't in your library." });
