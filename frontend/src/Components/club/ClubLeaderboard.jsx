@@ -4,7 +4,7 @@
 // "Your position" is the member's real place on Loquiex.
 // Round 47 (Sheriff): a Club tab, all time only (= the Home leaderboard).
 import { useEffect, useState } from "react";
-import { ArrowLeft, Crown, Flame, Mic } from "lucide-react";
+import { Crown, Flame, Mic } from "lucide-react";
 import api from "../../api/axios";
 import { Avatar } from "./ClubPost";
 import { errorText } from "./clubUtils";
@@ -38,7 +38,7 @@ function Stats({ row }) {
   );
 }
 
-export default function ClubLeaderboard({ onBack, onError }) {
+export default function ClubLeaderboard({ onError }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -62,14 +62,7 @@ export default function ClubLeaderboard({ onBack, onError }) {
   const me = data?.me;
 
   return (
-    <section className="cl-lb" aria-labelledby="cl-board-title">
-      <div className="cl-topbar">
-        <button type="button" className="cl-icon-btn" aria-label="Back" onClick={onBack}>
-          <ArrowLeft size={22} />
-        </button>
-        <h1 id="cl-board-title">Loquiex Leaderboard</h1>
-        <span />
-      </div>
+    <section className="cl-lb" aria-label="Loquiex Leaderboard">
       <p className="cl-help">See who&apos;s putting in the practice.</p>
 
       {!data && !error && <p className="cl-muted">Loading…</p>}

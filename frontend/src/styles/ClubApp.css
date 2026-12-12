@@ -3324,3 +3324,8 @@
   border-color: var(--olive-bright);
   background: transparent;
 }
+
+/* Round 48 (Sheriff): no back arrow / title on the Leaderboard tab. */
+.cl-page .cl-lb .cl-help {
+  margin: 0;
+}
