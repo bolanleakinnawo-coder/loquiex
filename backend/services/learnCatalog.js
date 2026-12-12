@@ -44,6 +44,9 @@ function cardOf(r, offerActive) {
     cover: r.cover?.url || "",
     free: isFree(r),
     sale: saleApplies(r, offerActive),
+    discountPct: saleApplies(r, offerActive)
+      ? Number(r.discountPct) || Math.round(((r.priceNGN - r.saleNGN) / r.priceNGN) * 100)
+      : 0,
     prices: pricesOf(r, offerActive),
     bundle: isBundle(r),
     includes: isBundle(r) ? r.includes : [],

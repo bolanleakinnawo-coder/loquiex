@@ -68,16 +68,19 @@ function fieldsFrom(body, { publishing }) {
     closingHtml: catalog.cleanHtml(body.closingHtml),
     priceNGN: money(body.priceNGN),
     priceUSD: money(body.priceUSD),
-    saleNGN: money(body.saleNGN, { nullable: true }),
-    saleUSD: money(body.saleUSD, { nullable: true }),
+    discountPct: Math.min(90, Math.max(0, Math.round(Number(body.discountPct) || 0))),
     includes,
     status: body.status === "published" ? "published" : "draft",
   };
   if (publishing) {
     if (!fields.placements.length) errors.push("Choose where it appears on Learn.");
     if (fields.priceNGN > 0 && !fields.priceUSD) errors.push("Add the dollar price.");
-    if (fields.saleNGN != null && fields.saleNGN >= fields.priceNGN) errors.push("The sales price must be lower than the original price.");
   }
+  // Sales prices from the discount (naira to the nearest ₦100, dollars to the cent).
+  const pct = fields.priceNGN > 0 ? fields.discountPct : 0;
+  fields.discountPct = pct;
+  fields.saleNGN = pct ? Math.round((fields.priceNGN * (100 - pct)) / 100 / 100) * 100 : null;
+  fields.saleUSD = pct ? Math.round(fields.priceUSD * (100 - pct)) / 100 : null;
   return { fields, errors };
 }
 

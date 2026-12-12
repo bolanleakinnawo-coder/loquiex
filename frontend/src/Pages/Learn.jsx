@@ -96,7 +96,8 @@ function Cover({ resource, className = "" }) {
   );
 }
 
-function percentOff(p) {
+function percentOff(p, r) {
+  if (r?.discountPct) return r.discountPct;
   if (!p || !p.full || p.now >= p.full) return 0;
   return Math.round(((p.full - p.now) / p.full) * 100);
 }
@@ -112,7 +113,7 @@ function PriceLine({ r, featured = false }) {
       {sale && (
         <span className="lr-was">
           <s>{money(p.full)}</s>
-          <span className="lr-tag">{percentOff(p)}% off</span>
+          <span className="lr-tag">{percentOff(p, r)}% off</span>
         </span>
       )}
     </div>
@@ -218,7 +219,17 @@ function LearnShop() {
   const offerActive = data ? data.offer.active && !offerOver : false;
   const endsAt = data?.offer.endsAt || OFFER_FALLBACK_ENDS_AT;
 
-  const featured = resources.find((r) => r.placements.includes("featured"));
+  // Featured for you: the first featured resource the member doesn't own yet.
+  // Once they own it, the next one they don't own moves up (featured ones
+  // first, then Explore Resources, then bundles).
+  const ownedBooks = new Set(library.map((i) => i.bookId));
+  const ownsAll = (r) => r.books.every((b) => ownedBooks.has(b));
+  const featuredOrder = [
+    ...resources.filter((r) => r.placements.includes("featured")),
+    ...resources.filter((r) => !r.placements.includes("featured") && r.placements.includes("explore")),
+    ...resources.filter((r) => !r.placements.includes("featured") && !r.placements.includes("explore") && r.bundle),
+  ];
+  const featured = featuredOrder.find((r) => !ownsAll(r)) || featuredOrder[0];
   const explore = resources.filter((r) => r.placements.includes("explore"));
   const bundles = resources
     .filter((r) => r.placements.includes("savemoney") || r.placements.includes("collections"))
@@ -413,7 +424,7 @@ function LearnShop() {
                       {r.prices.NGN.now < r.prices.NGN.full && (
                         <span className="lr-was">
                           <s>{money(r.prices.NGN.full)}</s>
-                          <span className="lr-tag">{percentOff(r.prices.NGN)}% off</span>
+                          <span className="lr-tag">{percentOff(r.prices.NGN, r)}% off</span>
                         </span>
                       )}
                       <strong>{money(r.prices.NGN.now)}</strong>

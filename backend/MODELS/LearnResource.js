@@ -29,10 +29,12 @@ const learnResourceSchema = new mongoose.Schema(
     forYou: { type: [String], default: [] },
     notForYou: { type: [String], default: [] },
     closingHtml: { type: String, default: "" },
-    // Original and sales prices, typed in Admin in naira and dollars.
-    // The sales price applies until the launch discount ends.
+    // Original prices, typed in Admin in naira and dollars. The founder sets
+    // a discount (%) for sales; the sales prices are worked out from it on
+    // save (naira to the nearest ₦100, dollars to the cent).
     priceNGN: { type: Number, default: 0, min: 0 },
     priceUSD: { type: Number, default: 0, min: 0 },
+    discountPct: { type: Number, default: 0, min: 0, max: 90 },
     saleNGN: { type: Number, default: null, min: 0 },
     saleUSD: { type: Number, default: null, min: 0 },
     includes: { type: [String], default: [] },

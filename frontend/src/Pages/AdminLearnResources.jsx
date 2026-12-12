@@ -57,8 +57,7 @@ const EMPTY = {
   closingHtml: "",
   priceNGN: "",
   priceUSD: "",
-  saleNGN: "",
-  saleUSD: "",
+  discountPct: "",
   includes: [],
   status: "draft",
 };
@@ -74,18 +73,31 @@ function fromServer(r) {
     notForYou: (r.notForYou || []).join("\n"),
     priceNGN: r.priceNGN ? String(r.priceNGN) : r.priceNGN === 0 ? "0" : "",
     priceUSD: r.priceUSD ? String(r.priceUSD) : "",
-    saleNGN: r.saleNGN != null ? String(r.saleNGN) : "",
-    saleUSD: r.saleUSD != null ? String(r.saleUSD) : "",
+    discountPct: r.discountPct ? String(r.discountPct) : "",
+  };
+}
+
+// Sales prices from the discount, as the server works them out
+// (naira to the nearest ₦100, dollars to the cent).
+function salePrices(f) {
+  const full = num(f.priceNGN) || 0;
+  const pct = full ? Math.min(90, Math.max(0, Math.round(num(f.discountPct) || 0))) : 0;
+  if (!pct) return { pct: 0, ngn: null, usd: null };
+  return {
+    pct,
+    ngn: Math.round((full * (100 - pct)) / 100 / 100) * 100,
+    usd: Math.round((num(f.priceUSD) || 0) * (100 - pct)) / 100,
   };
 }
 
 // What the app would show, worked out from the form (for Preview).
 function asResource(f, offerActive = true) {
   const full = num(f.priceNGN) || 0;
-  const sale = num(f.saleNGN);
+  const sp = salePrices(f);
+  const sale = sp.ngn;
   const onSale = offerActive && sale != null && sale < full;
   const fullUSD = num(f.priceUSD) || 0;
-  const saleUSD = num(f.saleUSD);
+  const saleUSD = sp.usd;
   return {
     id: f.slug || "preview",
     title: f.title || "Resource title",
@@ -95,6 +107,7 @@ function asResource(f, offerActive = true) {
     cover: f.cover?.url || "",
     free: !full,
     sale: onSale,
+    discountPct: onSale ? sp.pct : 0,
     prices: {
       NGN: { full, now: onSale ? sale : full },
       USD: { full: fullUSD, now: onSale && saleUSD != null ? saleUSD : fullUSD },
@@ -166,7 +179,7 @@ export default function AdminLearnResources() {
                 </div>
                 <p>
                   {FORMAT_LABELS[r.format]} · {r.priceNGN ? money(r.priceNGN) : "Free"}
-                  {r.saleNGN != null && r.saleNGN < r.priceNGN ? ` · Sale ${money(r.saleNGN)}` : ""} · {r.owners} in libraries
+                  {r.discountPct ? ` · ${r.discountPct}% off` : ""} · {r.owners} in libraries
                   {!r.bundle && !r.file ? " · No PDF" : ""}
                 </p>
                 <p>{r.placements.map((p) => PLACEMENTS.find(([id]) => id === p)?.[1]).filter(Boolean).join(", ")}</p>
@@ -568,8 +581,6 @@ function ResourceForm({ initial, all, onClose }) {
           {[
             ["priceNGN", "Original Price (₦)", "₦"],
             ["priceUSD", "Original Price ($)", "$"],
-            ["saleNGN", "Sales Price (₦)", "₦"],
-            ["saleUSD", "Sales Price ($)", "$"],
           ].map(([k, label, sym]) => (
             <label key={k} className="lra-field">
               <span>{label}</span>
@@ -579,6 +590,26 @@ function ResourceForm({ initial, all, onClose }) {
               </div>
             </label>
           ))}
+        </div>
+        <div className="lra-prices">
+          <label className="lra-field">
+            <span>Discount (%)</span>
+            <div className="lra-money">
+              <input
+                inputMode="numeric"
+                value={f.discountPct}
+                onChange={(e) => set("discountPct", e.target.value.replace(/[^\d]/g, "").slice(0, 2))}
+                placeholder="20"
+              />
+              <i aria-hidden="true">%</i>
+            </div>
+          </label>
+          <div className="lra-field">
+            <span>Sales Price</span>
+            <p className="lra-sale">
+              {salePrices(f).ngn != null ? `${money(salePrices(f).ngn)} / ${money(salePrices(f).usd, "USD")}` : "No discount"}
+            </p>
+          </div>
         </div>
         <p className="lra-help">
           Enter Naira and dollar prices independently. Original price is the displayed crossed-out price when a discount applies.
@@ -605,7 +636,7 @@ function ResourceForm({ initial, all, onClose }) {
                     <span className="lr-was">
                       <s>{money(card.prices.NGN.full)}</s>
                       <span className="lr-tag">
-                        {Math.round(((card.prices.NGN.full - card.prices.NGN.now) / card.prices.NGN.full) * 100)}% off
+                        {card.discountPct}% off
                       </span>
                     </span>
                   )}
