@@ -74,30 +74,30 @@ async function publishedResources() {
 async function findProduct(id) {
   const clean = String(id || "");
   if (!clean) return null;
-  const legacy = LegacyLearn.PRODUCTS[clean];
-  if (legacy) {
-    if (legacy.retired) return null;
+  // Admin > Learn wins: the older books now live there under the same ids.
+  const r = await LearnResource.findOne({ slug: clean, status: "published" }).lean();
+  if (r) {
     return {
-      id: clean,
-      legacy: true,
-      title: legacy.title,
-      books: legacy.books,
-      free: false,
-      priceMinor: (currency, now) => LegacyLearn.priceMinorFor(clean, currency, now),
+      id: r.slug,
+      legacy: false,
+      title: r.title,
+      books: booksOf(r),
+      free: isFree(r),
+      priceMinor: (currency, now = new Date()) => {
+        const amount = pricesOf(r, LegacyLearn.offerActive(now))[currency]?.now;
+        return amount ? Math.round(amount * 100) : null;
+      },
     };
   }
-  const r = await LearnResource.findOne({ slug: clean, status: "published" }).lean();
-  if (!r) return null;
+  const legacy = LegacyLearn.PRODUCTS[clean];
+  if (!legacy || legacy.retired) return null;
   return {
-    id: r.slug,
-    legacy: false,
-    title: r.title,
-    books: booksOf(r),
-    free: isFree(r),
-    priceMinor: (currency, now = new Date()) => {
-      const amount = pricesOf(r, LegacyLearn.offerActive(now))[currency]?.now;
-      return amount ? Math.round(amount * 100) : null;
-    },
+    id: clean,
+    legacy: true,
+    title: legacy.title,
+    books: legacy.books,
+    free: false,
+    priceMinor: (currency, now) => LegacyLearn.priceMinorFor(clean, currency, now),
   };
 }
 
@@ -133,7 +133,7 @@ async function refreshTitles() {
 setTimeout(refreshTitles, 5000).unref?.();
 
 function titleOf(id) {
-  return LegacyLearn.PRODUCTS[id]?.title || titleCache.get(id) || id;
+  return titleCache.get(id) || LegacyLearn.PRODUCTS[id]?.title || id;
 }
 
 // Rich text from the admin editor: formatting only, nothing that can run.

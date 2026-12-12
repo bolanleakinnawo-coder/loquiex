@@ -96,6 +96,8 @@ app.use("/api/club", require("./ROUTES/club"));
 connectDB().then(() => {
   // Moves older mixed-case usernames to lowercase (fast indexed sign-in).
   require("./utils/usernames").lowercaseLegacyUsernames();
+  // Dec 2026 (Sheriff): the hand-set Learn products, editable in Admin > Learn.
+  require("./services/learnSeed").seedLearnResources().then(() => require("./services/learnCatalog").refreshTitles());
 });
 
 // Live in-app updates (Socket.IO) share the same port as the API.
