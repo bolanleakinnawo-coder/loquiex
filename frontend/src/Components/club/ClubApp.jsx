@@ -288,7 +288,7 @@ export default function ClubApp({ onClosed }) {
         />
       )}
 
-      {tab === "accountability" && <ClubAccountability onBack={() => setTab("feed")} onError={handleError} />}
+      {tab === "accountability" && <ClubAccountability onError={handleError} />}
 
       {tab === "leaderboard" && <ClubLeaderboard onError={handleError} />}
 

@@ -3329,3 +3329,17 @@
 .cl-page .cl-lb .cl-help {
   margin: 0;
 }
+
+/* Round 48 (Sheriff): smaller ACTIVE CHALLENGE badge; badge and the
+   3 overview boxes stand out more from the card. */
+.cl-page .cl-pill-active {
+  padding: 3px 8px;
+  border-color: var(--olive-primary);
+  background: linear-gradient(135deg, rgba(100, 103, 66, 0.55), rgba(100, 103, 66, 0.18) 75%), var(--bg-secondary);
+  font-size: 10px;
+}
+
+.cl-page .cl-stats div {
+  border-color: var(--olive-primary);
+  background: linear-gradient(135deg, rgba(100, 103, 66, 0.55), rgba(100, 103, 66, 0.18) 75%), var(--bg-secondary);
+}

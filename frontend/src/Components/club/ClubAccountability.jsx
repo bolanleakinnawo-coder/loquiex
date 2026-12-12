@@ -2,7 +2,7 @@
 // submitting check-in" screens. Challenges are created in Admin > Club.
 // A member's first check-in counts them as Committed.
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronRight, CircleCheck, ImagePlus, Target, Upload } from "lucide-react";
+import { Check, ChevronRight, CircleCheck, ImagePlus, Target, Upload } from "lucide-react";
 import api from "../../api/axios";
 import { Avatar } from "./ClubPost";
 import { errorText } from "./clubUtils";
@@ -14,7 +14,7 @@ function startedLabel(startDate) {
 
 const remaining = (n) => `${n} ${n === 1 ? "day" : "days"} remaining`;
 
-export default function ClubAccountability({ onBack, onError }) {
+export default function ClubAccountability({ onError }) {
   const [challenge, setChallenge] = useState(undefined);
   const [error, setError] = useState("");
 
@@ -30,13 +30,7 @@ export default function ClubAccountability({ onBack, onError }) {
   }, [onError]);
 
   return (
-    <section className="cl-card cl-acc" aria-labelledby="cl-acc-title">
-      <div className="cl-acc-top">
-        <button type="button" className="cl-icon-btn" aria-label="Back" onClick={onBack}>
-          <ArrowLeft size={22} />
-        </button>
-        <h2 id="cl-acc-title">Accountability Circle</h2>
-      </div>
+    <section className="cl-card cl-acc" aria-label="Accountability Circle">
 
       {challenge === undefined && <p className="cl-muted">Loading…</p>}
       {error && <p className="cl-empty">{error}</p>}
