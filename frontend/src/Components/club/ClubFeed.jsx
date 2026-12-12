@@ -87,9 +87,12 @@ export default function ClubFeed({ update, onOpenPost, onError }) {
 
       <section className="cl-convo" aria-labelledby="cl-convo-title">
         <div className="cl-convo-head">
-          <h2 id="cl-convo-title" className="cl-section-title cl-section-title-sm">
-            Join the Conversation
-          </h2>
+          <div>
+            <h2 id="cl-convo-title" className="cl-section-title cl-section-title-sm">
+              Join the Conversation
+            </h2>
+            <p className="cl-convo-sub">Share, celebrate, and connect.</p>
+          </div>
           <div className="cl-menu cl-filter-menu" ref={menuRef}>
             <button
               type="button"

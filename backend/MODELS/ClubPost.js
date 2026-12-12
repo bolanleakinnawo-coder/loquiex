@@ -18,6 +18,9 @@ const clubPostSchema = new mongoose.Schema(
     // Round 45: an update is a Club announcement, or an Important community update.
     important: { type: Boolean, default: false },
     reactions: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    // Round 48 (Sheriff): user id -> "celebrate" or "support". Anyone in
+    // reactions without an entry here reacted with Like.
+    reactionTypes: { type: Map, of: String, default: {} },
     commentsCount: { type: Number, default: 0 },
     reports: [
       {

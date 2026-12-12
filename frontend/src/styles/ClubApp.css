@@ -3373,3 +3373,60 @@
 .cl-page .cl-filter-menu .cl-menu-pop {
   top: 44px;
 }
+
+/* Round 48 (Sheriff): subtitle under Join the Conversation. */
+.cl-convo-sub {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Round 48 (Sheriff): three reactions (Like, Celebrate, Support). */
+.cl-react-wrap {
+  position: relative;
+}
+
+.cl-react-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.cl-react-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 84px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--olive-bright);
+  cursor: pointer;
+}
+
+.cl-react-opt span {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cl-react-opt:hover {
+  border-color: var(--border);
+}
+
+.cl-react-opt.is-on {
+  border-color: var(--olive-bright);
+  background: color-mix(in srgb, var(--olive-primary) 35%, var(--bg-secondary));
+  color: var(--text-primary);
+}

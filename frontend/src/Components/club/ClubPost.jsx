@@ -1,7 +1,7 @@
 // Round 43: one post in the Club feed (Sheriff's part 9), plus the Updates
 // card (part 2). Heart = react, "N comments" opens the Post conversation page.
 import { useEffect, useRef, useState } from "react";
-import { Copy, Heart, MoreHorizontal, Users } from "lucide-react";
+import { Copy, Handshake, Heart, MoreHorizontal, PartyPopper, Users } from "lucide-react";
 import api from "../../api/axios";
 import { errorText, timeAgo } from "./clubUtils";
 
@@ -19,17 +19,30 @@ export function Avatar({ person, size = "md" }) {
   );
 }
 
+// Round 48 (Sheriff): three reactions, like WhatsApp. Tap Reactions to
+// pick one; pick the same one again to take it off.
+const REACTIONS = [
+  ["like", "Like", Heart],
+  ["celebrate", "Celebrate", PartyPopper],
+  ["support", "Support", Handshake],
+];
+
 function useReactions(post, onError) {
-  const [state, setState] = useState({ reacted: post.reacted, reactions: post.reactions });
+  const [state, setState] = useState({
+    mine: post.myReaction || (post.reacted ? "like" : null),
+    reactions: post.reactions,
+  });
   const [busy, setBusy] = useState(false);
-  const toggle = async () => {
+  const pick = async (type) => {
     if (busy) return;
     setBusy(true);
     const before = state;
-    setState({ reacted: !before.reacted, reactions: before.reactions + (before.reacted ? -1 : 1) });
+    const next = before.mine === type ? null : type;
+    const delta = (next ? 1 : 0) - (before.mine ? 1 : 0);
+    setState({ mine: next, reactions: before.reactions + delta });
     try {
-      const { data } = await api.post(`/api/club/posts/${post.id}/react`);
-      setState({ reacted: data.reacted, reactions: data.reactions });
+      const { data } = await api.post(`/api/club/posts/${post.id}/react`, { type });
+      setState({ mine: data.myReaction ?? (data.reacted ? type : null), reactions: data.reactions });
     } catch (error) {
       onError?.(error);
       setState(before);
@@ -37,24 +50,70 @@ function useReactions(post, onError) {
       setBusy(false);
     }
   };
-  return [state, toggle];
+  return [state, pick];
+}
+
+function ReactionButton({ post, onError }) {
+  const [react, pick] = useReactions(post, onError);
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  const Icon = (REACTIONS.find((r) => r[0] === react.mine) || REACTIONS[0])[2];
+  return (
+    <div className="cl-react-wrap" ref={ref}>
+      <button
+        type="button"
+        className={`cl-react${react.mine ? " is-on" : ""}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <Icon
+          className="cl-react-heart"
+          size={15}
+          fill={react.mine === "like" ? "currentColor" : "none"}
+          aria-hidden="true"
+        />
+        Reactions {react.reactions}
+      </button>
+      {open && (
+        <div className="cl-react-pop" role="menu">
+          {REACTIONS.map(([id, label, RIcon]) => (
+            <button
+              key={id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={react.mine === id}
+              className={`cl-react-opt${react.mine === id ? " is-on" : ""}`}
+              onClick={() => {
+                setOpen(false);
+                pick(id);
+              }}
+            >
+              <RIcon size={22} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 // Round 44 (Sheriff): "N comments" opens the Post conversation page
 // instead of listing the comments inside the card.
 function PostFooter({ post, onError, onOpenComments }) {
-  const [react, toggle] = useReactions(post, onError);
   return (
     <div className="cl-post-foot">
-      <button
-        type="button"
-        className={`cl-react${react.reacted ? " is-on" : ""}`}
-        onClick={toggle}
-        aria-pressed={react.reacted}
-      >
-        <Heart className="cl-react-heart" size={15} fill={react.reacted ? "currentColor" : "none"} aria-hidden="true" />
-        Reactions {react.reactions}
-      </button>
+      <ReactionButton post={post} onError={onError} />
       {onOpenComments ? (
         <button type="button" className="cl-comments-btn" onClick={() => onOpenComments(post)}>
           Comments {post.comments}

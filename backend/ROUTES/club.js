@@ -77,6 +77,14 @@ function personView(user) {
 }
 
 // Round 44: updates show the founder picture saved in Admin > Club.
+const REACTION_TYPES = ["like", "celebrate", "support"];
+
+function reactionTypeOf(post, userId) {
+  const types = post.reactionTypes || {};
+  const t = types instanceof Map ? types.get(String(userId)) : types[String(userId)];
+  return REACTION_TYPES.includes(t) ? t : "like";
+}
+
 function postView(post, viewerId, founder) {
   const viewer = String(viewerId);
   const author =
@@ -98,6 +106,9 @@ function postView(post, viewerId, founder) {
     createdAt: post.createdAt,
     reactions: (post.reactions || []).length,
     reacted: (post.reactions || []).some((id) => String(id) === viewer),
+    myReaction: (post.reactions || []).some((id) => String(id) === viewer)
+      ? reactionTypeOf(post, viewer)
+      : null,
     comments: post.commentsCount || 0,
     mine: post.user && String(post.user._id || post.user) === viewer,
   };
@@ -232,24 +243,34 @@ router.post("/posts/:id/report", writeLimiter, async (req, res) => {
   }
 });
 
+// Round 48 (Sheriff): three reactions, like WhatsApp. Each member has one
+// reaction per post; picking the same one again takes it off.
 router.post("/posts/:id/react", async (req, res) => {
   if (!validId(req.params.id)) return res.status(404).json({ message: "Post not found." });
   try {
-    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null }).select("reactions user text").lean();
-    if (!post) return res.status(404).json({ message: "Post not found." });
-    const has = (post.reactions || []).some((id) => String(id) === String(req.userId));
-    const updated = await ClubPost.findByIdAndUpdate(
-      post._id,
-      has ? { $pull: { reactions: req.userId } } : { $addToSet: { reactions: req.userId } },
-      { new: true },
-    )
-      .select("reactions")
+    const post = await ClubPost.findOne({ _id: req.params.id, removedAt: null })
+      .select("reactions reactionTypes user text")
       .lean();
-    if (!has && post.user) {
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    const uid = String(req.userId);
+    const has = (post.reactions || []).some((id) => String(id) === uid);
+    const current = has ? reactionTypeOf(post, uid) : null;
+    const asked = REACTION_TYPES.includes(req.body?.type) ? req.body.type : null;
+    // No type (older app): tap toggles Like as before.
+    const next = asked ? (current === asked ? null : asked) : has ? null : "like";
+    const typeKey = `reactionTypes.${uid}`;
+    const change = next
+      ? {
+          $addToSet: { reactions: req.userId },
+          ...(next === "like" ? { $unset: { [typeKey]: "" } } : { $set: { [typeKey]: next } }),
+        }
+      : { $pull: { reactions: req.userId }, $unset: { [typeKey]: "" } };
+    const updated = await ClubPost.findByIdAndUpdate(post._id, change, { new: true }).select("reactions").lean();
+    if (!has && next && post.user) {
       const liker = await User.findById(req.userId).select(USER_FIELDS).lean();
       if (liker) notify.liked(post, liker);
     }
-    res.json({ reacted: !has, reactions: (updated?.reactions || []).length });
+    res.json({ reacted: Boolean(next), myReaction: next, reactions: (updated?.reactions || []).length });
   } catch (error) {
     console.error("Club reaction failed:", error);
     res.status(500).json({ message: "Could not save your reaction." });
