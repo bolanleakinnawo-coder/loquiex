@@ -63,24 +63,25 @@ function Countdown({ endsAt, offset, onEnded }) {
     .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" })
     .toUpperCase();
   return (
-    <section className="lx-launch lr-old-launch" aria-labelledby="lr-countdown-title">
-      <div className="lx-launch-timer">
-        <p id="lr-countdown-title" className="lx-launch-label">Launch discount ends in</p>
-        <div className="lx-timer" role="timer">
-          {[
-            [t.days, "Days"],
-            [t.hours, "Hours"],
-            [t.minutes, "Minutes"],
-            [t.seconds, "Seconds"],
-          ].map(([v, label]) => (
-            <div className="lx-timer-box" key={label}>
+    <section className="lr-countdown" aria-labelledby="lr-countdown-title">
+      <p id="lr-countdown-title" className="lr-eyebrow">Launch discount ends in</p>
+      <div className="lr-count" role="timer">
+        {[
+          [t.days, "Days"],
+          [t.hours, "Hours"],
+          [t.minutes, "Minutes"],
+          [t.seconds, "Seconds"],
+        ].map(([v, label], i) => (
+          <div className="lr-count-unit" key={label}>
+            {i > 0 && <span className="lr-count-sep" aria-hidden="true">:</span>}
+            <div>
               <strong>{pad(v)}</strong>
               <span>{label}</span>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
-      <p className="lx-launch-note">
+      <p className="lr-count-date">
         {date} · {time} WAT
       </p>
     </section>
@@ -100,31 +101,16 @@ function percentOff(p) {
   return Math.round(((p.full - p.now) / p.full) * 100);
 }
 
-// The original price line: full price crossed out, then the price now and
-// "20% off" (naira / dollars).
-function PriceLine({ r }) {
-  if (r.free) {
-    return (
-      <div className="lx-price">
-        <span className="lx-price-now">Free</span>
-      </div>
-    );
-  }
-  const both = (k) => `${money(r.prices.NGN[k])} / ${money(r.prices.USD[k], "USD")}`;
-  if (!(r.prices.NGN.now < r.prices.NGN.full)) {
-    return (
-      <div className="lx-price">
-        <span className="lx-price-now">{both("full")}</span>
-      </div>
-    );
-  }
+// Prices as in the new design: the price now, the original price crossed
+// out, and "20% off" on Featured for you.
+function PriceLine({ r, showOff = false }) {
+  const p = r.prices.NGN;
+  const sale = !r.free && p.now < p.full;
   return (
-    <div className="lx-price lx-price-stack">
-      <s className="lx-price-full">{both("full")}</s>
-      <span className="lx-price-row">
-        <span className="lx-price-now">{both("now")}</span>
-        <span className="lx-off">{percentOff(r.prices.NGN)}% off</span>
-      </span>
+    <div className={`lr-card-price ${showOff ? "lr-featured-price" : ""}`}>
+      <strong>{r.free ? "Free" : money(p.now)}</strong>
+      {sale && <s>{money(p.full)}</s>}
+      {sale && showOff && <span className="lr-tag">{percentOff(p)}% off</span>}
     </div>
   );
 }
@@ -320,16 +306,19 @@ function LearnShop() {
       {tab === "all" && featured && (
         <section className="learn-hero lx-featured-hero" aria-labelledby="lr-featured-title">
           <div className="learn-hero-main">
-            <span className="learn-badge">
-              <Sparkles size={14} aria-hidden="true" />
-              Featured for you
-            </span>
+            <div className="lr-hero-tags">
+              <span className="learn-badge">
+                <Sparkles size={14} aria-hidden="true" />
+                Featured for you
+              </span>
+              {pill(featured)}
+            </div>
             <h2 id="lr-featured-title" className="learn-hero-title">
               {featured.title}
             </h2>
             {featured.subtitle && <p className="learn-hero-text">{featured.subtitle}</p>}
             <div className="lx-featured-hero-price">
-              <PriceLine r={featured} />
+              <PriceLine r={featured} showOff />
             </div>
             <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
               Explore Collection <ArrowRight size={18} />
@@ -401,15 +390,26 @@ function LearnShop() {
                     ))}
                   </div>
                   <div className="lx-book-body">
-                    {best ? (
-                      <span className="lr-tag">Best value</span>
-                    ) : save > 0 ? (
-                      <span className="lr-tag">Save {money(save)}</span>
-                    ) : null}
+                    <div className="lr-bundle-top">
+                      {best ? (
+                        <span className="lr-tag">Best value</span>
+                      ) : save > 0 ? (
+                        <span className="lr-tag">Save {money(save)}</span>
+                      ) : (
+                        <span />
+                      )}
+                      <span className="lr-bundle-meta">
+                        {best && save > 0 ? `Save ${money(save)}` : `${r.includes.length} resources`}
+                      </span>
+                    </div>
                     <h3 className="lx-book-title">{r.title}</h3>
                     {r.subtitle && <p className="lx-book-text">{r.subtitle}</p>}
                     <p className="lx-book-note">{includedText(r)}</p>
-                    <PriceLine r={r} />
+                    <div className="lr-bundle-price">
+                      {r.prices.NGN.now < r.prices.NGN.full && <s>{money(r.prices.NGN.full)}</s>}
+                      <strong>{money(r.prices.NGN.now)}</strong>
+                      {best && r.prices.NGN.now < r.prices.NGN.full && <span className="lr-text">Launch price</span>}
+                    </div>
                     <button type="button" className="lx-cta" onClick={() => open(r.id)}>
                       Get Collection
                     </button>

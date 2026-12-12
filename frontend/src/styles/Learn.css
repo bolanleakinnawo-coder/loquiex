@@ -2330,3 +2330,41 @@ img.learn-hero-img,
 .lr-old-mini.lr-plain-cover span {
   font-size: 9px;
 }
+
+.lx-book .lr-bundle-top {
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 6px 10px;
+}
+
+.lx-book .lr-bundle-meta {
+  white-space: nowrap;
+}
+
+.lx-featured-hero-price .lr-card-price {
+  margin-top: 0;
+}
+
+.lx-book .lr-bundle-price strong {
+  font-size: 22px;
+}
+
+.learn-hero-main .lr-tag {
+  margin-top: 2px;
+}
+
+.learn-hero-main .lr-featured-price {
+  flex-direction: row;
+  align-items: center;
+}
+
+.learn-hero-main .lr-featured-price strong {
+  font-size: 26px;
+}
+
+.lr-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
