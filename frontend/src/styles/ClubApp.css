@@ -3483,3 +3483,26 @@
 .cl-page .cl-react.is-on .cl-react-sum {
   border-color: var(--olive-primary);
 }
+
+/* Club fix (Sheriff, 12 Dec): subtitle and Filter smaller still; a little
+   space between Updates and Join the Conversation. */
+.cl-page .cl-convo-sub {
+  font-size: 11px;
+}
+
+.cl-page .cl-filter-pill {
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.cl-page .cl-filter-menu .cl-menu-pop {
+  top: 34px;
+}
+
+@media (max-width: 1099px) {
+  .cl-page .cl-feed-grid .cl-convo {
+    margin-top: 14px;
+  }
+}

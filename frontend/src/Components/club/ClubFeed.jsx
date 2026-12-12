@@ -100,7 +100,7 @@ export default function ClubFeed({ update, onOpenPost, onError }) {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
-              <SlidersHorizontal size={15} aria-hidden="true" />
+              <SlidersHorizontal size={13} aria-hidden="true" />
               Filter
             </button>
             {menuOpen && (
