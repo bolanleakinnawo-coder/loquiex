@@ -15,6 +15,7 @@ import {
   isLearnLaunched,
   loadLearn,
   loadLearnAccess,
+  FORMAT_LABELS,
   money,
   splitTimeLeft,
 } from "../lib/learn";
@@ -242,6 +243,10 @@ function LearnShop() {
 
   const pill = (r) =>
     r.free ? <span className="lr-tag">Free</span> : null;
+  const formatPill = (r) =>
+    FORMAT_LABELS[r.format] ? <span className="lr-format">{FORMAT_LABELS[r.format]}</span> : null;
+  const owned = (r) => r.books.length > 0 && ownsAll(r);
+  const readOwned = (r) => (r.books.length === 1 ? read(r.books[0]) : setTab("library"));
 
   const includedText = (r) => {
     const n = r.includes.length;
@@ -326,6 +331,7 @@ function LearnShop() {
                 <Sparkles size={14} aria-hidden="true" />
                 Featured for you
               </span>
+              {formatPill(featured)}
               {pill(featured)}
             </div>
             <h2 id="lr-featured-title" className="learn-hero-title">
@@ -335,9 +341,15 @@ function LearnShop() {
             <div className="lx-featured-hero-price">
               <PriceLine r={featured} featured />
             </div>
-            <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
-              Explore Collection <ArrowRight size={18} />
-            </button>
+            {owned(featured) ? (
+              <button type="button" className="learn-cta" onClick={() => readOwned(featured)}>
+                Read now <ArrowRight size={18} />
+              </button>
+            ) : (
+              <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
+                Explore Collection <ArrowRight size={18} />
+              </button>
+            )}
           </div>
           <div className="learn-hero-media">
             <Cover resource={featured} className="learn-hero-img" />
@@ -372,13 +384,24 @@ function LearnShop() {
               <article key={r.id} className="lx-book">
                 <Cover resource={r} className="lx-cover lx-cover-md lr-old-cover" />
                 <div className="lx-book-body">
-                  {pill(r)}
+                  {(formatPill(r) || pill(r)) && (
+                    <div className="lr-card-tags">
+                      {formatPill(r)}
+                      {pill(r)}
+                    </div>
+                  )}
                   <h3 className="lx-book-title">{r.title}</h3>
                   {r.subtitle && <p className="lx-book-text">{r.subtitle}</p>}
                   <PriceLine r={r} />
-                  <button type="button" className="lx-cta" onClick={() => open(r.id)}>
-                    Get Access
-                  </button>
+                  {owned(r) ? (
+                    <button type="button" className="lx-cta" onClick={() => readOwned(r)}>
+                      Read now
+                    </button>
+                  ) : (
+                    <button type="button" className="lx-cta" onClick={() => open(r.id)}>
+                      Get Access
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
@@ -430,9 +453,15 @@ function LearnShop() {
                       <strong>{money(r.prices.NGN.now)}</strong>
                       {best && r.prices.NGN.now < r.prices.NGN.full && <span className="lr-text">Launch price</span>}
                     </div>
-                    <button type="button" className="lx-cta" onClick={() => open(r.id)}>
-                      Get Collection
-                    </button>
+                    {owned(r) ? (
+                      <button type="button" className="lx-cta" onClick={() => readOwned(r)}>
+                        Read now
+                      </button>
+                    ) : (
+                      <button type="button" className="lx-cta" onClick={() => open(r.id)}>
+                        Get Collection
+                      </button>
+                    )}
                   </div>
                 </article>
               );
