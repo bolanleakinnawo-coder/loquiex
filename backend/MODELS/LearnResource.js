@@ -37,6 +37,9 @@ const learnResourceSchema = new mongoose.Schema(
     discountPct: { type: Number, default: 0, min: 0, max: 90 },
     saleNGN: { type: Number, default: null, min: 0 },
     saleUSD: { type: Number, default: null, min: 0 },
+    // When the discount was last set. Discounts stop when the launch
+    // countdown ends; one set after that stays on until she sets 0%.
+    discountSetAt: { type: Date, default: null },
     includes: { type: [String], default: [] },
     status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
     order: { type: Number, default: 0 },

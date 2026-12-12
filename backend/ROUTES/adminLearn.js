@@ -91,6 +91,9 @@ async function adminView(r) {
   ]);
   return {
     ...r,
+    // A discount that has stopped (countdown ended) shows as empty, so typing
+    // one again turns it back on.
+    discountPct: catalog.discountOn(r) ? r.discountPct : 0,
     id: r.slug,
     owners,
     bundle: catalog.isBundle(r),
@@ -158,6 +161,7 @@ router.post("/", express.json({ limit: "1mb" }), async (req, res) => {
   if (errors.length) return res.status(400).json({ message: errors[0] });
   try {
     const last = await LearnResource.findOne({}, { order: 1 }).sort({ order: -1 }).lean();
+    if (fields.discountPct) fields.discountSetAt = new Date();
     const r = await LearnResource.create({ ...fields, slug: slugFor(fields.title), order: (last?.order || 0) + 1 });
     catalog.refreshTitles();
     res.status(201).json({ resource: await adminView(r.toObject()) });
@@ -172,6 +176,10 @@ router.put("/:slug", express.json({ limit: "1mb" }), async (req, res) => {
   if (errors.length) return res.status(400).json({ message: errors[0] });
   try {
     fields.includes = fields.includes.filter((id) => id !== req.params.slug);
+    const before = await LearnResource.findOne({ slug: req.params.slug }).lean();
+    if (!before) return res.status(404).json({ message: "Resource not found." });
+    if (!fields.discountPct) fields.discountSetAt = null;
+    else if (!catalog.discountOn(before) || before.discountPct !== fields.discountPct) fields.discountSetAt = new Date();
     const r = await LearnResource.findOneAndUpdate({ slug: req.params.slug }, { $set: fields }, { new: true }).lean();
     if (!r) return res.status(404).json({ message: "Resource not found." });
     catalog.refreshTitles();

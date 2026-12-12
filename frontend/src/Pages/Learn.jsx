@@ -451,7 +451,7 @@ function LearnShop() {
                         </span>
                       )}
                       <strong>{money(r.prices.NGN.now)}</strong>
-                      {best && r.prices.NGN.now < r.prices.NGN.full && <span className="lr-text">Launch price</span>}
+                      {best && offerActive && r.prices.NGN.now < r.prices.NGN.full && <span className="lr-text">Launch price</span>}
                     </div>
                     {owned(r) ? (
                       <button type="button" className="lx-cta" onClick={() => readOwned(r)}>

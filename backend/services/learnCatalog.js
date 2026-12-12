@@ -19,8 +19,17 @@ function isFree(r) {
   return !Number(r.priceNGN);
 }
 
+// Discounts run until the launch countdown ends. A discount the founder sets
+// after that stays on until she sets it back to 0%.
 function saleApplies(r, offerActive) {
-  return Boolean(offerActive && r.saleNGN != null && Number(r.saleNGN) < Number(r.priceNGN));
+  if (r.saleNGN == null || !(Number(r.saleNGN) < Number(r.priceNGN))) return false;
+  if (offerActive) return true;
+  return Boolean(r.discountSetAt && new Date(r.discountSetAt) > LegacyLearn.offerEndsAt());
+}
+
+// Is this resource's discount running right now?
+function discountOn(r, now = new Date()) {
+  return saleApplies(r, LegacyLearn.offerActive(now));
 }
 
 // { NGN: { full, now }, USD: { full, now } } in whole units.
@@ -160,6 +169,7 @@ module.exports = {
   cardOf,
   pageOf,
   publishedResources,
+  discountOn,
   findProduct,
   bookInfo,
   isBook,
