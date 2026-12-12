@@ -80,7 +80,7 @@ export default function ClubLeaderboard({ onError }) {
                       {row.rank === 1 && <Crown size={16} />}
                     </span>
                     <span className="cl-lb-ring">
-                      <Avatar person={row} size="md" />
+                      <Avatar person={{ ...row, photo: "" }} size="md" />
                       <span className="cl-lb-badge">{row.rank}</span>
                     </span>
                     <strong>{row.me ? "You" : row.name}</strong>
