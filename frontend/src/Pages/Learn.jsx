@@ -103,14 +103,18 @@ function percentOff(p) {
 
 // Prices as in the new design: the price now, the original price crossed
 // out, and "20% off" on Featured for you.
-function PriceLine({ r, showOff = false }) {
+function PriceLine({ r, featured = false }) {
   const p = r.prices.NGN;
   const sale = !r.free && p.now < p.full;
   return (
-    <div className={`lr-card-price ${showOff ? "lr-featured-price" : ""}`}>
+    <div className={`lr-card-price ${featured ? "lr-featured-price" : ""}`}>
       <strong>{r.free ? "Free" : money(p.now)}</strong>
-      {sale && <s>{money(p.full)}</s>}
-      {sale && showOff && <span className="lr-tag">{percentOff(p)}% off</span>}
+      {sale && (
+        <span className="lr-was">
+          <s>{money(p.full)}</s>
+          <span className="lr-tag">{percentOff(p)}% off</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -226,7 +230,7 @@ function LearnShop() {
   const read = (bookId) => navigate(`/app/learn/read/${bookId}`);
 
   const pill = (r) =>
-    r.free ? <span className="lr-tag">Free</span> : r.sale ? <span className="lr-tag">Launch offer</span> : null;
+    r.free ? <span className="lr-tag">Free</span> : null;
 
   const includedText = (r) => {
     const n = r.includes.length;
@@ -318,7 +322,7 @@ function LearnShop() {
             </h2>
             {featured.subtitle && <p className="learn-hero-text">{featured.subtitle}</p>}
             <div className="lx-featured-hero-price">
-              <PriceLine r={featured} showOff />
+              <PriceLine r={featured} featured />
             </div>
             <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
               Explore Collection <ArrowRight size={18} />
@@ -406,7 +410,12 @@ function LearnShop() {
                     {r.subtitle && <p className="lx-book-text">{r.subtitle}</p>}
                     <p className="lx-book-note">{includedText(r)}</p>
                     <div className="lr-bundle-price">
-                      {r.prices.NGN.now < r.prices.NGN.full && <s>{money(r.prices.NGN.full)}</s>}
+                      {r.prices.NGN.now < r.prices.NGN.full && (
+                        <span className="lr-was">
+                          <s>{money(r.prices.NGN.full)}</s>
+                          <span className="lr-tag">{percentOff(r.prices.NGN)}% off</span>
+                        </span>
+                      )}
                       <strong>{money(r.prices.NGN.now)}</strong>
                       {best && r.prices.NGN.now < r.prices.NGN.full && <span className="lr-text">Launch price</span>}
                     </div>

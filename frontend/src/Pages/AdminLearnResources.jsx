@@ -596,12 +596,19 @@ function ResourceForm({ initial, all, onClose }) {
             <article className="lr-card lra-listing-card">
               {card.cover ? <img className="lr-card-cover" src={card.cover} alt="" /> : <PlainCover title={card.title} className="lr-card-cover" />}
               <div className="lr-card-body">
-                {card.free ? <span className="lr-tag">Free</span> : card.sale ? <span className="lr-tag">Launch offer</span> : null}
+                {card.free ? <span className="lr-tag">Free</span> : null}
                 <h3 className="lr-card-title">{card.title}</h3>
                 {card.subtitle && <p className="lr-text">{card.subtitle}</p>}
                 <div className="lr-card-price">
                   <strong>{card.free ? "Free" : money(card.prices.NGN.now)}</strong>
-                  {card.sale && <s>{money(card.prices.NGN.full)}</s>}
+                  {card.sale && (
+                    <span className="lr-was">
+                      <s>{money(card.prices.NGN.full)}</s>
+                      <span className="lr-tag">
+                        {Math.round(((card.prices.NGN.full - card.prices.NGN.now) / card.prices.NGN.full) * 100)}% off
+                      </span>
+                    </span>
+                  )}
                 </div>
                 <span className="lx-cta lx-cta-block lr-cta">Get Access</span>
               </div>
