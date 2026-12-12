@@ -79,6 +79,14 @@ function personView(user) {
 // Round 44: updates show the founder picture saved in Admin > Club.
 const REACTION_TYPES = ["like", "celebrate", "support"];
 
+// Round 48 fix (Sheriff): how many of each reaction, so the post shows
+// the icons people actually used (like WhatsApp).
+function reactionCounts(post) {
+  const counts = { like: 0, celebrate: 0, support: 0 };
+  for (const id of post.reactions || []) counts[reactionTypeOf(post, id)] += 1;
+  return counts;
+}
+
 function reactionTypeOf(post, userId) {
   const types = post.reactionTypes || {};
   const t = types instanceof Map ? types.get(String(userId)) : types[String(userId)];
@@ -109,6 +117,7 @@ function postView(post, viewerId, founder) {
     myReaction: (post.reactions || []).some((id) => String(id) === viewer)
       ? reactionTypeOf(post, viewer)
       : null,
+    reactionCounts: reactionCounts(post),
     comments: post.commentsCount || 0,
     mine: post.user && String(post.user._id || post.user) === viewer,
   };
@@ -265,12 +274,19 @@ router.post("/posts/:id/react", async (req, res) => {
           ...(next === "like" ? { $unset: { [typeKey]: "" } } : { $set: { [typeKey]: next } }),
         }
       : { $pull: { reactions: req.userId }, $unset: { [typeKey]: "" } };
-    const updated = await ClubPost.findByIdAndUpdate(post._id, change, { new: true }).select("reactions").lean();
+    const updated = await ClubPost.findByIdAndUpdate(post._id, change, { new: true })
+      .select("reactions reactionTypes")
+      .lean();
     if (!has && next && post.user) {
       const liker = await User.findById(req.userId).select(USER_FIELDS).lean();
       if (liker) notify.liked(post, liker);
     }
-    res.json({ reacted: Boolean(next), myReaction: next, reactions: (updated?.reactions || []).length });
+    res.json({
+      reacted: Boolean(next),
+      myReaction: next,
+      reactions: (updated?.reactions || []).length,
+      reactionCounts: updated ? reactionCounts(updated) : { like: 0, celebrate: 0, support: 0 },
+    });
   } catch (error) {
     console.error("Club reaction failed:", error);
     res.status(500).json({ message: "Could not save your reaction." });

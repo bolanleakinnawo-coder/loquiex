@@ -3430,3 +3430,56 @@
   background: color-mix(in srgb, var(--olive-primary) 35%, var(--bg-secondary));
   color: var(--text-primary);
 }
+
+/* Club fix 1 (Sheriff, 12 Dec): smaller Join the Conversation title,
+   subtitle smaller than the title, smaller Filter button. */
+.cl-page .cl-convo-head .cl-section-title.cl-section-title-sm {
+  font-size: 16px;
+}
+
+.cl-page .cl-convo-sub {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.cl-page .cl-filter-pill {
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.cl-page .cl-filter-menu .cl-menu-pop {
+  top: 38px;
+}
+
+/* Round 48 fix (Sheriff): reactions show like WhatsApp, a small pill with
+   the icons people used and the total. */
+.cl-page .cl-react {
+  gap: 8px;
+}
+
+.cl-react-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.cl-react-sum .cl-react-ic {
+  flex: 0 0 auto;
+  color: var(--olive-bright);
+}
+
+.cl-react-sum > span {
+  margin-left: 2px;
+}
+
+.cl-page .cl-react.is-on .cl-react-sum {
+  border-color: var(--olive-primary);
+}

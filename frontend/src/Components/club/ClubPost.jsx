@@ -28,9 +28,11 @@ const REACTIONS = [
 ];
 
 function useReactions(post, onError) {
-  const [state, setState] = useState({
-    mine: post.myReaction || (post.reacted ? "like" : null),
-    reactions: post.reactions,
+  const [state, setState] = useState(() => {
+    const mine = post.myReaction || (post.reacted ? "like" : null);
+    // Older server: no per-reaction counts, so they all count as Like.
+    const counts = post.reactionCounts || { like: post.reactions || 0, celebrate: 0, support: 0 };
+    return { mine, reactions: post.reactions, counts };
   });
   const [busy, setBusy] = useState(false);
   const pick = async (type) => {
@@ -39,10 +41,17 @@ function useReactions(post, onError) {
     const before = state;
     const next = before.mine === type ? null : type;
     const delta = (next ? 1 : 0) - (before.mine ? 1 : 0);
-    setState({ mine: next, reactions: before.reactions + delta });
+    const counts = { ...before.counts };
+    if (before.mine) counts[before.mine] = Math.max(0, (counts[before.mine] || 0) - 1);
+    if (next) counts[next] = (counts[next] || 0) + 1;
+    setState({ mine: next, reactions: before.reactions + delta, counts });
     try {
       const { data } = await api.post(`/api/club/posts/${post.id}/react`, { type });
-      setState({ mine: data.myReaction ?? (data.reacted ? type : null), reactions: data.reactions });
+      setState({
+        mine: data.myReaction ?? (data.reacted ? type : null),
+        reactions: data.reactions,
+        counts: data.reactionCounts || counts,
+      });
     } catch (error) {
       onError?.(error);
       setState(before);
@@ -67,7 +76,10 @@ function ReactionButton({ post, onError }) {
     return () => document.removeEventListener("pointerdown", close);
   }, [open]);
 
-  const Icon = (REACTIONS.find((r) => r[0] === react.mine) || REACTIONS[0])[2];
+  // Like WhatsApp: the icons of the reactions people used, most used first.
+  const used = REACTIONS.filter(([id]) => (react.counts?.[id] || 0) > 0).sort(
+    (a, b) => (react.counts[b[0]] || 0) - (react.counts[a[0]] || 0),
+  );
   return (
     <div className="cl-react-wrap" ref={ref}>
       <button
@@ -76,13 +88,23 @@ function ReactionButton({ post, onError }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <Icon
-          className="cl-react-heart"
-          size={15}
-          fill={react.mine === "like" ? "currentColor" : "none"}
-          aria-hidden="true"
-        />
-        Reactions {react.reactions}
+        Reactions
+        <span className="cl-react-sum">
+          {used.length === 0 ? (
+            <Heart className="cl-react-heart" size={14} aria-hidden="true" />
+          ) : (
+            used.map(([id, , RIcon]) => (
+              <RIcon
+                key={id}
+                className={`cl-react-ic cl-react-ic-${id}`}
+                size={14}
+                fill={id === "like" ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+            ))
+          )}
+          <span>{react.reactions}</span>
+        </span>
       </button>
       {open && (
         <div className="cl-react-pop" role="menu">

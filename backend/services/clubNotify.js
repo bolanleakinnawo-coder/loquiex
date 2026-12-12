@@ -90,7 +90,7 @@ function liked(post, liker) {
       actor: liker._id,
       name,
       photo: liker.profileImageUrl || "",
-      title: `${name} liked your post`,
+      title: `${name} reacted to your post`,
       body: snippet(post.text),
       post: post._id,
     });
