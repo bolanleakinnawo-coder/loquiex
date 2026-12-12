@@ -3349,3 +3349,27 @@
   min-height: 46px;
   box-sizing: border-box;
 }
+
+/* Round 48 (Sheriff's design): Filter pill beside Join the Conversation. */
+.cl-page .cl-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--olive-primary) 20%, var(--bg-secondary));
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cl-page .cl-filter-pill:hover {
+  background: color-mix(in srgb, var(--olive-primary) 32%, var(--bg-secondary));
+}
+
+.cl-page .cl-filter-menu .cl-menu-pop {
+  top: 44px;
+}

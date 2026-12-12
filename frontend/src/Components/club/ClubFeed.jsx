@@ -2,7 +2,7 @@
 // Round 47: the filter icon opens All, Wins, Speaking Partners, Discussions;
 // the post button floats at the bottom of the screen (ClubApp).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Filter } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import api from "../../api/axios";
 import ClubPost, { UpdateCard } from "./ClubPost";
 import { errorText } from "./clubUtils";
@@ -93,12 +93,12 @@ export default function ClubFeed({ update, onOpenPost, onError }) {
           <div className="cl-menu cl-filter-menu" ref={menuRef}>
             <button
               type="button"
-              className="cl-icon-btn cl-filter-btn"
-              aria-label="Filter posts"
+              className="cl-filter-pill"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
-              <Filter size={20} />
+              <SlidersHorizontal size={17} aria-hidden="true" />
+              Filter
             </button>
             {menuOpen && (
               <div className="cl-menu-pop" role="menu">
