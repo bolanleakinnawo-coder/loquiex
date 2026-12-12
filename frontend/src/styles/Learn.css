@@ -1512,19 +1512,17 @@
    Home palette only; type scale as above.
    ========================================================= */
 
-.lr-learn .lr-tabs {
+.learn-categories.lr-tabs {
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
   scrollbar-width: none;
 }
 
-.lr-learn .lr-tabs::-webkit-scrollbar {
+.learn-categories.lr-tabs::-webkit-scrollbar {
   display: none;
 }
 
-.lr-learn .lr-tabs .learn-chip {
+.learn-categories.lr-tabs .learn-chip {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -2273,4 +2271,62 @@
 
 .lr-viewer-nav button:disabled {
   opacity: 0.35;
+}
+
+/* Original Learn design with resources from Admin (Sheriff, 12 Dec). */
+.lr-old-launch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.lr-old-launch .lx-launch-timer {
+  display: grid;
+  gap: 10px;
+}
+
+.lr-old-launch .lx-timer {
+  max-width: none;
+}
+
+.lr-old-cover {
+  padding: 0;
+  object-fit: cover;
+}
+
+img.learn-hero-img,
+.learn-hero-img.lr-plain-cover {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.learn-hero-img.lr-plain-cover {
+  min-height: 200px;
+}
+
+.lr-old-bundle-cover {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  background: var(--bg-secondary);
+}
+
+.lr-old-mini {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 90px;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.lr-old-mini.lr-plain-cover {
+  padding: 4px;
+}
+
+.lr-old-mini.lr-plain-cover span {
+  font-size: 9px;
 }

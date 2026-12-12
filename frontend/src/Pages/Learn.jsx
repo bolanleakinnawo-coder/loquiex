@@ -1,11 +1,12 @@
-// Learn (Sheriff's design, Dec 2026): tabs All / Explore / Save Money /
-// My Library, launch discount countdown, Featured for you, Explore
-// Resources and Bundles. Resources are made in Admin > Learn.
+// Learn: the original Learn page design (cards, Featured for you hero,
+// timer boxes), with the Dec 2026 writeups: tabs All / Explore / Save Money /
+// My Library, launch discount countdown, Featured for you, Explore Resources
+// and Bundles (Sheriff, 12 Dec). Resources are made in Admin > Learn.
 // Until 19 Dec 2026 only the testers in Admin > Club see this page; everyone
 // else keeps seeing the coming soon card.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Library as LibraryIcon, Loader2, X } from "lucide-react";
+import { ArrowRight, Check, Library as LibraryIcon, Loader2, Sparkles, X } from "lucide-react";
 import LearnComingSoon from "../Components/learn/LearnComingSoon";
 import { PlainCover } from "../Components/learn/ResourceView";
 import useBookCheckout from "../Components/learn/useBookCheckout";
@@ -62,25 +63,24 @@ function Countdown({ endsAt, offset, onEnded }) {
     .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" })
     .toUpperCase();
   return (
-    <section className="lr-countdown" aria-labelledby="lr-countdown-title">
-      <p id="lr-countdown-title" className="lr-eyebrow">Launch discount ends in</p>
-      <div className="lr-count" role="timer">
-        {[
-          [t.days, "Days"],
-          [t.hours, "Hours"],
-          [t.minutes, "Minutes"],
-          [t.seconds, "Seconds"],
-        ].map(([v, label], i) => (
-          <div className="lr-count-unit" key={label}>
-            {i > 0 && <span className="lr-count-sep" aria-hidden="true">:</span>}
-            <div>
+    <section className="lx-launch lr-old-launch" aria-labelledby="lr-countdown-title">
+      <div className="lx-launch-timer">
+        <p id="lr-countdown-title" className="lx-launch-label">Launch discount ends in</p>
+        <div className="lx-timer" role="timer">
+          {[
+            [t.days, "Days"],
+            [t.hours, "Hours"],
+            [t.minutes, "Minutes"],
+            [t.seconds, "Seconds"],
+          ].map(([v, label]) => (
+            <div className="lx-timer-box" key={label}>
               <strong>{pad(v)}</strong>
               <span>{label}</span>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-      <p className="lr-count-date">
+      <p className="lx-launch-note">
         {date} · {time} WAT
       </p>
     </section>
@@ -98,6 +98,35 @@ function Cover({ resource, className = "" }) {
 function percentOff(p) {
   if (!p || !p.full || p.now >= p.full) return 0;
   return Math.round(((p.full - p.now) / p.full) * 100);
+}
+
+// The original price line: full price crossed out, then the price now and
+// "20% off" (naira / dollars).
+function PriceLine({ r }) {
+  if (r.free) {
+    return (
+      <div className="lx-price">
+        <span className="lx-price-now">Free</span>
+      </div>
+    );
+  }
+  const both = (k) => `${money(r.prices.NGN[k])} / ${money(r.prices.USD[k], "USD")}`;
+  if (!(r.prices.NGN.now < r.prices.NGN.full)) {
+    return (
+      <div className="lx-price">
+        <span className="lx-price-now">{both("full")}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="lx-price lx-price-stack">
+      <s className="lx-price-full">{both("full")}</s>
+      <span className="lx-price-row">
+        <span className="lx-price-now">{both("now")}</span>
+        <span className="lx-off">{percentOff(r.prices.NGN)}% off</span>
+      </span>
+    </div>
+  );
 }
 
 function ProgressRow({ item, onRead }) {
@@ -206,6 +235,7 @@ function LearnShop() {
     .sort((a, b) => Number(b.placements.includes("collections")) - Number(a.placements.includes("collections")));
   const paidSingles = resources.filter((r) => !r.bundle && !r.free).map((r) => r.id);
 
+  const continueItems = library.filter((i) => !i.completedAt).slice(0, 3);
   const open = (id) => navigate(`/app/learn/r/${id}`);
   const read = (bookId) => navigate(`/app/learn/read/${bookId}`);
 
@@ -221,7 +251,7 @@ function LearnShop() {
   };
 
   return (
-    <div className="learn-content lx-page lr-learn">
+    <div className="learn-content lx-page">
       <header className="learn-header">
         <h1 className="learn-title">Learn</h1>
         <p className="learn-subtitle">Build the skills to communicate better.</p>
@@ -288,48 +318,61 @@ function LearnShop() {
       {tab === "all" && offerActive && <Countdown endsAt={endsAt} offset={offset} onEnded={onOfferEnded} />}
 
       {tab === "all" && featured && (
-        <section className="lr-section" aria-labelledby="lr-featured-title">
-          <h2 id="lr-featured-title" className="lr-h2">Featured for you</h2>
-          <article className="lr-featured">
-            <Cover resource={featured} className="lr-featured-cover" />
-            <div className="lr-featured-body">
-              {pill(featured)}
-              <h3 className="lr-featured-title">{featured.title}</h3>
-              {featured.subtitle && <p className="lr-text">{featured.subtitle}</p>}
-              <div className="lr-featured-price">
-                <strong>{featured.free ? "Free" : money(featured.prices.NGN.now)}</strong>
-                {!featured.free && featured.prices.NGN.now < featured.prices.NGN.full && (
-                  <>
-                    <s>{money(featured.prices.NGN.full)}</s>
-                    <span className="lr-tag">{percentOff(featured.prices.NGN)}% off</span>
-                  </>
-                )}
-              </div>
-              <button type="button" className="lx-cta lx-cta-block lr-cta" onClick={() => open(featured.id)}>
-                Explore Collection
-              </button>
+        <section className="learn-hero lx-featured-hero" aria-labelledby="lr-featured-title">
+          <div className="learn-hero-main">
+            <span className="learn-badge">
+              <Sparkles size={14} aria-hidden="true" />
+              Featured for you
+            </span>
+            <h2 id="lr-featured-title" className="learn-hero-title">
+              {featured.title}
+            </h2>
+            {featured.subtitle && <p className="learn-hero-text">{featured.subtitle}</p>}
+            <div className="lx-featured-hero-price">
+              <PriceLine r={featured} />
             </div>
-          </article>
+            <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
+              Explore Collection <ArrowRight size={18} />
+            </button>
+          </div>
+          <div className="learn-hero-media">
+            <Cover resource={featured} className="learn-hero-img" />
+          </div>
+        </section>
+      )}
+
+      {tab === "all" && continueItems.length > 0 && (
+        <section className="lx-section">
+          <div className="lx-section-head">
+            <h2>Continue learning</h2>
+            <button type="button" className="lx-link" onClick={() => setTab("library")}>
+              My Library
+            </button>
+          </div>
+          <div className="lx-progress-grid">
+            {continueItems.map((item) => (
+              <ProgressRow key={item.bookId} item={item} onRead={read} />
+            ))}
+          </div>
         </section>
       )}
 
       {(tab === "all" || tab === "explore") && explore.length > 0 && (
-        <section className="lr-section" aria-labelledby="lr-explore-title">
-          <h2 id="lr-explore-title" className="lr-h2">Explore Resources</h2>
-          <p className="lr-text">Find a resource that addresses what you want to improve.</p>
-          <div className="lr-grid">
+        <section className="lx-section" aria-labelledby="lr-explore-title">
+          <div className="lx-section-head lx-section-head-col">
+            <h2 id="lr-explore-title">Explore Resources</h2>
+            <p>Find a resource that addresses what you want to improve.</p>
+          </div>
+          <div className="lx-book-grid">
             {explore.map((r) => (
-              <article key={r.id} className="lr-card">
-                <Cover resource={r} className="lr-card-cover" />
-                <div className="lr-card-body">
+              <article key={r.id} className="lx-book">
+                <Cover resource={r} className="lx-cover lx-cover-md lr-old-cover" />
+                <div className="lx-book-body">
                   {pill(r)}
-                  <h3 className="lr-card-title">{r.title}</h3>
-                  {r.subtitle && <p className="lr-text">{r.subtitle}</p>}
-                  <div className="lr-card-price">
-                    <strong>{r.free ? "Free" : money(r.prices.NGN.now)}</strong>
-                    {!r.free && r.prices.NGN.now < r.prices.NGN.full && <s>{money(r.prices.NGN.full)}</s>}
-                  </div>
-                  <button type="button" className="lx-cta lx-cta-block lr-cta" onClick={() => open(r.id)}>
+                  <h3 className="lx-book-title">{r.title}</h3>
+                  {r.subtitle && <p className="lx-book-text">{r.subtitle}</p>}
+                  <PriceLine r={r} />
+                  <button type="button" className="lx-cta" onClick={() => open(r.id)}>
                     Get Access
                   </button>
                 </div>
@@ -340,46 +383,34 @@ function LearnShop() {
       )}
 
       {(tab === "all" || tab === "savemoney") && bundles.length > 0 && (
-        <section className="lr-section" aria-labelledby="lr-bundles-title">
-          <h2 id="lr-bundles-title" className="lr-h2">Bundles (save money)</h2>
-          <p className="lr-text">A little more learning, for less.</p>
-          <div className="lr-bundles">
+        <section className="lx-section" aria-labelledby="lr-bundles-title">
+          <div className="lx-section-head lx-section-head-col">
+            <h2 id="lr-bundles-title">Bundles (save money)</h2>
+            <p>A little more learning, for less.</p>
+          </div>
+          <div className="lx-book-grid">
             {bundles.map((r) => {
               const best = r.placements.includes("collections");
-              const p = r.prices.NGN;
-              const save = p.full - p.now;
+              const save = r.prices.NGN.full - r.prices.NGN.now;
               const items = r.includes.map((id) => byId[id]).filter(Boolean);
               return (
-                <article key={r.id} className="lr-bundle">
-                  <div className="lr-bundle-top">
+                <article key={r.id} className="lx-book">
+                  <div className="lx-cover lx-cover-md lr-old-bundle-cover" aria-hidden="true">
+                    {items.map((it) => (
+                      <Cover key={it.id} resource={it} className="lr-old-mini" />
+                    ))}
+                  </div>
+                  <div className="lx-book-body">
                     {best ? (
                       <span className="lr-tag">Best value</span>
                     ) : save > 0 ? (
                       <span className="lr-tag">Save {money(save)}</span>
-                    ) : (
-                      <span />
-                    )}
-                    <span className="lr-bundle-meta">
-                      {best && save > 0 ? `Save ${money(save)}` : `${r.includes.length} resources`}
-                    </span>
-                  </div>
-                  <h3 className="lr-bundle-title">{r.title}</h3>
-                  {r.subtitle && <p className="lr-text">{r.subtitle}</p>}
-                  {items.length > 0 && (
-                    <div className={`lr-bundle-covers ${items.length > 2 ? "is-many" : ""}`}>
-                      {items.map((it) => (
-                        <Cover key={it.id} resource={it} className="lr-bundle-cover" />
-                      ))}
-                    </div>
-                  )}
-                  <p className="lr-text">{includedText(r)}</p>
-                  <div className="lr-bundle-foot">
-                    <div className="lr-bundle-price">
-                      {p.now < p.full && <s>{money(p.full)}</s>}
-                      <strong>{money(p.now)}</strong>
-                      {best && p.now < p.full && <span className="lr-text">Launch price</span>}
-                    </div>
-                    <button type="button" className="lx-cta lr-cta" onClick={() => open(r.id)}>
+                    ) : null}
+                    <h3 className="lx-book-title">{r.title}</h3>
+                    {r.subtitle && <p className="lx-book-text">{r.subtitle}</p>}
+                    <p className="lx-book-note">{includedText(r)}</p>
+                    <PriceLine r={r} />
+                    <button type="button" className="lx-cta" onClick={() => open(r.id)}>
                       Get Collection
                     </button>
                   </div>
@@ -391,8 +422,10 @@ function LearnShop() {
       )}
 
       {tab === "library" && (
-        <section className="lr-section" aria-labelledby="lr-lib-title">
-          <h2 id="lr-lib-title" className="lr-h2">My Library</h2>
+        <section className="lx-section" aria-labelledby="lr-lib-title">
+          <div className="lx-section-head lx-section-head-col">
+            <h2 id="lr-lib-title">My Library</h2>
+          </div>
           {!data && !loadError ? (
             <p className="lx-muted" role="status">
               Loading My Library…
@@ -417,14 +450,16 @@ function LearnShop() {
               )}
               {saved.length > 0 && (
                 <>
-                  <h3 className="lr-h3">Saved</h3>
-                  <div className="lr-grid">
+                  <div className="lx-section-head">
+                    <h2>Saved</h2>
+                  </div>
+                  <div className="lx-book-grid">
                     {saved.map((r) => (
-                      <article key={r.id} className="lr-card">
-                        <Cover resource={r} className="lr-card-cover" />
-                        <div className="lr-card-body">
-                          <h3 className="lr-card-title">{r.title}</h3>
-                          <button type="button" className="lx-cta lx-cta-block lr-cta" onClick={() => open(r.id)}>
+                      <article key={r.id} className="lx-book">
+                        <Cover resource={r} className="lx-cover lx-cover-md lr-old-cover" />
+                        <div className="lx-book-body">
+                          <h3 className="lx-book-title">{r.title}</h3>
+                          <button type="button" className="lx-cta" onClick={() => open(r.id)}>
                             Get Access
                           </button>
                         </div>
