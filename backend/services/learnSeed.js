@@ -1,6 +1,7 @@
 // The Learn products Sheriff set out by hand (Dec 2026 design), added to
-// Admin > Learn once so the founder can edit them there. Runs only while
-// Admin > Learn is empty, so nothing she changes or removes comes back.
+// Admin > Learn once so the founder can edit them there. Each one is added
+// only if no resource has its id yet, and only on the first run (a marker
+// is saved), so nothing she changes or removes comes back.
 // The three older books keep their ids, so earlier purchases and their PDFs
 // carry over.
 const LearnResource = require("../MODELS/LearnResource");
@@ -161,11 +162,17 @@ const STARTERS = [
   }
 ];
 
+const MARKER = { _id: "learn-starters-2026-12" };
+
 async function seedLearnResources() {
   try {
-    if (await LearnResource.countDocuments()) return;
-    await LearnResource.insertMany(STARTERS, { ordered: false });
-    console.log("Learn: added the starting products to Admin > Learn.");
+    const markers = LearnResource.db.collection("learnseeds");
+    if (await markers.findOne(MARKER)) return;
+    const existing = new Set((await LearnResource.find({}, { slug: 1 }).lean()).map((r) => r.slug));
+    const missing = STARTERS.filter((r) => !existing.has(r.slug));
+    if (missing.length) await LearnResource.insertMany(missing, { ordered: false });
+    await markers.updateOne(MARKER, { $set: { at: new Date(), added: missing.map((r) => r.slug) } }, { upsert: true });
+    console.log(`Learn: added ${missing.length} starting products to Admin > Learn.`);
   } catch (err) {
     console.error("Learn starting products failed:", err.message);
   }
