@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   Bold,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Copy,
   Eye,
@@ -125,6 +127,34 @@ export default function AdminLearnResources() {
   const [list, setList] = useState(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | resource
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const move = (index, step) => {
+    const next = [...list];
+    const [row] = next.splice(index, 1);
+    next.splice(index + step, 0, row);
+    setList(next);
+    api
+      .put("/api/admin/learn-resources/order", { slugs: next.map((r) => r.slug) })
+      .then(() => setError(""))
+      .catch((e) => {
+        setError(msg(e, "Could not save the order."));
+        load();
+      });
+  };
+
+  const remove = (slug) => {
+    setBusy(true);
+    api
+      .delete(`/api/admin/learn-resources/${slug}`)
+      .then(() => {
+        setConfirmDelete(null);
+        load();
+      })
+      .catch((e) => setError(msg(e, "Could not delete the resource.")))
+      .finally(() => setBusy(false));
+  };
 
   const load = useCallback(() => {
     api
@@ -167,7 +197,7 @@ export default function AdminLearnResources() {
       {list && list.length === 0 && <p className="adm-empty">No resources yet.</p>}
       {list && list.length > 0 && (
         <div className="lra-list">
-          {list.map((r) => (
+          {list.map((r, i) => (
             <article key={r.slug} className="lra-row">
               {r.cover?.url ? <img src={r.cover.url} alt="" className="lra-row-cover" /> : <PlainCover title={r.title} className="lra-row-cover" />}
               <div className="lra-row-main">
@@ -184,9 +214,38 @@ export default function AdminLearnResources() {
                 </p>
                 <p>{r.placements.map((p) => PLACEMENTS.find(([id]) => id === p)?.[1]).filter(Boolean).join(", ")}</p>
               </div>
-              <button type="button" className="adm-text-btn" onClick={() => setEditing(r)}>
-                Edit
-              </button>
+              <div className="lra-row-actions">
+                <div className="lra-row-move">
+                  <button type="button" aria-label={`Move ${r.title} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                    <ChevronUp size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${r.title} down`}
+                    disabled={i === list.length - 1}
+                    onClick={() => move(i, 1)}
+                  >
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                <button type="button" className="adm-text-btn" onClick={() => setEditing(r)}>
+                  Edit
+                </button>
+                <button type="button" className="adm-text-btn lra-delete" onClick={() => setConfirmDelete(r.slug)}>
+                  Delete
+                </button>
+              </div>
+              {confirmDelete === r.slug && (
+                <div className="lra-confirm" role="alert">
+                  <span>Delete {r.title}?</span>
+                  <button type="button" className="adm-text-btn" onClick={() => setConfirmDelete(null)} disabled={busy}>
+                    Cancel
+                  </button>
+                  <button type="button" className="adm-text-btn lra-delete" onClick={() => remove(r.slug)} disabled={busy}>
+                    Delete
+                  </button>
+                </div>
+              )}
             </article>
           ))}
         </div>

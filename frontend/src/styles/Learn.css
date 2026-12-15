@@ -2479,3 +2479,13 @@ img.learn-hero-img,
 .lx-page .lx-section-head p {
   font-size: 12px;
 }
+
+/* Product page (Sheriff, 15 Dec): smaller section headings, subtitle closer. */
+.lr-page .lr-block h2 {
+  font-size: 18px;
+}
+
+.lr-page .lr-block h2 + .lr-muted,
+.lr-page .lr-block-head + .lr-muted {
+  margin-top: -8px;
+}

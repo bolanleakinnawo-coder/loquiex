@@ -562,3 +562,72 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Arrange and delete (Sheriff, 15 Dec) */
+.lra-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lra-row-move {
+  display: grid;
+  gap: 2px;
+}
+
+.lra-row-move button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.lra-row-move button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lra-delete {
+  color: #e5484d;
+}
+
+.lra-confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.lra-confirm span {
+  margin-right: auto;
+  color: var(--text-primary);
+}
+
+@media (max-width: 480px) {
+  .lra-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .lra-row-cover {
+    width: 48px;
+    height: 60px;
+  }
+
+  .lra-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .lra-row-move {
+    display: flex;
+    margin-right: auto;
+  }
+}

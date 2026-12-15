@@ -5,6 +5,8 @@
 //   GET  /api/admin/learn-resources/:slug      one resource
 //   POST /api/admin/learn-resources            create { ...fields, status }
 //   PUT  /api/admin/learn-resources/:slug      update { ...fields, status }
+//   PUT  /api/admin/learn-resources/order      arrange { slugs }
+//   DELETE /api/admin/learn-resources/:slug    delete
 //   POST /api/admin/learn-resources/images     upload a cover/preview image -> { url, key }
 // The resource PDF uses POST /api/admin/learn/books/:slug/file (ROUTES/admin.js).
 const crypto = require("crypto");
@@ -103,7 +105,7 @@ async function adminView(r) {
 
 router.get("/", async (_req, res) => {
   try {
-    const rows = await LearnResource.find().sort({ order: 1, createdAt: 1 }).lean();
+    const rows = await LearnResource.find({ status: { $ne: "deleted" } }).sort({ order: 1, createdAt: 1 }).lean();
     res.json({ resources: await Promise.all(rows.map(adminView)) });
   } catch (err) {
     console.error("Admin resources load failed:", err);
@@ -168,6 +170,34 @@ router.post("/", express.json({ limit: "1mb" }), async (req, res) => {
   } catch (err) {
     console.error("Resource create failed:", err);
     res.status(500).json({ message: "Could not save the resource." });
+  }
+});
+
+// Order on Learn: { slugs: [...] } in the order she wants them shown.
+router.put("/order", express.json({ limit: "100kb" }), async (req, res) => {
+  const slugs = Array.isArray(req.body?.slugs) ? req.body.slugs.map(String).slice(0, 500) : [];
+  if (!slugs.length) return res.status(400).json({ message: "Nothing to arrange." });
+  try {
+    await LearnResource.bulkWrite(slugs.map((slug, i) => ({ updateOne: { filter: { slug }, update: { $set: { order: i + 1 } } } })));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Resource order failed:", err);
+    res.status(500).json({ message: "Could not save the order." });
+  }
+});
+
+// Delete: gone from Admin and Learn. Kept out of sight so members who
+// already bought it can still open it in My Library.
+router.delete("/:slug", async (req, res) => {
+  try {
+    const r = await LearnResource.findOneAndUpdate({ slug: req.params.slug }, { $set: { status: "deleted" } }, { new: true }).lean();
+    if (!r) return res.status(404).json({ message: "Resource not found." });
+    await LearnResource.updateMany({ includes: r.slug }, { $pull: { includes: r.slug } });
+    catalog.refreshTitles();
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Resource delete failed:", err);
+    res.status(500).json({ message: "Could not delete the resource." });
   }
 });
 

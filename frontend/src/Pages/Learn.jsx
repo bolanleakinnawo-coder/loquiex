@@ -231,7 +231,10 @@ function LearnShop() {
     ...resources.filter((r) => !r.placements.includes("featured") && !r.placements.includes("explore") && r.bundle),
   ];
   const featured = featuredOrder.find((r) => !ownsAll(r)) || featuredOrder[0];
-  const explore = resources.filter((r) => r.placements.includes("explore"));
+  // Ones the member already owns go to the end (Sheriff, 15 Dec).
+  const explore = resources
+    .filter((r) => r.placements.includes("explore"))
+    .sort((a, b) => Number(a.books.length > 0 && ownsAll(a)) - Number(b.books.length > 0 && ownsAll(b)));
   const bundles = resources
     .filter((r) => r.placements.includes("savemoney") || r.placements.includes("collections"))
     .sort((a, b) => Number(b.placements.includes("collections")) - Number(a.placements.includes("collections")));
