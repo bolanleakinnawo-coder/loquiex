@@ -2470,3 +2470,12 @@ img.learn-hero-img,
   color: var(--text-secondary);
   font-size: 13px;
 }
+
+/* Learn page (Sheriff, 15 Dec): smaller section headings and subtitles. */
+.lx-page .lx-section-head h2 {
+  font-size: 18px;
+}
+
+.lx-page .lx-section-head p {
+  font-size: 12px;
+}
