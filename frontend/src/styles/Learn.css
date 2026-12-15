@@ -2406,3 +2406,67 @@ img.learn-hero-img,
   gap: 6px;
   align-items: center;
 }
+
+/* Product page (Sheriff, 15 Dec): the cover picture fills the whole picture
+   area, full width at its own shape. */
+.lr-cover {
+  display: block;
+  height: auto;
+}
+
+.lr-cover .lr-cover-blur {
+  display: none;
+}
+
+.lr-cover .lr-cover-img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  box-shadow: none;
+}
+
+.lr-cover .lr-cover-plain {
+  height: clamp(240px, 52vw, 360px);
+}
+
+/* Product page (Sheriff, 15 Dec): smaller pill, price and small lines;
+   crossed-out price under the price. */
+.lr-intro .lr-pill,
+.lr-page .lr-pill {
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+.lr-page .lr-price {
+  font-size: 22px;
+}
+
+.lr-page .lr-price-row {
+  align-items: flex-start;
+}
+
+.lr-page .lr-price-row .lr-muted {
+  font-size: 12px;
+  padding-top: 6px;
+}
+
+.lr-page .lr-small {
+  font-size: 11px;
+}
+
+.lr-price-stack {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.lr-buy-box .lr-eyebrow {
+  font-size: 10px;
+}
+
+.lr-page .lr-was s {
+  color: var(--text-secondary);
+  font-size: 13px;
+}

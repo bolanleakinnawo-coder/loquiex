@@ -10,10 +10,10 @@
 //   The countdown in the app reads the same value from the server.
 
 // Learn opens to everyone on 19 Dec 2026 (before that, testers only: see
-// services/learnAccess.js). The launch discount ends 22 Dec, 11:59 pm Lagos
+// services/learnAccess.js). The launch discount ends 26 Dec, 11:59 pm Lagos
 // (Sheriff, 2026-12-10).
 const LEARN_LAUNCH_AT = "2026-12-19T00:00:00+01:00";
-const DEFAULT_OFFER_ENDS_AT = "2026-12-22T23:59:59+01:00";
+const DEFAULT_OFFER_ENDS_AT = "2026-12-26T23:59:59+01:00";
 
 // Prices are whole units (₦ / $). `launch` is the discounted price.
 const BOOKS = {

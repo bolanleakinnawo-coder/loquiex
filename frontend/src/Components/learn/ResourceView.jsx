@@ -69,6 +69,18 @@ export default function ResourceView({
   const [viewer, setViewer] = useState(null);
   const ngn = r.prices?.NGN || { full: 0, now: 0 };
   const priceText = r.free ? "Free" : money(ngn.now);
+  const pct = r.discountPct || (ngn.full ? Math.round(((ngn.full - ngn.now) / ngn.full) * 100) : 0);
+  const priceBlock = (
+    <div className="lr-price-stack">
+      <strong className="lr-price">{priceText}</strong>
+      {!r.free && ngn.now < ngn.full && (
+        <span className="lr-was">
+          <s>{money(ngn.full)}</s>
+          <span className="lr-tag">{pct}% off</span>
+        </span>
+      )}
+    </div>
+  );
   const cta = (label) =>
     owned ? (
       <button type="button" className="lx-cta lx-cta-block lr-cta" onClick={onRead}>
@@ -113,7 +125,7 @@ export default function ResourceView({
         <h1 className="lr-title">{r.title}</h1>
         {r.subtitle && <p className="lr-sub">{r.subtitle}</p>}
         <div className="lr-price-row">
-          <strong className="lr-price">{priceText}</strong>
+          {priceBlock}
           {!r.free && <span className="lr-muted">One-time purchase</span>}
         </div>
         {cta("Get this resource")}
@@ -183,7 +195,7 @@ export default function ResourceView({
         <div className="lr-buy-box">
           <p className="lr-eyebrow">Get your copy</p>
           <div className="lr-price-row">
-            <strong className="lr-price">{priceText}</strong>
+              {priceBlock}
             {!r.free && <span className="lr-muted">One-time purchase</span>}
           </div>
           {cta("Get your copy now")}
