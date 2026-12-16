@@ -6,7 +6,7 @@
 // else keeps seeing the coming soon card.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, Library as LibraryIcon, Loader2, Sparkles, X } from "lucide-react";
+import { Check, Library as LibraryIcon, Loader2, Search, X } from "lucide-react";
 import LearnComingSoon from "../Components/learn/LearnComingSoon";
 import { PlainCover } from "../Components/learn/ResourceView";
 import useBookCheckout from "../Components/learn/useBookCheckout";
@@ -165,6 +165,7 @@ function LearnShop() {
   const [loadError, setLoadError] = useState("");
   const [offset, setOffset] = useState(0);
   const [offerOver, setOfferOver] = useState(false);
+  const [query, setQuery] = useState("");
 
   const setTab = (id) => {
     const next = new URLSearchParams(params);
@@ -220,22 +221,17 @@ function LearnShop() {
   const offerActive = data ? data.offer.active && !offerOver : false;
   const endsAt = data?.offer.endsAt || OFFER_FALLBACK_ENDS_AT;
 
-  // Featured for you: the first featured resource the member doesn't own yet.
-  // Once they own it, the next one they don't own moves up (featured ones
-  // first, then Explore Resources, then bundles).
   const ownedBooks = new Set(library.map((i) => i.bookId));
   const ownsAll = (r) => r.books.every((b) => ownedBooks.has(b));
-  const featuredOrder = [
-    ...resources.filter((r) => r.placements.includes("featured")),
-    ...resources.filter((r) => !r.placements.includes("featured") && r.placements.includes("explore")),
-    ...resources.filter((r) => !r.placements.includes("featured") && !r.placements.includes("explore") && r.bundle),
-  ];
-  const featured = featuredOrder.find((r) => !ownsAll(r)) || featuredOrder[0];
+  const q = query.trim().toLowerCase();
+  const matches = (r) => !q || `${r.title} ${r.subtitle || ""}`.toLowerCase().includes(q);
   // Ones the member already owns go to the end (Sheriff, 15 Dec).
   const explore = resources
+    .filter(matches)
     .filter((r) => r.placements.includes("explore"))
     .sort((a, b) => Number(a.books.length > 0 && ownsAll(a)) - Number(b.books.length > 0 && ownsAll(b)));
   const bundles = resources
+    .filter(matches)
     .filter((r) => r.placements.includes("savemoney") || r.placements.includes("collections"))
     .sort((a, b) => Number(b.placements.includes("collections")) - Number(a.placements.includes("collections")));
   const paidSingles = resources.filter((r) => !r.bundle && !r.free).map((r) => r.id);
@@ -279,6 +275,19 @@ function LearnShop() {
           </button>
         ))}
       </div>
+
+      {tab !== "library" && (
+        <label className="lr-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search resources"
+            aria-label="Search resources"
+          />
+        </label>
+      )}
 
       {payment && (
         <div className={`lx-banner lx-banner-${payment.kind}`} role="status">
@@ -325,40 +334,6 @@ function LearnShop() {
       )}
 
       {tab === "all" && offerActive && <Countdown endsAt={endsAt} offset={offset} onEnded={onOfferEnded} />}
-
-      {tab === "all" && featured && (
-        <section className="learn-hero lx-featured-hero" aria-labelledby="lr-featured-title">
-          <div className="learn-hero-main">
-            <div className="lr-hero-tags">
-              <span className="learn-badge">
-                <Sparkles size={14} aria-hidden="true" />
-                Featured for you
-              </span>
-              {formatPill(featured)}
-              {pill(featured)}
-            </div>
-            <h2 id="lr-featured-title" className="learn-hero-title">
-              {featured.title}
-            </h2>
-            {featured.subtitle && <p className="learn-hero-text">{featured.subtitle}</p>}
-            <div className="lx-featured-hero-price">
-              <PriceLine r={featured} featured />
-            </div>
-            {owned(featured) ? (
-              <button type="button" className="learn-cta" onClick={() => readOwned(featured)}>
-                Read now <ArrowRight size={18} />
-              </button>
-            ) : (
-              <button type="button" className="learn-cta" onClick={() => open(featured.id)}>
-                Explore Collection <ArrowRight size={18} />
-              </button>
-            )}
-          </div>
-          <div className="learn-hero-media">
-            <Cover resource={featured} className="learn-hero-img" />
-          </div>
-        </section>
-      )}
 
       {tab === "all" && continueItems.length > 0 && (
         <section className="lx-section">
@@ -424,8 +399,11 @@ function LearnShop() {
               const save = r.prices.NGN.full - r.prices.NGN.now;
               const items = r.includes.map((id) => byId[id]).filter(Boolean);
               return (
-                <article key={r.id} className="lx-book">
-                  <div className="lx-cover lx-cover-md lr-old-bundle-cover" aria-hidden="true">
+                <article key={r.id} className={`lx-book ${best ? "lr-collection" : ""}`}>
+                  <div
+                    className={`lx-cover lx-cover-md lr-old-bundle-cover ${best ? "lr-collection-cover" : ""}`}
+                    aria-hidden="true"
+                  >
                     {items.map((it) => (
                       <Cover key={it.id} resource={it} className="lr-old-mini" />
                     ))}
@@ -471,6 +449,10 @@ function LearnShop() {
             })}
           </div>
         </section>
+      )}
+
+      {tab !== "library" && q && explore.length === 0 && bundles.length === 0 && (
+        <p className="lx-muted">No resources found.</p>
       )}
 
       {tab === "library" && (

@@ -2489,3 +2489,130 @@ img.learn-hero-img,
 .lr-page .lr-block-head + .lr-muted {
   margin-top: -8px;
 }
+
+/* ---------- Learn page, 16 Dec (Sheriff): search bar, The Complete
+   Collection as a wide card with all its covers, and the Home font scale. */
+.lr-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0 14px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.lr-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px; /* 16px stops iPhone zooming in */
+}
+
+.lr-search input::placeholder {
+  color: var(--text-secondary);
+}
+
+.lr-search:focus-within {
+  border-color: var(--olive-bright, #79774e);
+}
+
+.lx-book.lr-collection {
+  grid-column: 1 / -1;
+}
+
+.lr-old-bundle-cover.lr-collection-cover {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 150px));
+  justify-content: center;
+  gap: 8px;
+  height: auto;
+  padding: 12px;
+}
+
+.lr-collection-cover .lr-old-mini {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+/* Home font scale */
+.lx-page .learn-title {
+  font-size: 26px;
+}
+
+.lx-page .learn-subtitle {
+  font-size: 13px;
+}
+
+.lx-page .lx-section-head h2 {
+  font-size: 16px;
+}
+
+.lx-page .lx-section-head p {
+  font-size: 12px;
+}
+
+.lx-page .lr-eyebrow {
+  font-size: 11px;
+}
+
+.lx-page .lr-count-unit strong {
+  font-size: 24px;
+}
+
+.lx-page .lr-count-unit span {
+  font-size: 11px;
+}
+
+.lx-page .lr-count-sep {
+  font-size: 16px !important;
+}
+
+.lx-page .lr-count-date {
+  font-size: 12px;
+}
+
+.lx-page .lx-book-title {
+  font-size: 14px;
+}
+
+.lx-page .lx-book-text,
+.lx-page .lx-book-note {
+  font-size: 12px;
+}
+
+.lx-page .lr-card-price strong,
+.lx-page .lr-bundle-price strong {
+  font-size: 16px;
+}
+
+.lx-page .lr-card-price s,
+.lx-page .lr-bundle-price s,
+.lx-page .lr-bundle-price .lr-text {
+  font-size: 11px;
+}
+
+.lx-page .lr-tag,
+.lx-page .lr-format,
+.lx-page .lr-bundle-meta {
+  font-size: 10px;
+}
+
+.lx-page .lx-cta {
+  font-size: 13px;
+}
+
+.lx-page .lx-progress-info h3,
+.lx-page .lx-progress-info strong {
+  font-size: 14px;
+}
