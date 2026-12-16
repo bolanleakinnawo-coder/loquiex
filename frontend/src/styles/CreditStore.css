@@ -840,3 +840,28 @@
   flex-direction: column;
   gap: 4px;
 }
+
+/* Wider screens (Sheriff 2026-12-16): the page and the package cards fill
+   the width like other pages; three packages show at a time. */
+@media (min-width: 900px) {
+  .cs-page {
+    max-width: 1200px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .cs-track {
+    margin: 0;
+    padding: 2px 0 4px;
+  }
+
+  .cs-pkg {
+    flex: 0 0 calc((100% - 24px) / 3);
+    scroll-snap-align: start;
+  }
+
+  .cs-continue {
+    align-self: center;
+    max-width: 480px;
+  }
+}
