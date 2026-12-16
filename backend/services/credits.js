@@ -196,8 +196,10 @@ function flat(extra) {
 
 // New members from launch day; before launch, the testers (so they can see
 // it). Members who joined before launch don't get it.
+// Sheriff 2026-12-16: only new members who join from launch day, never
+// existing members (testers included).
 function welcomeDue(user, now = new Date()) {
-  if (!creditsLaunched(now)) return true; // only reached for testers
+  if (!creditsLaunched(now)) return false;
   const created = user.createdAt ? new Date(user.createdAt) : null;
   return Boolean(created && creditsLaunched(created));
 }
