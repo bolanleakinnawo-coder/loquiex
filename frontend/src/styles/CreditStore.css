@@ -865,3 +865,22 @@
     max-width: 480px;
   }
 }
+
+/* Phones (Sheriff 2026-12-16): every card runs the full width of the screen
+   like the other pages (the app already pads the page). */
+@media (max-width: 899px) {
+  .cs-page {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+  }
+
+  .cs-track {
+    margin: 0 -18px;
+    padding: 2px 18px 4px;
+  }
+
+  .cs-pkg {
+    flex-basis: calc(100% - 24px);
+  }
+}
