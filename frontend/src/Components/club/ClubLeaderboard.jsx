@@ -56,7 +56,8 @@ export default function ClubLeaderboard({ onError }) {
     };
   }, [onError]);
 
-  const rows = data?.rows || [];
+  // Sheriff: the list stops at 10; "Your position" still shows any rank.
+  const rows = (data?.rows || []).slice(0, 10);
   const podium = [rows[1], rows[0], rows[2]];
   const rest = rows.slice(3);
   const me = data?.me;
@@ -113,6 +114,7 @@ export default function ClubLeaderboard({ onError }) {
               {rest.map((row) => (
                 <li key={row.rank} className={row.me ? "is-me" : ""}>
                   <span className="cl-lb-n">{row.rank}</span>
+                  <Avatar person={{ ...row, photo: "" }} size="xs" />
                   <span className="cl-lb-name">{row.me ? "You" : row.name}</span>
                   <Stats row={row} />
                 </li>
