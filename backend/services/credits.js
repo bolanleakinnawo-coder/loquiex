@@ -17,7 +17,7 @@ const mongoose = require("mongoose");
 const User = require("../MODELS/User");
 const { getSettings } = require("./clubAccess");
 const { accessPlanIdOf, planFromTeam, isOnAiTrial, aiTrialEndsAt } = require("../utils/plans");
-const { WELCOME, packageById, creditsLaunched } = require("../utils/credits");
+const { WELCOME, packageById, creditsLaunched, CREDITS_LAUNCH_AT } = require("../utils/credits");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -172,9 +172,17 @@ async function stateFor(userId, now = new Date()) {
     const user = await loadUser(userId);
     if (!user) return null;
     const live = await creditsLiveFor(user, now);
-    const lots = plainLots(user);
+    let lots = plainLots(user);
     const extra = {};
     let changed = false;
+    // Sheriff 2026-12-16: welcome credits given to members who joined
+    // before launch (the testers, before the fix) are taken away.
+    const keep = lots.filter((l) => !(l.source === "welcome" && !welcomeDue(user, new Date(CREDITS_LAUNCH_AT))));
+    if (keep.length !== lots.length) {
+      lots = keep;
+      extra["credits.welcomeSeenAt"] = now;
+      changed = true;
+    }
     if (live && !user.credits?.welcomeAt && welcomeDue(user, now)) {
       lots.push(welcomeLot(now));
       extra["credits.welcomeAt"] = now;
