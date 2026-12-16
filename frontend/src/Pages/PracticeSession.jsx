@@ -16,10 +16,11 @@ import {
 import {
   LEVEL_META,
   DEFAULT_SPEAK_SECONDS,
-  RESEARCH_SPEAK_DURATIONS,
+  speakDurationsFor,
   describeSpeakTime,
 } from "../data/prompts";
 import { canUseAiFeedback, fetchAiAllowance } from "../data/plans";
+import { saveCredits } from "../lib/credits";
 import api from "../api/axios";
 import FeedbackReport from "../Components/practice/FeedbackReport";
 import WrapUp from "../Components/practice/WrapUp";
@@ -180,7 +181,7 @@ function PracticeSessionAttempt() {
   const [speakTotal, setSpeakTotal] = useState(() => {
     const chosen = location.state?.speakSeconds || DEFAULT_SPEAK_SECONDS;
     // Only 30 sec, 45 sec and 1 min are offered (round 10, everywhere).
-    if (!RESEARCH_SPEAK_DURATIONS.some((d) => d.seconds === chosen)) {
+    if (!speakDurationsFor().some((d) => d.seconds === chosen)) {
       return 60;
     }
     return chosen;
@@ -528,10 +529,12 @@ function PracticeSessionAttempt() {
         { timeout: 120000 },
       );
 
+      if (res.data?.credits) saveCredits(res.data.credits);
       setReport(res.data);
       setPhase("feedback");
     } catch (err) {
-      if (err.response?.data?.code === "UPGRADE_REQUIRED") {
+      if (err.response?.data?.credits) saveCredits(err.response.data.credits);
+      if (err.response?.data?.code === "UPGRADE_REQUIRED" || err.response?.data?.code === "NO_CREDITS") {
         // Trial ended or today's trial reviews used: back to the wrap-up
         // page, refreshed, with the server's reason.
         setUnlockNote(err.response.data.message || "");
@@ -769,7 +772,7 @@ function PracticeSessionAttempt() {
             className="session-duration"
             value={speakTotal}
             onChange={setSpeakTotal}
-            options={RESEARCH_SPEAK_DURATIONS}
+            options={speakDurationsFor()}
           />
 
           <div className="session-tips-card session-tips-card-compact">

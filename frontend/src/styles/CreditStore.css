@@ -1,0 +1,842 @@
+/* Credit Store, Purchases and the welcome credits pop-up.
+   Home tab palette only (see :root in globals.css), Home/Learn type scale:
+   page title 22px, section 18px, card titles 15-17px, body 12-14px,
+   CTAs 14px. Buttons use the brand olive, not the mockup's bright green. */
+
+.cs-page {
+  --cs-accent: #b3b083; /* light olive, for labels on dark cards */
+  --cs-fill: #1b1d18;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 110px;
+  color: var(--text-primary);
+}
+
+.cs-page button {
+  font-family: inherit;
+}
+
+.cs-muted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cs-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cs-spin {
+  animation: cs-spin 0.9s linear infinite;
+  vertical-align: -3px;
+}
+
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- header ---------- */
+
+.cs-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-title {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.cs-icon-btn:hover {
+  background: var(--bg-secondary);
+}
+
+.cs-history {
+  color: var(--cs-accent);
+}
+
+/* ---------- banner ---------- */
+
+.cs-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  font-size: 13px;
+}
+
+.cs-banner span {
+  flex: 1;
+}
+
+.cs-banner-added {
+  border-color: var(--olive-primary);
+}
+
+.cs-banner-close {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* ---------- shared ---------- */
+
+.cs-eyebrow {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.cs-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+
+.cs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cs-sub {
+  margin: -6px 0 2px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--olive-primary);
+  border-radius: 999px;
+  background: var(--olive-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cs-btn:hover:not(:disabled) {
+  background: var(--olive-bright);
+  border-color: var(--olive-bright);
+}
+
+.cs-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cs-btn-outline {
+  background: transparent;
+  color: var(--cs-accent);
+}
+
+.cs-btn-outline:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.cs-error {
+  margin: 0;
+  color: #e6a08f;
+  font-size: 13px;
+}
+
+/* ---------- balance ---------- */
+
+.cs-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-card);
+}
+
+.cs-balance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cs-crown {
+  color: var(--cs-accent);
+}
+
+.cs-balance-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-balance-amount {
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cs-rates {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: right;
+  font-size: 13px;
+}
+
+.cs-rates dt {
+  color: var(--cs-accent);
+}
+
+.cs-rates dd {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.cs-balance-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-balance-foot > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-balance-foot strong {
+  font-size: 14px;
+}
+
+.cs-days-left {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* ---------- packages carousel ---------- */
+
+.cs-track {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cs-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-pkg {
+  display: flex;
+  flex: 0 0 min(82%, 340px);
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-card);
+  scroll-snap-align: center;
+}
+
+.cs-pkg.is-selected {
+  border-color: var(--olive-bright);
+}
+
+.cs-pkg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-pill {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.cs-tag {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+.cs-tag.is-rec {
+  color: var(--cs-accent);
+}
+
+.cs-pkg-name {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cs-pkg-price,
+.cs-summary-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cs-pkg-price strong {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cs-pkg-price span,
+.cs-summary-price span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cs-pkg-extra {
+  margin: 0;
+  color: var(--cs-accent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cs-pkg-row,
+.cs-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.cs-pkg-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-pkg-row span,
+.cs-line span {
+  color: var(--text-secondary);
+}
+
+.cs-pkg-row strong {
+  font-size: 16px;
+}
+
+.cs-line strong {
+  font-size: 14px;
+  text-align: right;
+}
+
+.cs-bonus {
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--cs-fill);
+}
+
+.cs-bonus-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cs-bonus-title svg {
+  color: var(--cs-accent);
+}
+
+.cs-bonus-sub {
+  margin: 6px 0 0;
+  color: var(--cs-accent);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.cs-bonus-none {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cs-pkg .cs-btn {
+  margin-top: auto;
+}
+
+.cs-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.cs-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--olive-muted);
+  cursor: pointer;
+  transition: width 0.2s ease;
+}
+
+.cs-dot.is-active {
+  width: 24px;
+  background: var(--cs-accent);
+}
+
+/* ---------- selected package ---------- */
+
+.cs-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.cs-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-summary-head > strong {
+  font-size: 16px;
+}
+
+.cs-summary-price {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.cs-summary-price strong {
+  color: var(--cs-accent);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cs-line-note {
+  margin: -6px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cs-total {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-total span {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cs-total strong {
+  color: var(--cs-accent);
+  font-size: 20px;
+}
+
+/* ---------- what your credits can do ---------- */
+
+.cs-can {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cs-can-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+}
+
+.cs-can-icon {
+  color: var(--cs-accent);
+}
+
+.cs-can-num {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cs-can-unit {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cs-can-rate {
+  color: var(--cs-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-can-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cs-split,
+.cs-own {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.cs-split-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.cs-split-title svg {
+  flex-shrink: 0;
+  color: var(--cs-accent);
+}
+
+.cs-split-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cs-split-label {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-continue {
+  min-height: 48px;
+}
+
+/* ---------- currency choice ---------- */
+
+.cs-backdrop,
+.cw-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.cs-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 380px);
+  padding: 44px 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-card);
+}
+
+.cs-dialog-close,
+.cw-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cs-currency {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-chip {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cs-chip.is-active {
+  border-color: var(--olive-bright);
+  background: var(--olive-primary);
+}
+
+/* ---------- purchases ---------- */
+
+.cs-purchases {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-purchase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cs-purchase:last-child {
+  border-bottom: 0;
+}
+
+.cs-purchase > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-purchase strong {
+  font-size: 15px;
+}
+
+.cs-purchase span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cs-purchase .cs-purchase-amount {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.cs-purchase-amount strong {
+  color: var(--cs-accent);
+}
+
+/* ---------- Profile credits card ---------- */
+
+.cs-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cs-profile-card:hover {
+  border-color: var(--olive-primary);
+}
+
+.cs-profile-card .cs-balance-head svg {
+  color: #b3b083;
+}
+
+.cs-profile-card .cs-balance-amount {
+  font-size: 24px;
+}
+
+.cs-profile-card .cs-balance-foot {
+  padding-top: 10px;
+}
+
+/* ---------- welcome pop-up (Sheriff's design) ---------- */
+
+.cw-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: min(100%, 420px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 28px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-align: center;
+  font-family: inherit;
+}
+
+.cw-gift {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #23261d;
+  color: #b3b083;
+}
+
+.cw-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cw-sub {
+  margin: -8px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cw-bonus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #171a14;
+}
+
+.cw-eyebrow {
+  color: #b3b083;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.cw-amount {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.cw-valid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.cw-valid svg {
+  color: #b3b083;
+}
+
+.cw-what {
+  text-align: left;
+}
+
+.cw-what h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cw-what p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cw-foot {
+  margin: -4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.cw-dialog .cs-btn {
+  border-radius: 12px;
+}
+
+@media (min-width: 900px) {
+  .cs-page {
+    padding-top: 28px;
+  }
+}
+
+.cs-profile-card .cs-balance-foot > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

@@ -350,7 +350,8 @@ export class GroupCall {
       this.usage = usage;
       this.emit();
     });
-    this.on("group:time-up", () => this.end("time-up"));
+    // Credits (Dec 2026): { reason: "no-credits" } when the credits ran out.
+    this.on("group:time-up", (p) => this.end(p?.reason === "no-credits" ? "no-credits" : "time-up"));
     this.on("group:ended", ({ reason }) => this.end(reason));
     this.on("group:signal", ({ from, data }) => this.handleSignal(from, data));
     // After a network drop: take our seat back in the same room.

@@ -115,12 +115,24 @@ export default function WrapUp({
   onExplorePlans,
 }) {
   const state = allowance?.state;
-  const unlimited = allowance && !locked && allowance.limit === null;
+  // Credits (Dec 2026): 39 credits a minute, by the second.
+  const usesCredits = state === "credits";
+  const creditCost = usesCredits ? Math.round(((Number(seconds) || 0) * 39) / 60) : 0;
+  const shortOfCredits = usesCredits && (allowance.credits?.regular || 0) < creditCost;
+  const unlimited = allowance && !locked && !usesCredits && allowance.limit === null;
   const left = allowance?.left ?? null;
-  const outToday = !locked && !unlimited && left === 0;
+  const outToday = !locked && !unlimited && !usesCredits && left === 0;
 
   let allowanceBlock = null;
-  if (!locked && allowance) {
+  if (!locked && usesCredits) {
+    allowanceBlock = (
+      <div className="wrap-allowance">
+        <p className="wrap-eyebrow">Credit balance</p>
+        <p className="wrap-count">{Number(allowance.credits?.balance || 0).toLocaleString("en-NG")}</p>
+        <p className="wrap-count-label">Credits</p>
+      </div>
+    );
+  } else if (!locked && allowance) {
     const label =
       state === "trial" ? "Trial feedback allowance" : "Feedback allowance";
     let foot;
@@ -228,16 +240,27 @@ export default function WrapUp({
 
           <div className="wrap-cost">
             <span>Cost of this review</span>
-            <strong>{unlimited ? "Included in your plan" : "1 feedback credit"}</strong>
+            <strong>
+              {usesCredits
+                ? `${creditCost.toLocaleString("en-NG")} credits`
+                : unlimited
+                  ? "Included in your plan"
+                  : "1 feedback credit"}
+            </strong>
           </div>
           <button
             type="button"
             className="wrap-primary"
             onClick={onGetFeedback}
-            disabled={!canAnalyse || outToday}
+            disabled={!canAnalyse || outToday || shortOfCredits}
           >
-            {outToday ? "No reviews left today" : "Get my feedback"}
+            {outToday ? "No reviews left today" : shortOfCredits ? "Not enough credits" : "Get my feedback"}
           </button>
+          {shortOfCredits && (
+            <button type="button" className="wrap-link" onClick={onExplorePlans}>
+              Buy credits
+            </button>
+          )}
           {outToday && (
             <p className="wrap-hint">
               {state === "trial"

@@ -1,4 +1,4 @@
-import { SPEAK_DURATIONS } from "../../data/prompts";
+import { speakDurationsFor } from "../../data/prompts";
 import "../../styles/PracticeExtras.css";
 
 // "Choose your speaking duration": 30 sec, 45 sec or 1 min.
@@ -6,8 +6,9 @@ export default function DurationPicker({
   value,
   onChange,
   className = "",
-  options = SPEAK_DURATIONS,
+  options,
 }) {
+  options = options || speakDurationsFor();
   return (
     <div className={`duration-picker ${className}`}>
       <p className="duration-picker-label">Choose your speaking duration</p>

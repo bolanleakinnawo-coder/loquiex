@@ -48,6 +48,25 @@ export const DEFAULT_SPEAK_SECONDS = 60;
 // Research Mode uses the same 30 sec, 45 sec and 1 min.
 export const RESEARCH_SPEAK_DURATIONS = SPEAK_DURATIONS;
 
+// Credits (Sheriff, Dec 2026): members on credits choose 30 sec, 1 min or 2 min.
+export const CREDIT_SPEAK_DURATIONS = [
+  { seconds: 30, label: "30 sec" },
+  { seconds: 60, label: "1 min" },
+  { seconds: 120, label: "2 min" },
+];
+
+export function speakDurationsFor(user) {
+  let u = user;
+  if (u === undefined) {
+    try {
+      u = JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      u = null;
+    }
+  }
+  return u?.credits?.live ? CREDIT_SPEAK_DURATIONS : SPEAK_DURATIONS;
+}
+
 // "up to 30 seconds", "up to 45 seconds", "up to one minute"
 export function describeSpeakTime(seconds) {
   if (seconds < 60) return `${seconds} seconds`;

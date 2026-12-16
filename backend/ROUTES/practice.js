@@ -18,6 +18,10 @@ const {
   planIdOf,
 } = require("../utils/plans");
 const router = express.Router();
+const credits = require("../services/credits");
+const { aiCostOf } = require("../utils/credits");
+// Longest recording (2 min, plus a little for the timer).
+const MAX_SPEAK_SECONDS = 125;
 
 const authMiddleware = require("../middleware/auth");
 const r2 = require("../config/r2");
@@ -535,6 +539,11 @@ router.get("/ai-allowance", authMiddleware, async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found." });
 
     const now = new Date();
+    // Credits (Dec 2026): no daily count, the balance is the limit.
+    const creditState = await credits.stateFor(req.userId);
+    if (creditState?.summary?.inUse) {
+      return res.json({ state: "credits", credits: creditState.summary });
+    }
     const planId = planIdOf(user, now);
     const paid = planId !== "free";
     const onTrial = !paid && isOnAiTrial(user, now);
@@ -595,7 +604,20 @@ router.post(
       }
 
       const testingForAll = process.env.ANALYZER_FOR_ALL === "true";
-      if (!testingForAll && !(user && canUseAiFeedback(user))) {
+      // Credits (Dec 2026): members using credits pay 39 credits a minute,
+      // by the second, and have no daily limit. Charged once the feedback
+      // is ready.
+      const creditState = await credits.stateFor(req.userId);
+      const usesCredits = Boolean(creditState?.summary?.inUse);
+      const creditCost = usesCredits ? aiCostOf(Math.min(Number(recording.durationSeconds) || 0, MAX_SPEAK_SECONDS)) : 0;
+      if (usesCredits && credits.spendable(creditState, "ai") < creditCost) {
+        return res.status(402).json({
+          code: "NO_CREDITS",
+          message: "You don't have enough credits for AI feedback.",
+          credits: creditState.summary,
+        });
+      }
+      if (!usesCredits && !testingForAll && !(user && canUseAiFeedback(user))) {
         return res.status(403).json({
           code: "UPGRADE_REQUIRED",
           message:
@@ -605,7 +627,7 @@ router.post(
 
       // Daily allowance (the member's own calendar day): the free trial
       // gets Bloom's cap (round 18), or the paid plan's cap (Bloom 5, Flourish 12, Infinity none).
-      const dailyLimit = aiDailyLimit(user);
+      const dailyLimit = usesCredits ? null : aiDailyLimit(user);
       let usedBefore = null;
       if (!testingForAll && dailyLimit !== null) {
         const { used } = await aiUsedToday(req, user, recording._id);
@@ -685,6 +707,18 @@ router.post(
       recording.analyzedAt = new Date();
       await recording.save();
 
+      let creditsAfter = null;
+      // The time the app reported, or the last word heard if that's later.
+      const heardSeconds = Math.ceil(Number(words?.[words.length - 1]?.end) || 0);
+      const finalCost = usesCredits
+        ? Math.max(creditCost, aiCostOf(Math.min(heardSeconds, MAX_SPEAK_SECONDS)))
+        : 0;
+      if (usesCredits && finalCost > 0) {
+        const paid = await credits.charge(req.userId, finalCost, "ai", { partial: true });
+        creditsAfter = paid.summary;
+        if (!paid.ok) console.warn(`AI feedback ${recording._id}: charged ${paid.taken} of ${finalCost} credits.`);
+      }
+
       // Round 38 (Sheriff): "That's all your AI feedback for today."
       if (usedBefore !== null && usedBefore + 1 >= dailyLimit) {
         require("../services/autoPush")
@@ -692,7 +726,7 @@ router.post(
           .catch((err) => console.error("AI limit notification failed:", err.message));
       }
 
-      res.json({ transcript, metrics, analysis });
+      res.json({ transcript, metrics, analysis, ...(creditsAfter ? { credits: creditsAfter } : {}) });
     } catch (err) {
       // Log the reason, but never the transcript or audio.
       console.error("Analysis failed:", err.message);

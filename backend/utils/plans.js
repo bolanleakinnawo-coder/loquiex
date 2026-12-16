@@ -204,7 +204,9 @@ function isOnAiTrial(user, now = new Date()) {
 }
 
 // Round 14: a free member who hasn't started their free trial yet.
+// From credits launch day the welcome credits replace the trial (Sheriff).
 function canStartAiTrial(user) {
+  if (require("./credits").creditsLaunched()) return false;
   return Boolean(user?.trialByChoice && !user?.aiTrialStartedAt && !isPaid(user));
 }
 

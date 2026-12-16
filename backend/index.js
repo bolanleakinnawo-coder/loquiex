@@ -90,6 +90,7 @@ app.use("/api/testimonials", require("./ROUTES/testimonials"));
 app.use("/api/push", require("./ROUTES/push"));
 app.use("/api/group", require("./ROUTES/group"));
 app.use("/api/billing", require("./ROUTES/billing"));
+app.use("/api/credits", require("./ROUTES/credits"));
 app.use("/api/team", require("./ROUTES/team"));
 // Round 43 (Sheriff): Loquiex Club (testers only until opened in Admin > Club).
 app.use("/api/club", require("./ROUTES/club"));

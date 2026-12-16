@@ -25,6 +25,29 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // matches what the analyser will actually allow.
 export function AiFeedbackMeter({ allowance, infoOpen, onToggleInfo }) {
   if (!allowance) return null;
+  // Credits (Dec 2026): the balance instead of a daily count.
+  if (allowance.state === "credits") {
+    const balance = Number(allowance.credits?.balance || 0).toLocaleString("en-NG");
+    return (
+      <div className="ai-meter">
+        <p className="eyebrow ai-meter-label">FEEDBACK</p>
+        <button
+          type="button"
+          className="ai-meter-box"
+          onClick={onToggleInfo}
+          aria-expanded={infoOpen}
+          aria-controls="ai-meter-info"
+          aria-label={`${balance} credits`}
+        >
+          <span className="ai-meter-value">
+            {balance}
+            <Info size={13} strokeWidth={2} className="ai-meter-info-icon" aria-hidden="true" />
+          </span>
+          <span className="ai-meter-note">Credits</span>
+        </button>
+      </div>
+    );
+  }
   const { state, limit, left, used } = allowance;
   const locked = state === "locked";
   const unlimited = !locked && limit === null;
@@ -106,7 +129,9 @@ export function AiFeedbackInfo({ allowance }) {
   if (!allowance) return null;
   const { state, limit, left } = allowance;
   let text;
-  if (state === "locked" && allowance.trialAvailable) {
+  if (state === "credits") {
+    text = "AI Feedback: 39 credits/min.";
+  } else if (state === "locked" && allowance.trialAvailable) {
     text = `Start your 3-day free trial to get feedback, or choose a plan. Bloom gives you ${BLOOM_PER_DAY} a day.`;
   } else if (state === "locked") {
     text = `Your 3-day free trial has ended. Bloom gives you ${BLOOM_PER_DAY} a day.`;
@@ -127,7 +152,7 @@ export function AiFeedbackInfo({ allowance }) {
 // Free members only: a slim card nudging them to Bloom.
 export function AiFeedbackNudge({ allowance }) {
   const navigate = useNavigate();
-  if (!allowance || allowance.state === "paid") return null;
+  if (!allowance || allowance.state === "paid" || allowance.state === "credits") return null;
   const { state, limit, left, trialDaysLeft } = allowance;
 
   let title;

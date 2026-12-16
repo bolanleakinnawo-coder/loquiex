@@ -8,6 +8,7 @@ import LearnNotice from "../learn/LearnNotice";
 import PaymentSync from "./PaymentSync";
 import VerifyEmailNotice from "./VerifyEmailNotice";
 import PlanEndedNotice from "./PlanEndedNotice";
+import WelcomeCredits from "../credits/WelcomeCredits";
 
 export default function AppLayout() {
   // Round 22 (Sheriff): phone reminders on by default (see lib/push.js).
@@ -25,6 +26,7 @@ export default function AppLayout() {
         <PlanEndedNotice />
         <LearnNotice />
         <PaymentSync />
+        <WelcomeCredits />
         <Outlet />
       </main>
 

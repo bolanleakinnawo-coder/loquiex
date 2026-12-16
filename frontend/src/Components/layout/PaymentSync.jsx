@@ -12,13 +12,25 @@ const formatLongDate = (d) =>
   new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 import { PRODUCTS } from "../../data/learn";
 import { getSocket } from "../../lib/realtime";
+import { loadCredits } from "../../lib/credits";
 import "../../styles/GroupCall.css";
 
 const MIN_GAP_MS = 60 * 1000;
 
 function noticeFor(applied) {
   const book = applied.find((p) => p.kind === "book");
-  const plan = applied.find((p) => p.kind !== "book");
+  const credits = applied.find((p) => p.kind === "credits");
+  const plan = applied.find((p) => p.kind !== "book" && p.kind !== "credits");
+  if (credits) {
+    loadCredits().catch(() => {});
+    return {
+      icon: Sparkles,
+      title: "Payment received",
+      body: "Your credits have been added.",
+      action: "View credits",
+      url: "/app/credits",
+    };
+  }
   if (plan) {
     // Round 18: a Team Admin's individual plan starts when the team plan ends.
     const starts = plan.planStartsAt ? new Date(plan.planStartsAt) : null;
@@ -69,9 +81,10 @@ export default function PaymentSync() {
       if (n) setNotice(n);
     };
     const onLive = async (p) => {
-      if (p?.kind !== "book") await refreshPlanFromServer();
-      // Membership and Learn show their own confirmation after the pop-up.
-      if (/^\/app\/(membership|learn)/.test(window.location.pathname)) return;
+      if (p?.kind === "credits") await loadCredits().catch(() => {});
+      else if (p?.kind !== "book") await refreshPlanFromServer();
+      // Membership, Credit Store and Learn show their own confirmation after the pop-up.
+      if (/^\/app\/(membership|credits|learn)/.test(window.location.pathname)) return;
       const n = noticeFor([p || {}]);
       if (n) setNotice(n);
     };

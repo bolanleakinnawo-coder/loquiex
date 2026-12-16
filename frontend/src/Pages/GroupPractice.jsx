@@ -82,6 +82,7 @@ import {
   reminderHelp,
 } from "../lib/practiceReminders";
 import { getMyTeam } from "../lib/team";
+import { formatCredits, useCredits } from "../lib/credits";
 import "../styles/GroupCall.css";
 
 // The Group Practice tab on Practice is the lobby (live public rooms).
@@ -270,7 +271,7 @@ function formatCallTime(minutes) {
 // Small "Today's call time" card above Start a practice (design from the
 // daily call time mock). Real numbers from GET /api/group/usage.
 function DailyCallTime({ usage }) {
-  if (!usage?.loaded) return null;
+  if (!usage?.loaded || usage.credits) return null;
   const unlimited = usage.total === null;
   const total = Number(usage.total) || 0;
   const left = unlimited ? null : Math.max(0, Number(usage.left) || 0);
@@ -323,6 +324,27 @@ function DailyCallTime({ usage }) {
 // GET /api/group/usage. Tapping it shows the details underneath.
 function CallTimeMeter({ usage, infoOpen, onToggleInfo }) {
   if (!usage?.loaded) return null;
+  // Credits (Dec 2026): the balance instead of today's call time.
+  if (usage.credits) {
+    const balance = formatCredits(usage.credits.balance);
+    return (
+      <div className={`gpt-time-left ${usage.credits.balance <= 0 ? "is-empty" : ""}`}>
+        <button
+          type="button"
+          className="gpt-time-left-box"
+          onClick={onToggleInfo}
+          aria-expanded={infoOpen}
+          aria-label={`${balance} credits`}
+        >
+          <span className="gpt-time-left-value">{balance}</span>
+          <span className="gpt-time-left-label">
+            Credits
+            <Info size={14} strokeWidth={2} aria-hidden="true" />
+          </span>
+        </button>
+      </div>
+    );
+  }
   const unlimited = usage.total === null;
   const left = unlimited
     ? null
@@ -362,6 +384,7 @@ function CallTimeMeter({ usage, infoOpen, onToggleInfo }) {
 
 function callTimeDetail(usage) {
   if (!usage?.loaded) return "";
+  if (usage.credits) return "Group Calls: 5 credits/min.";
   if (usage.total === null)
     return `Infinity has unlimited call time. ${formatCallTime(usage.usedToday || 0)} used today.`;
   return `Your plan gives you ${formatCallTime(usage.total)} of call time a day. ${formatCallTime(Number(usage.usedToday) || 0)} used today. It resets at midnight.`;
@@ -595,6 +618,7 @@ const END_COPY = {
   "host-ended": "The host ended the call.",
   "signed-out": "Please sign in again to join group practice.",
   timeout: "We couldn't reach the server.",
+  "no-credits": "You don't have enough credits for group calls.",
   error: "Something went wrong.",
 };
 
@@ -2277,9 +2301,15 @@ export function GroupPracticeCall() {
               ? active.endReason.message
               : "Pick another practice or start your own."}
           </p>
-          <button className="gpc-primary" onClick={backToLobby}>
-            Back to Group Practice
-          </button>
+          {code === "no-credits" ? (
+            <button className="gpc-primary" onClick={() => navigate("/app/credits")}>
+              Buy credits
+            </button>
+          ) : (
+            <button className="gpc-primary" onClick={backToLobby}>
+              Back to Group Practice
+            </button>
+          )}
         </div>
       </div>
     );
@@ -2352,6 +2382,29 @@ function CodePill({ code, isPrivate }) {
 // while 2+ people are in the call; between those updates the bar and the
 // time keep counting down smoothly so members can see time running.
 function CallLimit({ usage, joinedAt, warning, together }) {
+  const credits = useCredits();
+  if (credits?.inUse) return <CallCredits credits={credits} joinedAt={joinedAt} />;
+  return <CallLimitTime usage={usage} joinedAt={joinedAt} warning={warning} together={together} />;
+}
+
+// Credits (Dec 2026): the balance at the top of the call.
+function CallCredits({ credits, joinedAt }) {
+  return (
+    <div className="gpc-limit">
+      <div className="gpc-limit-row">
+        <span className="gpc-limit-label">Credits</span>
+        <strong>{formatCredits(credits.balance)}</strong>
+        <span className="gpc-limit-timer">
+          <span className="gpc-live-dot" aria-hidden="true" />
+          <Elapsed since={joinedAt} />
+        </span>
+      </div>
+      <small>Group Calls: 5 credits/min. Time counts only while someone else is in the call.</small>
+    </div>
+  );
+}
+
+function CallLimitTime({ usage, joinedAt, warning, together }) {
   const unlimited = !usage || usage.total === null;
   const [now, setNow] = useState(() => Date.now());
   const serverLeft = unlimited ? null : Number(usage.left) || 0;

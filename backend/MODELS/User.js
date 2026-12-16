@@ -219,6 +219,9 @@ const userSchema = new mongoose.Schema(
       tries: { type: Number, default: 0 },
       lastTryAt: { type: Date, default: null },
     },
+    // Loquiex credits (Dec 2026), only changed by services/credits.js:
+    //   { lots: [...], v (change counter), welcomeAt, welcomeSeenAt }
+    credits: { type: mongoose.Schema.Types.Mixed, default: undefined },
     // Round 37 (Sheriff): a deleted account can be restored within 30 days.
     // While deletedAt is set the account is hidden everywhere (see the hooks
     // below) and can't sign in; after 30 days it is removed for good

@@ -390,6 +390,10 @@ function moneyOf(payment) {
 }
 
 function itemOf(payment) {
+  if (payment.kind === "credits") {
+    const pkg = require("../utils/credits").packageById(payment.productId);
+    return `${pkg ? pkg.name : "Loquiex"} credits`;
+  }
   if (payment.kind === "book") {
     const { titleOf } = require("./learnCatalog");
     return titleOf(payment.productId) || "Learn";
@@ -404,7 +408,7 @@ function itemOf(payment) {
 // date). Plans are prepaid, so this is when they need to renew.
 // Round 26 (Sheriff): {start} is the date the plan started.
 async function paymentSucceeded(payment) {
-  const plan = payment.kind !== "book";
+  const plan = payment.kind !== "book" && payment.kind !== "credits";
   const base = String(payment.planId || "").replace(/-team$/, "");
   const team = String(payment.planId || "").endsWith("-team");
   let ends = null;

@@ -62,7 +62,9 @@ export default function CallBar() {
           <span className="callbar-text">
             <strong>Your group call ended</strong>
             <span>
-              {call.endReason?.code === "time-up"
+              {call.endReason?.code === "no-credits"
+                ? "You don\u2019t have enough credits for group calls."
+                : call.endReason?.code === "time-up"
                 ? "You\u2019ve used today\u2019s group call time. It resets at midnight."
                 : "You can start or join another practice."}
             </span>

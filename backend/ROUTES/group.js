@@ -114,6 +114,11 @@ router.get("/usage", authMiddleware, async (req, res) => {
     });
     if (!user) return res.status(404).json({ message: "User not found." });
     await resolveTimeZone(req, user);
+    // Credits (Dec 2026): no daily call time; the balance is the limit.
+    const creditState = await require("../services/credits").stateFor(req.userId);
+    if (creditState?.summary?.inUse) {
+      return res.json({ ...summarise(user), total: null, left: null, credits: creditState.summary });
+    }
     res.json(summarise(user));
   } catch (err) {
     console.error(err);
@@ -217,7 +222,16 @@ router.post("/scheduled", authMiddleware, async (req, res) => {
       aiTrialStartedAt: 1,
     });
     if (!user) return res.status(404).json({ message: "User not found." });
-    if (!hasGroupPractice(user))
+    // Credits (Dec 2026): members using credits can plan calls (no seat cap).
+    const creditState = await require("../services/credits").stateFor(req.userId);
+    const usesCredits = Boolean(creditState?.summary?.inUse);
+    if (usesCredits && creditState.summary.balance <= 0)
+      return res.status(403).json({
+        message: "You don't have enough credits for group calls.",
+        code: "no-credits",
+      });
+    const seats = usesCredits ? { unlimitedSeats: true } : limitsFor(user);
+    if (!usesCredits && !hasGroupPractice(user))
       return res.status(403).json({
         message: "Group practice comes with Loquiex Bloom, Flourish and Infinity.",
         code: "no-plan",
@@ -254,7 +268,7 @@ router.post("/scheduled", authMiddleware, async (req, res) => {
 
     // "unlimited" (saved as 0) only for plans with unlimited seats.
     const wantsUnlimited = body.max === "unlimited" || Number(body.max) === 0;
-    if (wantsUnlimited && !limitsFor(user).unlimitedSeats)
+    if (wantsUnlimited && !seats.unlimitedSeats)
       return res.status(403).json({
         message: "Unlimited seats come with Loquiex Infinity.",
         code: "no-unlimited",
@@ -262,7 +276,7 @@ router.post("/scheduled", authMiddleware, async (req, res) => {
     const max = wantsUnlimited
       ? 0
       : Math.min(
-          limitsFor(user).maxSeats || 6,
+          seats.maxSeats || 6,
           Math.max(2, Math.floor(Number(body.max)) || 4),
         );
     // Round 11: "Practice as a team" planned for later: private to the team.

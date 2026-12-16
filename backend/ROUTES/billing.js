@@ -152,6 +152,10 @@ router.get("/quote", authMiddleware, async (req, res) => {
   if (!enabledCurrencies().includes(currency)) {
     return res.status(400).json({ message: "That currency isn't available." });
   }
+  // Credits replace subscriptions from launch day (Sheriff, Dec 2026).
+  if (require("../utils/credits").creditsLaunched()) {
+    return res.status(410).json({ code: "CREDITS_ONLY", message: "Plans are no longer sold. Buy credits instead." });
+  }
   try {
     const user = await User.findById(req.userId, QUOTE_FIELDS);
     if (!user) return res.status(404).json({ message: "User not found." });
@@ -333,8 +337,8 @@ router.post("/sync", authMiddleware, verifyLimiter, async (req, res) => {
       applied: applied.map((p) => ({
         reference: p.reference,
         kind: p.kind,
-        planId: p.kind === "book" ? null : p.planId,
-        productId: p.kind === "book" ? p.productId : null,
+        planId: p.kind === "book" || p.kind === "credits" ? null : p.planId,
+        productId: p.kind === "book" || p.kind === "credits" ? p.productId : null,
         amount: p.amountMinor / 100,
         currency: p.currency,
         planExpiresAt: p.planExpiresAt,
@@ -353,7 +357,7 @@ router.get("/me", authMiddleware, async (req, res) => {
   try {
     const [subscription, payments, autoRenewStatus] = await Promise.all([
       subscriptionFor(req.userId),
-      Payment.find({ user: req.userId, status: { $ne: "pending" }, kind: { $ne: "book" } })
+      Payment.find({ user: req.userId, status: { $ne: "pending" }, kind: { $nin: ["book", "credits"] } })
         .sort({ createdAt: -1 })
         .limit(12),
       autoRenew.statusFor(req.userId),
@@ -383,6 +387,9 @@ router.get("/me", authMiddleware, async (req, res) => {
 router.post("/start-trial", authMiddleware, async (req, res) => {
   try {
     const now = new Date();
+    if (require("../utils/credits").creditsLaunched(now)) {
+      return res.json({ subscription: await subscriptionFor(req.userId) });
+    }
     const result = await User.updateOne(
       { _id: req.userId, trialByChoice: true, aiTrialStartedAt: { $exists: false } },
       { $set: { aiTrialStartedAt: now } },

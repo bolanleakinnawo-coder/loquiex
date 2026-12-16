@@ -31,7 +31,7 @@ const MAX_TRIES = 3;
 
 // Called by services/billing.js for every successful plan payment.
 async function rememberCard(payment, tx) {
-  if (!payment || payment.kind === "book") return;
+  if (!payment || payment.kind === "book" || payment.kind === "credits") return;
   const auth = tx?.authorization || {};
   const isCard = String(tx?.channel || "").toLowerCase() === "card";
   if (isCard && auth.reusable && auth.authorization_code) {
@@ -218,6 +218,8 @@ async function renewOne(user, now) {
 
 async function runAutoRenewals(now = new Date()) {
   if (!paystack.isConfigured()) return;
+  // Credits replace subscriptions from launch day: plans don't renew.
+  if (require("../utils/credits").creditsLaunched(now)) return;
   const users = await User.find(
     { "autoRenew.on": true, "savedCard.authorizationCode": { $ne: "" } },
     {

@@ -46,6 +46,17 @@ import WelcomeIntro from "../Pages/WelcomeIntro"; // NEW
 import ReadyIntro from "../Pages/ReadyIntro"; // NEW
 import Waitlist from "../Pages/Waitlist";
 import Membership from "../Pages/Membership";
+import CreditStore from "../Pages/CreditStore";
+import CreditPurchases from "../Pages/CreditPurchases";
+import { useCredits } from "../lib/credits";
+
+// Credits (Dec 2026): the Credit Store replaces Membership once credits are
+// on for the member (testers until 19 Dec, then everyone). The Membership
+// page is kept for everyone else.
+function MembershipOrCredits() {
+  const credits = useCredits();
+  return credits?.live ? <CreditStore /> : <Membership />;
+}
 import TeamJoin from "../Pages/TeamJoin";
 import MyTeam from "../Pages/MyTeam";
 import { useParams } from "react-router-dom";
@@ -157,7 +168,9 @@ export default function AppRoutes() {
             path="practice/research-session"
             element={<PracticeSession />}
           />
-          <Route path="membership" element={<Membership />} />
+          <Route path="membership" element={<MembershipOrCredits />} />
+          <Route path="credits" element={<CreditStore />} />
+          <Route path="credits/purchases" element={<CreditPurchases />} />
           <Route path="team" element={<MyTeam />} />
           <Route path="team/join/:code" element={<OldTeamInvite />} />
           <Route path="help" element={<HelpSupport />} />

@@ -33,6 +33,8 @@ import {
   refreshPlanFromServer,
 } from "../data/plans";
 import MembershipCard from "../Components/MembershipCard";
+import CreditsCard from "../Components/credits/CreditsCard";
+import { loadCredits, useCredits } from "../lib/credits";
 import {
   getNotificationPrefs,
   setNotificationPrefs,
@@ -51,6 +53,10 @@ export default function Profile({ user }) {
   const location = useLocation();
   const storedUser = user || getStoredUser();
   const [profileUser, setProfileUser] = useState(storedUser);
+  const credits = useCredits();
+  useEffect(() => {
+    loadCredits().catch(() => {});
+  }, []);
   // main | stats | win | practices | usage | notifications | account
   const [view, setView] = useState(location.state?.open || "main");
   const [profileTab, setProfileTab] = useState(() => {
@@ -867,14 +873,18 @@ export default function Profile({ user }) {
             Edit profile
           </button>
         </div>
-        <MembershipCard
-          user={profileUser}
-          currency={lastPaidCurrency}
-          prices={mergePrices(billing?.prices)}
-          onClick={() =>
-            navigate("/app/membership", { state: { from: "profile" } })
-          }
-        />
+        {credits?.inUse ? (
+          <CreditsCard credits={credits} onClick={() => navigate("/app/credits")} />
+        ) : (
+          <MembershipCard
+            user={profileUser}
+            currency={lastPaidCurrency}
+            prices={mergePrices(billing?.prices)}
+            onClick={() =>
+              navigate("/app/membership", { state: { from: "profile" } })
+            }
+          />
+        )}
       </section>
 
       <div className="pf-tabs" role="tablist" aria-label="Profile sections">

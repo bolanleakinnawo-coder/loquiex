@@ -13,6 +13,7 @@
 
 import api from "../api/axios";
 import { isPaystackUrl, openPaystackPopup } from "../lib/paystackPopup";
+import { creditsInUse, saveCredits } from "../lib/credits";
 
 export const PLANS = [
   {
@@ -187,6 +188,8 @@ export function aiTrialDaysLeft(user = getStoredUser()) {
 // 3 days of everything in Loquiex Bloom.
 export const TRIAL_PLAN_ID = "bloom";
 export function effectiveLimits(user = getStoredUser()) {
+  // Credits (Dec 2026): no daily limits or seat caps; the balance is the limit.
+  if (creditsInUse(user)) return PLANS.find((p) => p.id === "infinity").limits;
   const plan = getPlan(user);
   if (plan.id === "free" && isOnAiTrial(user)) {
     return PLANS.find((p) => p.id === TRIAL_PLAN_ID).limits;
@@ -196,10 +199,13 @@ export function effectiveLimits(user = getStoredUser()) {
 
 // A paid plan, or the free trial (which gives Bloom's features).
 export function hasPlanFeatures(user = getStoredUser()) {
+  // Credits (Dec 2026): members with credits get Research and Yap Mode too.
+  if (creditsInUse(user)) return (user?.credits?.balance || 0) > 0;
   return isPaidPlan(user) || isOnAiTrial(user);
 }
 
 export function canUseAiFeedback(user = getStoredUser()) {
+  if (creditsInUse(user)) return (user?.credits?.regular || 0) > 0;
   return getPlanId(user) !== "free" || isOnAiTrial(user);
 }
 
@@ -361,7 +367,8 @@ export function isPaidPlan(user) {
 }
 
 // Group practice is on every paid plan (Bloom included from round 10).
-export function hasGroupPractice(user) {
+export function hasGroupPractice(user = getStoredUser()) {
+  if (creditsInUse(user)) return (user?.credits?.balance || 0) > 0;
   return effectiveLimits(user).groupMinutesPerMonth !== 0;
 }
 
@@ -662,6 +669,7 @@ export async function fetchGroupUsage() {
   try {
     const { data } = await api.get("/api/group/usage");
     applyServerGroupDays(data.days);
+    if (data.credits) saveCredits(data.credits);
     return data;
   } catch {
     return null;

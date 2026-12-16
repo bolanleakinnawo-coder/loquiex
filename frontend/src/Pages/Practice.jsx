@@ -8,6 +8,7 @@ import {
   refreshPlanFromServer,
 } from "../data/plans";
 import DurationPicker from "../Components/practice/DurationPicker";
+import { loadCredits } from "../lib/credits";
 import {
   AiFeedbackMeter,
   AiFeedbackInfo,
@@ -131,7 +132,7 @@ export default function Practice() {
 
   useEffect(() => {
     // Keep the plan and group minutes fresh (used by the Group Practice card).
-    refreshPlanFromServer()
+    Promise.all([refreshPlanFromServer(), loadCredits().catch(() => null)])
       .then(() => {
         setModesUnlocked(hasPlanFeatures());
         return fetchGroupUsage();

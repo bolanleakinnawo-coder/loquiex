@@ -70,7 +70,9 @@ async function settlePayment(payment, { recheck = false } = {}) {
   );
 
   const applied =
-    payment.kind === "book"
+    payment.kind === "credits"
+      ? await require("./credits").addPackage(payment)
+      : payment.kind === "book"
       ? await addBooksToLibrary(payment)
       : TEAM_PLANS[payment.planId]
         ? await applyTeamPayment(payment)
@@ -125,8 +127,8 @@ function tellMember(payment) {
     emitToUser(String(payment.user), "payment:applied", {
       reference: payment.reference,
       kind: payment.kind || "plan",
-      planId: payment.kind === "book" ? null : payment.planId,
-      productId: payment.kind === "book" ? payment.productId : null,
+      planId: payment.kind === "book" || payment.kind === "credits" ? null : payment.planId,
+      productId: payment.kind === "book" || payment.kind === "credits" ? payment.productId : null,
     });
   } catch (err) {
     console.error("Payment notice failed:", err.message);
@@ -139,6 +141,8 @@ function tellMember(payment) {
 // possible duplicate so it can be refunded in Paystack.
 const DUPLICATE_PLAN_WINDOW_MS = 24 * 60 * 60 * 1000;
 async function findDuplicateOf(payment) {
+  // Buying credits again is normal (they add up).
+  if (payment.kind === "credits") return null;
   const query = {
     _id: { $ne: payment._id },
     user: payment.user,
@@ -154,7 +158,7 @@ async function findDuplicateOf(payment) {
   } else {
     const at = new Date(payment.createdAt || Date.now()).getTime();
     Object.assign(query, {
-      kind: { $ne: "book" },
+      kind: { $nin: ["book", "credits"] },
       planId: payment.planId,
       createdAt: {
         $gte: new Date(at - DUPLICATE_PLAN_WINDOW_MS),

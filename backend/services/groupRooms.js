@@ -45,6 +45,14 @@ const User = require("../MODELS/User");
 const ScheduledPractice = require("../MODELS/ScheduledPractice");
 const { hasGroupPractice, limitsFor } = require("../utils/plans");
 const { summarise, addMinutes, pruneOld } = require("../utils/groupUsage");
+const credits = require("./credits");
+const { callCostOf } = require("../utils/credits");
+
+// Seat rules for a member: credits members can host big calls (no cap).
+function seatLimitsOf(user) {
+  if (user?._credits) return { unlimitedSeats: true };
+  return limitsFor(user);
+}
 const sfu = require("./cloudflareSfu");
 
 const MAX_MEMBERS = Math.max(2, Number(process.env.GROUP_ROOM_MAX) || 6);
@@ -335,9 +343,17 @@ async function loadMember(userId) {
 }
 
 // Checks plan and minutes. Returns { user, summary } or { error }.
+// Credits (Dec 2026): members using credits need some credits left, pay
+// 5 credits a minute by the second, and have no daily limit or seat cap.
 async function checkAccess(userId) {
   const user = await loadMember(userId);
   if (!user) return { error: "not-found" };
+  const creditState = await credits.stateFor(userId);
+  if (creditState?.summary?.inUse) {
+    if (credits.spendable(creditState, "call") <= 0) return { error: "no-credits" };
+    user._credits = true;
+    return { user, summary: { ...summarise(user), total: null, left: null }, credits: creditState.summary };
+  }
   if (!hasGroupPractice(user)) return { error: "no-plan" };
   const summary = summarise(user);
   if (summary.left !== null && summary.left <= 0)
@@ -376,6 +392,11 @@ function addToRoom(socket, room, user, summary) {
     joinedAt: now,
     nextChargeAt: now + MINUTE_MS,
     usage: usagePayload(summary),
+    // Credits members: seconds counted and credits taken in this call.
+    credits: Boolean(user._credits),
+    creditSeconds: 0,
+    creditsTaken: 0,
+    lastTickAt: now,
   };
   const others = [...room.members.values()].map(publicMember);
   room.members.set(userId, member);
@@ -405,6 +426,8 @@ function errorMessage(code) {
       return "Group practice comes with Loquiex Bloom, Flourish and Infinity.";
     case "time-up":
       return "You've used all your group call time for today. It resets at midnight.";
+    case "no-credits":
+      return "You don't have enough credits for group calls.";
     case "full":
       return "This room is full. Try another room or start your own.";
     case "gone":
@@ -491,7 +514,7 @@ function registerGroupHandlers(socket) {
           : "";
       const unlimited =
         settings.max === "unlimited" &&
-        Boolean(limitsFor(access.user).unlimitedSeats);
+        Boolean(seatLimitsOf(access.user).unlimitedSeats);
       if (mode === "host" && !topic) return fail(ack, "no-topic");
       const room = {
         id: crypto.randomBytes(6).toString("hex"),
@@ -506,7 +529,7 @@ function registerGroupHandlers(socket) {
             : UNLIMITED_MAX
           : Math.min(
               seatCount(settings.max),
-              limitsFor(access.user).maxSeats || MAX_MEMBERS,
+              seatLimitsOf(access.user).maxSeats || MAX_MEMBERS,
             ),
         unlimited,
         sfu: unlimited && sfu.sfuReady(),
@@ -807,6 +830,10 @@ async function chargeMinutes() {
     const present = [...room.members.values()].filter((m) => !m.away);
     const together = present.length >= 2;
     for (const member of [...room.members.values()]) {
+      if (member.credits) {
+        await chargeCredits(member, now, together && !member.away);
+        continue;
+      }
       if (!together || member.away) {
         member.nextChargeAt = now + MINUTE_MS;
         continue;
@@ -830,6 +857,28 @@ async function chargeMinutes() {
         console.error("group minutes", err);
       }
     }
+  }
+}
+
+// Credits members: 5 credits a minute, by the second, only while in the call
+// with someone else. When the credits run out the call ends for them.
+async function chargeCredits(member, now, counting) {
+  const since = Math.max(0, now - (member.lastTickAt || now));
+  member.lastTickAt = now;
+  if (!counting) return;
+  member.creditSeconds += since / 1000;
+  const due = callCostOf(member.creditSeconds) - member.creditsTaken;
+  if (due <= 0) return;
+  try {
+    const paid = await credits.charge(member.userId, due, "call", { partial: true });
+    member.creditsTaken += paid.taken;
+    if (paid.summary) io.to(member.socketId).emit("credits:update", paid.summary);
+    if (!paid.ok || (paid.summary && paid.summary.balance <= 0)) {
+      io.to(member.socketId).emit("group:time-up", { reason: "no-credits" });
+      removeMember(member.userId);
+    }
+  } catch (err) {
+    console.error("group credits", err.message);
   }
 }
 
