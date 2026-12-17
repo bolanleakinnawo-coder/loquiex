@@ -189,6 +189,15 @@ router.get("/purchases", async (req, res) => {
   }
 });
 
+router.post("/announce-seen", async (req, res) => {
+  try {
+    await credits.markAnnounceSeen(req.userId);
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ message: "Please try again." });
+  }
+});
+
 router.post("/welcome-seen", async (req, res) => {
   try {
     await credits.markWelcomeSeen(req.userId);

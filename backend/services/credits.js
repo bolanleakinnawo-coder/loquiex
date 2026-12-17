@@ -144,6 +144,9 @@ function summaryOf(user, lots, now = new Date(), live = true) {
     daysLeft: until ? Math.max(0, Math.ceil((until.getTime() - now.getTime()) / DAY_MS)) : 0,
     welcome: Boolean(user?.credits?.welcomeAt),
     welcomeSeen: Boolean(user?.credits?.welcomeSeenAt),
+    // "Loquiex now runs on credits" pop-up: members who joined before launch.
+    announce: Boolean(user?.createdAt) && new Date(user.createdAt) < new Date(CREDITS_LAUNCH_AT),
+    announceSeen: Boolean(user?.credits?.announceSeenAt),
   };
 }
 
@@ -310,7 +313,12 @@ async function markWelcomeSeen(userId) {
   await User.updateOne({ _id: userId }, { $set: { "credits.welcomeSeenAt": new Date() } });
 }
 
+async function markAnnounceSeen(userId) {
+  await User.updateOne({ _id: userId }, { $set: { "credits.announceSeenAt": new Date() } });
+}
+
 module.exports = {
+  markAnnounceSeen,
   creditsLiveFor,
   stateFor,
   addPackage,

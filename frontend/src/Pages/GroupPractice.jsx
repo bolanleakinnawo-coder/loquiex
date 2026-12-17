@@ -2480,6 +2480,10 @@ function LiveCall({ call, session, dismissed, onDismiss, onBack, onLeave, onEndF
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [micBusy, setMicBusy] = useState(false);
+  const navigate = useNavigate();
+  const credits = useCredits();
+  // Credits (Sheriff 2026-12-17): warn at about 1 minute of call credits left.
+  const creditsLow = Boolean(credits?.inUse) && credits.balance > 0 && credits.balance <= 5;
   const unlimited = !usage || usage.total === null;
   const left = unlimited ? null : usage.left;
   const warning = unlimited
@@ -2579,6 +2583,18 @@ function LiveCall({ call, session, dismissed, onDismiss, onBack, onLeave, onEndF
           </CategorySwitch>
         )}
       </div>
+
+      {creditsLow && (
+        <div className="gpc-alert gpc-alert-warn" role="alert">
+          <p>
+            <Clock size={18} aria-hidden="true" />
+            1 minute of credits left
+          </p>
+          <button className="gpc-primary gpc-buy-credits" onClick={() => navigate("/app/credits")}>
+            Buy credits
+          </button>
+        </div>
+      )}
 
       {warning && dismissed !== warning && (
         <div className="gpc-alert gpc-alert-warn" role="alert">

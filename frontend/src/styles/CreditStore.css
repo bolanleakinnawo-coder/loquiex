@@ -947,3 +947,28 @@
     white-space: normal;
   }
 }
+
+/* ---------- "Loquiex now runs on credits" pop-up ---------- */
+
+.ca-rates {
+  gap: 8px;
+}
+
+.ca-rate {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+}
+
+.ca-rate span {
+  color: var(--text-secondary);
+}
+
+.ca-later {
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+}

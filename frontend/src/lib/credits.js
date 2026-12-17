@@ -99,3 +99,10 @@ export function formatCallTime(minutes) {
   if (!h) return `${r} min`;
   return r ? `${h} hr ${r} min` : `${h} hr`;
 }
+
+// "Loquiex now runs on credits" pop-up seen.
+export async function markAnnounceSeen() {
+  const credits = getStoredCredits();
+  if (credits) saveCredits({ ...credits, announceSeen: true });
+  await api.post("/api/credits/announce-seen").catch(() => {});
+}

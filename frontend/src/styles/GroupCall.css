@@ -4404,3 +4404,12 @@
 .gpt-locked-button.is-secondary:hover {
   background: rgba(100, 103, 66, 0.18);
 }
+
+/* Low credits bar in a call (Sheriff 2026-12-17). */
+.gpc-buy-credits {
+  align-self: flex-start;
+  width: auto;
+  min-height: 0;
+  padding: 9px 18px;
+  font-size: 14px;
+}
