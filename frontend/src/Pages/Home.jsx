@@ -17,6 +17,7 @@ import {
 } from "../lib/playableAudio";
 import StreakPopup from "../Components/StreakPopup";
 import useLiveStreak from "../hooks/useLiveStreak";
+import { useCredits } from "../lib/credits";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -95,6 +96,7 @@ function speakWord(word, availableVoices = []) {
 export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
+  const credits = useCredits();
   const [currentUser] = useState(() => location.state?.user || getStoredUser());
   const username = currentUser?.username || location.state?.username || "there";
 
@@ -224,7 +226,7 @@ export default function Home() {
             <span>Today's Practice</span>
           </div>
 
-          <h2>Get a topic. Speak for up to 1 minute.</h2>
+          <h2>Get a topic. Speak for up to {credits?.live ? "2 minutes" : "1 minute"}.</h2>
 
           <p>Build your ability to communicate clearly and confidently.</p>
 

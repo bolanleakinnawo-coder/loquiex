@@ -6,6 +6,7 @@ import {
   Bell,
   Check,
   ChevronRight,
+  Coins,
   CreditCard,
   Eye,
   EyeOff,
@@ -779,19 +780,31 @@ export default function Profile({ user }) {
       },
     ],
     membership: [
-      {
-        icon: CreditCard,
-        title: "Manage Membership",
-        text: "Plan, billing and renewal",
-        onClick: () =>
-          navigate("/app/membership", { state: { from: "profile" } }),
-      },
-      {
-        icon: TrendingUp,
-        title: "Usage & Limits",
-        text: "Your remaining allowances",
-        onClick: () => setView("usage"),
-      },
+      credits?.live
+        ? {
+            icon: Coins,
+            title: "Loquiex Credit Store",
+            onClick: () =>
+              navigate("/app/membership", { state: { from: "profile" } }),
+          }
+        : {
+            icon: CreditCard,
+            title: "Manage Membership",
+            text: "Plan, billing and renewal",
+            onClick: () =>
+              navigate("/app/membership", { state: { from: "profile" } }),
+          },
+      // Credit members have no allowances, so Usage & Limits is hidden.
+      ...(credits?.live
+        ? []
+        : [
+            {
+              icon: TrendingUp,
+              title: "Usage & Limits",
+              text: "Your remaining allowances",
+              onClick: () => setView("usage"),
+            },
+          ]),
       {
         icon: Users,
         title: "Invite & Earn",
@@ -967,7 +980,7 @@ function NavRow({
       </span>
       <span className="pf-row-text">
         <strong>{title}</strong>
-        <span>{text}</span>
+        {text && <span>{text}</span>}
       </span>
       <ChevronRight size={18} className="pf-row-chev" />
     </button>

@@ -508,75 +508,102 @@
 
 .cs-can {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .cs-can-tile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 16px;
 }
 
-.cs-can-icon {
-  color: var(--cs-accent);
-}
-
-.cs-can-num {
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.cs-can-unit {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.cs-can-rate {
-  color: var(--cs-accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cs-can-note {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.cs-split,
-.cs-own {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-}
-
-.cs-split-title {
+.cs-can-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  gap: 5px;
+  margin: 0 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.cs-split-title svg {
+.cs-can-head svg {
   flex-shrink: 0;
   color: var(--cs-accent);
 }
 
-.cs-split-text {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+.cs-can-num {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
-.cs-split-label {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+.cs-can-unit {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cs-can-rate {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cs-can-naira {
+  color: var(--cs-accent);
+  font-size: 12px;
+}
+
+.cs-can-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 4px 0 4px;
+}
+
+.cs-can-bars span {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--olive-primary);
+}
+
+.cs-can-bars span + span {
+  background: var(--olive-bright);
+}
+
+.cs-charged {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 2px 0;
+}
+
+.cs-charged-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cs-charged-title svg {
+  flex-shrink: 0;
+  color: var(--cs-accent);
+}
+
+.cs-charged-text {
+  margin: 0;
+  padding-left: 26px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .cs-continue {
@@ -912,5 +939,11 @@
   .cs-pkg .cs-btn {
     min-height: 38px;
     padding: 8px 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  .cs-can-head {
+    white-space: normal;
   }
 }

@@ -2,7 +2,7 @@
 // Packages, prices and rates come from the server (ROUTES/credits.js).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Coins, Gift, History, Info, Loader2, Mic, PieChart, Users, X } from "lucide-react";
+import { ChevronLeft, Coins, Gift, History, Info, Loader2, Mic, Shuffle, Users, X } from "lucide-react";
 import {
   formatCreditDate,
   formatCredits,
@@ -203,8 +203,6 @@ export default function CreditStore() {
   const total = selected.credits + selected.bonus;
   const aiReviews = Math.floor(selected.credits / rates.ai);
   const callMinutes = Math.floor(total / rates.call);
-  const splitReviews = Math.floor(selected.credits / 2 / rates.ai);
-  const splitMinutes = Math.floor(selected.credits / 2 / rates.call) + Math.floor(selected.bonus / rates.call);
 
   return (
     <div className="cs-page">
@@ -380,55 +378,46 @@ export default function CreditStore() {
 
       <section className="cs-section">
         <h2 className="cs-h2">What your credits can do</h2>
+        <p className="cs-sub">See what your balance gets you across Loquiex.</p>
         <div className="cs-can">
           <div className="cs-card cs-can-tile">
-            <Mic size={20} className="cs-can-icon" aria-hidden="true" />
-            <span className="cs-eyebrow">AI FEEDBACK</span>
+            <p className="cs-can-head">
+              <Mic size={14} aria-hidden="true" /> AI Feedback
+            </p>
             <strong className="cs-can-num">{formatCredits(aiReviews)}</strong>
-            <span className="cs-can-unit">1-minute reviews</span>
-            <span className="cs-can-rate">{rates.ai} credits per minute</span>
-            <span className="cs-can-note">If all your credits are used on AI Feedback.</span>
+            <span className="cs-can-unit">minutes</span>
+            <span className="cs-can-rate">{rates.ai} credits / min</span>
+            <span className="cs-can-naira">₦{rates.ai} / min</span>
           </div>
           <div className="cs-card cs-can-tile">
-            <Users size={20} className="cs-can-icon" aria-hidden="true" />
-            <span className="cs-eyebrow">GROUP CALLS</span>
+            <p className="cs-can-head">
+              <Users size={14} aria-hidden="true" /> Group Calls
+            </p>
             <strong className="cs-can-num">{formatCredits(callMinutes)}</strong>
-            <span className="cs-can-unit">Personal call minutes</span>
-            <span className="cs-can-rate">{rates.call} credits per minute</span>
-            <span className="cs-can-note">If all your credits are used on Group Calls.</span>
+            <span className="cs-can-unit">minutes</span>
+            <span className="cs-can-rate">{rates.call} credits / min</span>
+            <span className="cs-can-naira">₦{rates.call} / min</span>
+          </div>
+          <div className="cs-card cs-can-tile">
+            <p className="cs-can-head">
+              <Shuffle size={14} aria-hidden="true" /> Flexible Use
+            </p>
+            <strong className="cs-can-num">Both</strong>
+            <span className="cs-can-bars" aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            <span className="cs-can-unit">Use your credits however you like across both features.</span>
           </div>
         </div>
 
-        <div className="cs-card cs-split">
-          <p className="cs-split-title">
-            <PieChart size={20} aria-hidden="true" /> Prefer to split your credits?
+        <div className="cs-charged">
+          <p className="cs-charged-title">
+            <Info size={18} aria-hidden="true" /> How You're Charged
           </p>
-          <p className="cs-split-text">
-            You can use your regular credits across AI Feedback and Group Calls in any combination. Bonus credits are
-            reserved for Group Calls and are used first.
-          </p>
-          <span className="cs-eyebrow cs-split-label">EXAMPLE: 50/50 SPLIT</span>
-          <div className="cs-line">
-            <span>AI Feedback</span>
-            <strong>{formatCredits(splitReviews)} reviews</strong>
-          </div>
-          <div className="cs-line">
-            <span>Group Calls</span>
-            <strong>{formatCredits(splitMinutes)} minutes</strong>
-          </div>
-          <p className="cs-line-note">
-            Illustrative split using half of your regular credits for each service, with bonus credits added to Group
-            Calls.
-          </p>
-        </div>
-
-        <div className="cs-card cs-own">
-          <p className="cs-split-title">
-            <Info size={20} aria-hidden="true" /> You are only charged for your own time.
-          </p>
-          <p className="cs-split-text">
-            For example, if you spend 30 minutes in a call with 20 other participants, only your 30 minutes are
-            deducted from your credits. Each participant pays for their own time.
+          <p className="cs-charged-text">
+            You only pay for the exact time you use, even if it's just a few seconds. No rounding up to a full minute.
+            In group calls, you're charged only for the time you personally participate.
           </p>
         </div>
       </section>

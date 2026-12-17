@@ -3955,3 +3955,8 @@
 .pf-auto-renew .pf-row.is-disabled .pf-row-icon {
   opacity: 0.6;
 }
+
+/* Profile subtitle (Sheriff, 17 Dec): same size as the other tabs' subtitles. */
+.pf-page-header p {
+  font-size: 14px;
+}
