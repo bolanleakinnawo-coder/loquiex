@@ -2,7 +2,7 @@
 // Packages, prices and rates come from the server (ROUTES/credits.js).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Crown, Gift, History, Info, Loader2, Mic, PieChart, Users, X } from "lucide-react";
+import { ChevronLeft, Coins, Gift, History, Info, Loader2, Mic, PieChart, Users, X } from "lucide-react";
 import {
   formatCreditDate,
   formatCredits,
@@ -245,7 +245,7 @@ export default function CreditStore() {
       <section className="cs-balance" aria-label="Your credits">
         <div className="cs-balance-head">
           <span className="cs-eyebrow">LOQUIEX CREDITS</span>
-          <Crown size={24} className="cs-crown" aria-hidden="true" />
+          <Coins size={24} className="cs-crown" aria-hidden="true" />
         </div>
         <div className="cs-balance-main">
           <strong className="cs-balance-amount">{formatCredits(credits.balance)} credits</strong>

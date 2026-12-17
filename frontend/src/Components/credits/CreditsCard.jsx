@@ -1,27 +1,35 @@
-// Profile: the member's credit balance (opens the Credit Store).
-import { Crown } from "lucide-react";
+// Loquiex credit balance card (Sheriff 2026-12-17): same design as the
+// Loquiex membership card (MembershipCard.css).
+import { Coins } from "lucide-react";
 import { formatCreditDate, formatCredits } from "../../lib/credits";
-import "../../styles/CreditStore.css";
+import "../MembershipCard.css";
 
 export default function CreditsCard({ credits, onClick }) {
+  const Tag = onClick ? "button" : "section";
   return (
-    <button type="button" className="cs-profile-card" onClick={onClick}>
-      <span className="cs-balance-head">
-        <span className="cs-eyebrow">LOQUIEX CREDITS</span>
-        <Crown size={20} aria-hidden="true" />
+    <Tag
+      className={`mc-card ${onClick ? "is-button" : ""}`}
+      onClick={onClick}
+      {...(onClick ? { type: "button", "aria-label": "Your Loquiex credits" } : {})}
+    >
+      <span className="mc-glow" aria-hidden="true" />
+      <span className="mc-top">
+        <span className="mc-eyebrow">Loquiex credit</span>
+        <Coins size={22} className="mc-crown" aria-hidden="true" />
       </span>
-      <strong className="cs-balance-amount">{formatCredits(credits.balance)} credits</strong>
+      <span className="mc-plan">{formatCredits(credits.balance)}</span>
+      <span className="mc-price">Bonus: {formatCredits(credits.bonus)}</span>
       {credits.availableUntil && (
-        <span className="cs-balance-foot">
-          <span>
-            <span className="cs-eyebrow">AVAILABLE UNTIL</span>
+        <span className="mc-bottom">
+          <span className="mc-until">
+            <span className="mc-eyebrow">Valid until</span>
             <strong>{formatCreditDate(credits.availableUntil)}</strong>
           </span>
-          <span className="cs-days-left">
+          <span className="mc-days">
             {credits.daysLeft} {credits.daysLeft === 1 ? "day" : "days"} left
           </span>
         </span>
       )}
-    </button>
+    </Tag>
   );
 }
