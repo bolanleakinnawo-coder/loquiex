@@ -366,18 +366,15 @@ export default function CreditStore() {
             <span>Regular credits</span>
             <strong>{formatCredits(selected.credits)}</strong>
           </div>
-          {selected.bonus > 0 && (
-            <>
-              <div className="cs-line">
-                <span>Bonus Group Call credits</span>
-                <strong>{formatCredits(selected.bonus)}</strong>
-              </div>
-              <div className="cs-line">
-                <span>Extra personal call time</span>
-                <strong>{formatCredits(Math.floor(selected.bonus / rates.call))} minutes</strong>
-              </div>
-            </>
-          )}
+          {/* Sheriff 2026-12-17: shown for every package, 0 when there's no bonus. */}
+          <div className="cs-line">
+            <span>Bonus Group Call credits</span>
+            <strong>{formatCredits(selected.bonus)}</strong>
+          </div>
+          <div className="cs-line">
+            <span>Extra personal call time</span>
+            <strong>{formatCredits(Math.floor(selected.bonus / rates.call))} minutes</strong>
+          </div>
           <div className="cs-line cs-total">
             <span>Total credits</span>
             <strong>{formatCredits(total)}</strong>
