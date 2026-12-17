@@ -884,3 +884,33 @@
     flex-basis: calc(100% - 24px);
   }
 }
+
+/* Sheriff 2026-12-17: "Valid for" pill gets the credit card's olive wash;
+   package cards a bit smaller so the next card shows. */
+.cs-pill {
+  border-color: rgba(121, 119, 78, 0.45);
+  background:
+    linear-gradient(135deg, rgba(100, 103, 66, 0.55), rgba(100, 103, 66, 0.18) 70%),
+    var(--bg-card);
+}
+
+@media (max-width: 899px) {
+  .cs-pkg {
+    flex-basis: 76%;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .cs-pkg-name {
+    font-size: 19px;
+  }
+
+  .cs-pkg-price strong {
+    font-size: 22px;
+  }
+
+  .cs-pkg .cs-btn {
+    min-height: 38px;
+    padding: 8px 14px;
+  }
+}
