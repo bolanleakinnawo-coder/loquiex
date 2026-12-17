@@ -2399,7 +2399,7 @@ function CallCredits({ credits, joinedAt }) {
           <Elapsed since={joinedAt} />
         </span>
       </div>
-      <small>Group Calls: 5 credits/min. Time counts only while someone else is in the call.</small>
+      <small>Group Calls: 5 credits/min.</small>
     </div>
   );
 }

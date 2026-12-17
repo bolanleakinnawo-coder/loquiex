@@ -2,9 +2,8 @@
 // Packages, prices and rates come from the server (ROUTES/credits.js).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Coins, Gift, History, Info, Loader2, Mic, Shuffle, Users, X } from "lucide-react";
+import { ChevronLeft, Gift, History, Info, Loader2, Mic, Shuffle, Users, X } from "lucide-react";
 import {
-  formatCreditDate,
   formatCredits,
   loadCredits,
   startCreditCheckout,
@@ -13,6 +12,7 @@ import {
 import { isPaystackUrl, openPaystackPopup, preloadPaystack } from "../lib/paystackPopup";
 import { money } from "../lib/learn";
 import "../styles/CreditStore.css";
+import CreditsCard from "../Components/credits/CreditsCard";
 
 // "45 extra call minutes", "108 extra call minutes (1 hour 48 minutes)",
 // "240 extra call minutes (4 hours)".
@@ -240,32 +240,7 @@ export default function CreditStore() {
         </div>
       )}
 
-      <section className="cs-balance" aria-label="Your credits">
-        <div className="cs-balance-head">
-          <span className="cs-eyebrow">LOQUIEX CREDITS</span>
-          <Coins size={24} className="cs-crown" aria-hidden="true" />
-        </div>
-        <div className="cs-balance-main">
-          <strong className="cs-balance-amount">{formatCredits(credits.balance)} credits</strong>
-          <dl className="cs-rates">
-            <dt>AI Feedback</dt>
-            <dd>{rates.ai} credits/min</dd>
-            <dt>Group Calls</dt>
-            <dd>{rates.call} credits/min</dd>
-          </dl>
-        </div>
-        {credits.availableUntil && (
-          <div className="cs-balance-foot">
-            <div>
-              <span className="cs-eyebrow">AVAILABLE UNTIL</span>
-              <strong>{formatCreditDate(credits.availableUntil)}</strong>
-            </div>
-            <span className="cs-days-left">
-              {credits.daysLeft} {credits.daysLeft === 1 ? "day" : "days"} left
-            </span>
-          </div>
-        )}
-      </section>
+      <CreditsCard credits={credits} />
 
       <section className="cs-section">
         <h2 className="cs-h2">Choose your package</h2>

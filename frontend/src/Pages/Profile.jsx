@@ -794,8 +794,9 @@ export default function Profile({ user }) {
             onClick: () =>
               navigate("/app/membership", { state: { from: "profile" } }),
           },
-      // Credit members have no allowances, so Usage & Limits is hidden.
-      ...(credits?.live
+      // Credit members have no allowances, so Usage & Limits is hidden
+      // unless a plan is still running (Sheriff 2026-12-17).
+      ...(credits?.live && !credits?.planEndsAt
         ? []
         : [
             {
