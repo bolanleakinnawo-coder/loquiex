@@ -10,11 +10,13 @@ import { Check, Library as LibraryIcon, Loader2, Search, X } from "lucide-react"
 import LearnComingSoon from "../Components/learn/LearnComingSoon";
 import { PlainCover } from "../Components/learn/ResourceView";
 import useBookCheckout from "../Components/learn/useBookCheckout";
+import GiftPopup from "../Components/learn/GiftPopup";
 import { OFFER_FALLBACK_ENDS_AT } from "../data/learn";
 import {
   isLearnLaunched,
   loadLearn,
   loadLearnAccess,
+  claimLearnGift,
   FORMAT_LABELS,
   money,
   splitTimeLeft,
@@ -166,6 +168,7 @@ function LearnShop() {
   const [offset, setOffset] = useState(0);
   const [offerOver, setOfferOver] = useState(false);
   const [query, setQuery] = useState("");
+  const [gift, setGift] = useState(null);
 
   const setTab = (id) => {
     const next = new URLSearchParams(params);
@@ -196,6 +199,14 @@ function LearnShop() {
     syncPendingPayments().then((applied) => {
       if (applied.some((p) => p.kind === "book")) refresh();
     });
+    // First visit: the free book goes into their library, then the pop-up.
+    claimLearnGift()
+      .then(({ gift: g }) => {
+        if (!g) return;
+        setGift(g);
+        refresh();
+      })
+      .catch(() => {});
   }, [refresh]);
 
   // Back from Paystack's own page: confirm the payment with the server.
@@ -505,6 +516,16 @@ function LearnShop() {
             </>
           )}
         </section>
+      )}
+      {gift && (
+        <GiftPopup
+          onClose={() => setGift(null)}
+          onOpen={() => {
+            setGift(null);
+            setTab("library");
+            window.scrollTo({ top: 0 });
+          }}
+        />
       )}
     </div>
   );

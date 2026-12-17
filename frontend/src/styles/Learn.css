@@ -2616,3 +2616,130 @@ img.learn-hero-img,
 .lx-page .lx-progress-info strong {
   font-size: 14px;
 }
+
+/* ---------- Gift pop-up (Sheriff's design, 17 Dec) ---------- */
+.lr-gift-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.lr-gift {
+  position: relative;
+  display: grid;
+  width: min(100%, 420px);
+  padding: 28px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-card);
+  text-align: center;
+}
+
+.lr-gift-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.lr-gift-icon {
+  justify-self: center;
+  color: var(--olive-bright, #79774e);
+}
+
+.lr-gift h2 {
+  margin: 10px 0 4px;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.lr-gift-sub {
+  margin: 0 0 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.lr-gift-book {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  text-align: left;
+}
+
+.lr-gift-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.lr-gift-cover {
+  width: 96px;
+  height: 104px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #000;
+}
+
+.lr-gift-row p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lr-gift-ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--olive-bright, #79774e);
+  font-size: 12px;
+}
+
+.lr-gift-note {
+  margin: 18px 0 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.lr-gift-name,
+.lr-gift-role {
+  margin: 0;
+  text-align: left;
+}
+
+.lr-gift-name {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lr-gift-role {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.lr-gift-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}

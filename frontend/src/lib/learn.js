@@ -89,3 +89,9 @@ export function money(amount, currency = "NGN") {
 }
 
 export const FORMAT_LABELS = { template: "Template", guide: "Guide", workbook: "Workbook" };
+
+// The first-visit gift (free books into the library). { gift } or { gift: null }.
+export async function claimLearnGift() {
+  const { data } = await api.post("/api/learn/gift");
+  return data;
+}

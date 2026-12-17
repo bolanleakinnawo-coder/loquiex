@@ -215,6 +215,40 @@ router.post("/claim", checkoutLimiter, async (req, res) => {
   }
 });
 
+// POST /api/learn/gift: the first time a member opens Learn, every free
+// resource goes into their library and the gift pop-up shows once.
+// Answers { gift: { title, subtitle, cover, bookId } } or { gift: null }.
+router.post("/gift", async (req, res) => {
+  try {
+    const LearnGift = require("../MODELS/LearnGift");
+    if (await LearnGift.exists({ user: req.userId })) return res.json({ gift: null });
+    const free = (await catalog.publishedResources()).filter((r) => catalog.isFree(r) && !catalog.isBundle(r));
+    if (!free.length) return res.json({ gift: null });
+    try {
+      await LearnGift.create({ user: req.userId, slugs: free.map((r) => r.slug), seenAt: new Date() });
+    } catch (err) {
+      if (err.code === 11000) return res.json({ gift: null }); // another tab got there first
+      throw err;
+    }
+    await Promise.all(
+      free.map((r) =>
+        LibraryItem.updateOne(
+          { user: req.userId, bookId: r.slug },
+          { $setOnInsert: { productId: r.slug, paymentRef: "gift", purchasedAt: new Date() } },
+          { upsert: true },
+        ).catch((err) => {
+          if (err.code !== 11000) throw err;
+        }),
+      ),
+    );
+    const g = free[0];
+    res.json({ gift: { title: g.title, subtitle: g.subtitle || "", cover: g.cover?.url || "", bookId: g.slug } });
+  } catch (err) {
+    console.error("Learn gift failed:", err);
+    res.status(500).json({ gift: null });
+  }
+});
+
 // POST /api/learn/checkout
 router.post("/checkout", checkoutLimiter, async (req, res) => {
   if (!paystack.isConfigured()) {
