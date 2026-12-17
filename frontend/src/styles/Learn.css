@@ -2673,29 +2673,21 @@ img.learn-hero-img,
 
 .lr-gift-book {
   display: grid;
+  justify-items: center;
   gap: 12px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--bg-secondary);
-  text-align: left;
-}
-
-.lr-gift-row {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 0%, rgba(121, 119, 78, 0.28), transparent 70%), var(--bg-secondary);
 }
 
 .lr-gift-cover {
-  width: 96px;
-  height: 104px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: #000;
+  width: 108px;
+  height: auto;
+  mix-blend-mode: lighten; /* the picture's black background melts into the panel */
 }
 
-.lr-gift-row p {
+.lr-gift-desc {
   margin: 0;
   color: var(--text-secondary);
   font-size: 13px;
@@ -2703,26 +2695,55 @@ img.learn-hero-img,
 }
 
 .lr-gift-ready {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: var(--olive-bright, #79774e);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(100, 103, 66, 0.35);
+  color: var(--text-primary);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .lr-gift-note {
-  margin: 18px 0 12px;
+  margin: 18px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--olive-bright, #79774e);
+  text-align: left;
+}
+
+.lr-gift-note p {
+  margin: 0;
   color: var(--text-primary);
   font-size: 13px;
+  font-style: italic;
   line-height: 1.55;
-  text-align: left;
+}
+
+.lr-gift-sign {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lr-gift-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--olive-primary, #646742);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .lr-gift-name,
 .lr-gift-role {
-  margin: 0;
-  text-align: left;
+  display: block;
 }
 
 .lr-gift-name {
@@ -2741,5 +2762,5 @@ img.learn-hero-img,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }

@@ -27,23 +27,30 @@ export default function GiftPopup({ onOpen, onClose }) {
         <h2 id="lr-gift-title">Guess what????</h2>
         <p className="lr-gift-sub">I have something for you.</p>
         <div className="lr-gift-book">
-          <div className="lr-gift-row">
-            <img src={giftCover} alt="The Communication Audit" className="lr-gift-cover" />
-            <p>
-              A little guide to help you understand your communication strengths, spot what needs work, and know where
-              to begin.
-            </p>
-          </div>
+          <img src={giftCover} alt="The Communication Audit" className="lr-gift-cover" />
+          <p className="lr-gift-desc">
+            A little guide to help you understand your communication strengths, spot what needs work, and know where to
+            begin.
+          </p>
           <p className="lr-gift-ready">
             <Check size={14} aria-hidden="true" /> Already waiting in your library
           </p>
         </div>
-        <p className="lr-gift-note">
-          I believe becoming a better communicator starts with understanding where you are right now. So, here's a little
-          something to help you get started. I'm rooting for you!
-        </p>
-        <p className="lr-gift-name">Azimah</p>
-        <p className="lr-gift-role">Founder, Loquiex</p>
+        <blockquote className="lr-gift-note">
+          <p>
+            I believe becoming a better communicator starts with understanding where you are right now. So, here's a
+            little something to help you get started. I'm rooting for you!
+          </p>
+          <footer className="lr-gift-sign">
+            <span className="lr-gift-avatar" aria-hidden="true">
+              A
+            </span>
+            <span>
+              <span className="lr-gift-name">Azimah</span>
+              <span className="lr-gift-role">Founder, Loquiex</span>
+            </span>
+          </footer>
+        </blockquote>
         <button type="button" className="lx-cta lx-cta-block lr-gift-cta" onClick={onOpen}>
           Open your gift <ArrowRight size={16} aria-hidden="true" />
         </button>
