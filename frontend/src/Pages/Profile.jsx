@@ -14,7 +14,6 @@ import {
   Mic,
   Trash2,
   TrendingUp,
-  Trophy,
   User,
   Users,
 } from "lucide-react";
@@ -771,12 +770,6 @@ export default function Profile({ user }) {
         title: "Your Stats",
         text: "Your progress and milestones",
         onClick: () => setView("stats"),
-      },
-      {
-        icon: Trophy,
-        title: "Share a Win",
-        text: "Celebrate and share your progress",
-        onClick: () => setView("win"),
       },
       {
         icon: Mic,
