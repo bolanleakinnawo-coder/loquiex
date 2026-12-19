@@ -279,7 +279,11 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
 
     const now = new Date();
     const amountMinor = product.priceMinor(currency, now);
-    if (!amountMinor) return res.status(400).json({ message: "Choose a book." });
+    const usdAmountMinor = product.priceMinor("USD", now);
+    const ngnAmountMinor = product.priceMinor("NGN", now);
+    if (!amountMinor || !usdAmountMinor || !ngnAmountMinor) {
+      return res.status(400).json({ message: "Choose a book." });
+    }
 
     const reference = `LQX-${crypto.randomBytes(12).toString("hex")}`;
     const payment = await Payment.create({
@@ -289,23 +293,27 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
       kind: "book",
       productId,
       launchPrice: offerActive(now),
-      amountMinor,
-      currency,
+      amountMinor: usdAmountMinor,
+      currency: "USD",
+      expectedAmountMinor: usdAmountMinor,
+      expectedCurrency: "USD",
     });
 
     // Pop-up checkout needs no return address (see utils/returnUrl.js).
     const back = req.body?.popup !== false ? null : returnUrlFor(req, "/app/learn");
     const tx = await paystack.initializeTransaction({
       email: user.email,
-      amountMinor,
-      currency,
+      amountMinor: usdAmountMinor,
+      currency: "USD",
+      currencyOptionsMinor: { NGN: ngnAmountMinor },
       reference,
       callbackUrl: back,
       metadata: {
         userId: String(user._id),
         kind: "book",
         productId,
-        currency,
+        currency: "USD",
+        requestedCurrency: currency,
         cancel_action: back || undefined,
       },
     });

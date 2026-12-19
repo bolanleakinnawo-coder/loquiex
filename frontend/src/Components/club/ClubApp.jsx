@@ -139,29 +139,23 @@ export default function ClubApp({ onClosed }) {
           <h1 id="cl-intro-title" className="learn-title">
             Loquiex Club
           </h1>
-          <p className="learn-subtitle">Many voices. One community.</p>
+          <p className="learn-subtitle">A community for every Loquiex Star</p>
         </header>
-        <section className="cl-card cl-intro" aria-labelledby="cl-intro-title">
-          <div className="cl-intro-main">
-            <p className="cl-intro-text">
-              Connect with people who are learning to express themselves better. Share your thoughts,
-              practise together and keep growing.
-            </p>
-            <div className="cl-intro-count">
-              <p>
-                <Users size={22} aria-hidden="true" />
-                <strong>{Number(home.memberCount || 0).toLocaleString("en-US")}</strong>
-              </p>
-              <span>People have joined the community</span>
-            </div>
-          </div>
+        <section className="cl-intro" aria-labelledby="cl-intro-title">
           <img className="cl-intro-photo" src={communityPhoto} alt="" />
-          <div className="cl-intro-cta">
-            <h2 className="cl-intro-room">There&apos;s room for your voice here.</h2>
-            <p className="cl-intro-text">
-              Ask questions, celebrate your progress, find a speaking partner and build the habit of
-              communicating with confidence.
+          <h2 className="cl-intro-room">There&apos;s room for your voice here.</h2>
+          <div className="cl-intro-count">
+            <p>
+              <Users size={22} aria-hidden="true" />
+              <strong>{Number(home.memberCount || 0).toLocaleString("en-US")}</strong>
             </p>
+            <span>People have joined the community</span>
+          </div>
+          <p className="cl-intro-text">
+            Connect with people learning to express themselves better. Ask questions, celebrate your
+            progress, find a speaking partner, and build the habit of communicating with confidence together.
+          </p>
+          <div className="cl-intro-cta">
             {joinError && <p className="cl-error">{joinError}</p>}
             <button type="button" className="cl-btn cl-btn-wide" onClick={join} disabled={joining}>
               {joining ? "Joining..." : "Join Loquiex Club"}

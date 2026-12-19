@@ -267,7 +267,8 @@ export function formatMoney(amount, currency = "NGN") {
       maximumFractionDigits: 2,
     })}`;
   }
-  return formatNaira(amount);
+  if (currency === "NGN") return formatNaira(amount);
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(amount));
 }
 
 // Monthly price of a plan in a currency.

@@ -170,11 +170,19 @@ export default function CreditStore() {
 
   const onContinue = () => {
     const currencies = data?.currencies?.length ? data.currencies : ["NGN"];
-    if (currencies.length > 1) {
-      setPayError("");
-      setChoosingCurrency(true);
-    } else pay("NGN");
+    setPayError("");
+    if (!currencies.includes(currency)) setCurrency(currencies[0]);
+    setChoosingCurrency(true);
   };
+
+  useEffect(() => {
+    if (!choosingCurrency) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && !starting) setChoosingCurrency(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [choosingCurrency, starting]);
 
   if (error) {
     return (
@@ -418,7 +426,7 @@ export default function CreditStore() {
             if (e.target === e.currentTarget && !starting) setChoosingCurrency(false);
           }}
         >
-          <section className="cs-dialog" role="dialog" aria-modal="true" aria-label="Pay in">
+          <section className="cs-dialog cs-checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="cs-checkout-title">
             <button
               type="button"
               className="cs-dialog-close"
@@ -428,20 +436,39 @@ export default function CreditStore() {
             >
               <X size={20} />
             </button>
-            <div className="cs-currency" role="radiogroup" aria-label="Pay in">
-              {data.currencies.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={currency === c}
-                  className={`cs-chip ${currency === c ? "is-active" : ""}`}
-                  onClick={() => setCurrency(c)}
-                >
-                  {c === "NGN" ? "Naira (₦)" : "Dollars ($)"}
-                </button>
-              ))}
+            <div className="cs-checkout-head">
+              <h2 id="cs-checkout-title">Complete your purchase</h2>
+              <p>{selected.name}</p>
             </div>
+            {data.currencies.length > 1 && (
+              <div className="cs-currency" role="radiogroup" aria-label="Pay in">
+                {data.currencies.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={currency === c}
+                    className={`cs-chip ${currency === c ? "is-active" : ""}`}
+                    onClick={() => setCurrency(c)}
+                  >
+                    {c === "NGN" ? "Naira (₦)" : "Dollars ($)"}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="cs-checkout-total">
+              <span>You pay</span>
+              <strong>
+                {currency === "USD"
+                  ? usdLabel(selected.prices.USD)
+                  : money(selected.prices.NGN, "NGN")}
+              </strong>
+            </div>
+            <div className="cs-checkout-detail">
+              <span>Credits included</span>
+              <strong>{formatCredits(selected.credits + selected.bonus)}</strong>
+            </div>
+            <p className="cs-checkout-note">One secure payment. Your credits will be added to your balance.</p>
             {payError && (
               <p className="cs-error" role="alert">
                 {payError}
@@ -450,8 +477,9 @@ export default function CreditStore() {
             <button type="button" className="cs-btn" onClick={() => pay(currency)} disabled={starting}>
               {starting
                 ? "Opening secure payment…"
-                : `Continue to payment · ${currency === "USD" ? usdLabel(selected.prices.USD) : money(selected.prices.NGN, "NGN")}`}
+                : `Pay now · ${currency === "USD" ? usdLabel(selected.prices.USD) : money(selected.prices.NGN, "NGN")}`}
             </button>
+            <p className="cs-checkout-secure">Secure payment by Bachs</p>
           </section>
         </div>
       )}

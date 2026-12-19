@@ -138,14 +138,14 @@
 
 .cs-h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .cs-sub {
   margin: -6px 0 2px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .cs-btn {
@@ -367,7 +367,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .cs-pkg-row {
@@ -385,7 +385,7 @@
 }
 
 .cs-line strong {
-  font-size: 14px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -467,7 +467,7 @@
 }
 
 .cs-summary-head > strong {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .cs-summary-price {
@@ -478,7 +478,7 @@
 
 .cs-summary-price strong {
   color: var(--cs-accent);
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
 }
 
@@ -501,7 +501,7 @@
 
 .cs-total strong {
   color: var(--cs-accent);
-  font-size: 20px;
+  font-size: 19px;
 }
 
 /* ---------- what your credits can do ---------- */
@@ -527,7 +527,7 @@
   margin: 0 0 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -538,26 +538,26 @@
 }
 
 .cs-can-num {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1.1;
 }
 
 .cs-can-unit {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
 .cs-can-rate {
   margin-top: 6px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .cs-can-naira {
   color: var(--cs-accent);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .cs-can-bars {
@@ -580,7 +580,8 @@
 .cs-charged {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 8px;
   padding: 6px 2px 0;
 }
 
@@ -589,7 +590,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -602,7 +603,7 @@
   margin: 0;
   padding-left: 26px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -668,6 +669,71 @@
 .cs-chip.is-active {
   border-color: var(--olive-bright);
   background: var(--olive-primary);
+}
+
+.cs-checkout-dialog {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  gap: 14px;
+}
+
+.cs-checkout-head {
+  padding-right: 32px;
+}
+
+.cs-checkout-head h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.cs-checkout-head p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cs-checkout-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--cs-fill);
+}
+
+.cs-checkout-total span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cs-checkout-total strong {
+  font-size: 26px;
+}
+
+.cs-checkout-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.cs-checkout-detail span,
+.cs-checkout-note,
+.cs-checkout-secure {
+  color: var(--text-secondary);
+}
+
+.cs-checkout-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cs-checkout-secure {
+  margin: -4px 0 0;
+  font-size: 12px;
+  text-align: center;
 }
 
 /* ---------- purchases ---------- */

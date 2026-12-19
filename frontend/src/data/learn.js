@@ -72,7 +72,10 @@ export function formatPrice(amount, currency) {
   if (amount == null) return "";
   // $12, $9.6, $3.5 (as on the price list), never $12.00.
   if (currency === "USD") return `$${Number(Number(amount).toFixed(2))}`;
-  return `₦${Number(amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  if (currency === "NGN") {
+    return `₦${Number(amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  }
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(amount));
 }
 
 // "20% off" from a full and a discounted price.

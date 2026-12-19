@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
-// One row per checkout started. The amount is fixed by the server when the
-// checkout starts and compared with what Paystack says was paid.
+// One row per checkout started. The expected amount is the server-set base
+// price; amountMinor/currency track the amount and currency actually paid.
 const paymentSchema = new mongoose.Schema(
   {
     user: {
@@ -19,9 +19,8 @@ const paymentSchema = new mongoose.Schema(
     productId: { type: String, default: null },
     // Team plans (round 10): the name given on "Create your team".
     teamName: { type: String, default: "" },
-    // Round 11 upgrade credit: the full price, the credit for unused days on
-    // the plan being replaced, and that plan as it was at checkout. The
-    // amount charged (amountMinor) = fullAmountMinor - creditMinor.
+    // Round 11 upgrade credit, stored in the checkout's base currency.
+    // The full price, unused-day credit and plan being replaced at checkout.
     fullAmountMinor: { type: Number, default: null },
     creditMinor: { type: Number, default: 0 },
     creditDays: { type: Number, default: 0 },
@@ -35,10 +34,34 @@ const paymentSchema = new mongoose.Schema(
     planId: { type: String, required: function () { return this.kind === "plan"; } },
     periodId: { type: String, required: function () { return this.kind === "plan"; } },
     months: { type: Number, required: function () { return this.kind === "plan"; } },
-    // Smallest unit of the currency: kobo for NGN, cents for USD.
+    // Amount and currency paid (initially the base price while pending).
     amountMinor: { type: Number, required: true },
-    currency: { type: String, enum: ["NGN", "USD"], required: true },
-    // pending -> success | failed | abandoned. "flagged" = Paystack reported
+    currency: {
+      type: String,
+      enum: [
+        "NGN",
+        "USD",
+        "GBP",
+        "EUR",
+        "CAD",
+        "AUD",
+        "GHS",
+        "KES",
+        "MWK",
+        "RWF",
+        "TZS",
+        "UGX",
+        "XAF",
+        "XOF",
+        "ZMW",
+      ],
+      required: true,
+    },
+    // Base amount and currency used to verify the checkout, distinct from the
+    // actual paid currency when Bachs Adaptive Pricing converts the payment.
+    expectedAmountMinor: { type: Number, default: null },
+    expectedCurrency: { type: String, enum: ["NGN", "USD"], default: null },
+    // pending -> success | failed | abandoned. "flagged" = Bachs reported
     // success but the amount, currency or mode didn't match (never applied).
     status: {
       type: String,

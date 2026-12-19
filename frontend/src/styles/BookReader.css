@@ -8,7 +8,7 @@
 .br-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -33,7 +33,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--text-primary);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -49,11 +49,38 @@
   margin-top: -6px;
 }
 
+.br-download {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.br-download:hover {
+  border-color: var(--olive-bright);
+}
+
+.br-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
 .br-sheet {
   display: flex;
   justify-content: center;
   width: 100%;
-  min-height: 60vh;
+  scroll-margin-top: 16px;
   touch-action: pan-y;
 }
 
@@ -68,31 +95,6 @@
 
 .br-sheet canvas.is-rendering {
   opacity: 0.6;
-}
-
-.br-nav {
-  position: sticky;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: rgba(19, 21, 19, 0.94);
-  backdrop-filter: blur(8px);
-}
-
-.br-nav .lx-cta:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
-.br-count {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 
 .br-state {
@@ -115,8 +117,27 @@
   margin: 0;
 }
 
-@media (max-width: 760px) {
-  .br-nav {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+@media (max-width: 420px) {
+  .br-head {
+    gap: 8px;
+  }
+
+  .br-head-text h1 {
+    font-size: 16px;
+  }
+
+  .br-download {
+    gap: 0;
+    width: 38px;
+    padding: 8px;
+    justify-content: center;
+  }
+
+  .br-download span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
   }
 }

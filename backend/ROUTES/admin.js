@@ -418,6 +418,8 @@ router.get("/dashboard", async (req, res) => {
       bookMonth,
       bookAll,
       bookPopular,
+      creditsMonth,
+      creditsAll,
       sessionsMonth,
       plannedMonth,
       planCounts,
@@ -464,6 +466,14 @@ router.get("/dashboard", async (req, res) => {
         { $group: { _id: "$productId", count: { $sum: 1 } } },
         { $sort: { count: -1 } },
       ]),
+      Payment.aggregate([
+        { $match: { ...PAID_MATCH, kind: "credits", paidAt: inMonth } },
+        { $group: { _id: "$currency", amountMinor: { $sum: "$amountMinor" }, count: { $sum: 1 } } },
+      ]),
+      Payment.aggregate([
+        { $match: { ...PAID_MATCH, kind: "credits" } },
+        { $group: { _id: "$currency", amountMinor: { $sum: "$amountMinor" }, count: { $sum: 1 } } },
+      ]),
       GroupSession.find({ startedAt: inMonth }, { participants: 1, startedAt: 1, endedAt: 1, team: 1 }).lean(),
       ScheduledPractice.countDocuments({ createdAt: inMonth }),
       User.aggregate([
@@ -472,10 +482,10 @@ router.get("/dashboard", async (req, res) => {
       ]),
       Team.countDocuments({ expiresAt: { $gt: now } }),
       Payment.aggregate([
-        { $match: { ...PAID_MATCH, kind: { $ne: "book" }, paidAt: inMonth } },
+        { $match: { ...PAID_MATCH, kind: "plan", paidAt: inMonth } },
         { $group: { _id: "$currency", amountMinor: { $sum: "$amountMinor" }, count: { $sum: 1 } } },
       ]),
-      Payment.find({ ...PAID_MATCH, kind: { $ne: "book" }, paidAt: inMonth }, { user: 1, paidAt: 1 }).lean(),
+      Payment.find({ ...PAID_MATCH, kind: "plan", paidAt: inMonth }, { user: 1, paidAt: 1 }).lean(),
       User.countDocuments({ planCancelledAt: inMonth }),
       Payment.countDocuments({ status: { $in: ["failed", "abandoned"] }, createdAt: inMonth }),
     ]);
@@ -488,7 +498,7 @@ router.get("/dashboard", async (req, res) => {
         {
           $match: {
             status: "success",
-            kind: { $ne: "book" },
+            kind: "plan",
             user: { $in: planPaymentsMonth.map((p) => p.user) },
           },
         },
@@ -595,6 +605,10 @@ router.get("/dashboard", async (req, res) => {
           title: require("../services/learnCatalog").titleOf(b._id),
           count: b.count,
         })),
+      },
+      credits: {
+        revenueMonth: byCurrency(creditsMonth),
+        revenueAll: byCurrency(creditsAll),
       },
       group: {
         sessions: sessionsMonth.length,

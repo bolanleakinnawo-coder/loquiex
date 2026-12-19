@@ -209,6 +209,15 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
     const quote = checkoutQuote(user, planId, periodId, currency);
     if (!quote)
       return res.status(400).json({ message: "Choose a plan and billing period." });
+    const usdQuote = currency === "USD"
+      ? quote
+      : checkoutQuote(user, planId, periodId, "USD");
+    const ngnQuote = currency === "NGN"
+      ? quote
+      : checkoutQuote(user, planId, periodId, "NGN");
+    if (!usdQuote || !ngnQuote) {
+      return res.status(400).json({ message: "That plan price isn't available." });
+    }
     if (quote.kind === "downgrade") {
       return res.status(409).json({ code: "DOWNGRADE_LATER", message: downgradeMessage(quote) });
     }
@@ -221,7 +230,7 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
         message: QUEUED_PLAN_MESSAGE(waiting),
       });
     }
-    if (quote.tooMuchCredit) {
+    if (quote.tooMuchCredit || usdQuote.tooMuchCredit || ngnQuote.tooMuchCredit) {
       return res.status(409).json({
         code: "CREDIT_TOO_LARGE",
         message:
@@ -232,7 +241,7 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
     if (endsIndividualPlan && req.body?.endIndividualPlan !== true) {
       return res.status(409).json(ENDS_INDIVIDUAL_PLAN);
     }
-    const amountMinor = quote.amountMinor;
+    const amountMinor = usdQuote.amountMinor;
     // Team plans: a member of someone else's team leaves it before starting
     // their own team.
     if (TEAM_PLANS[planId]) {
@@ -254,9 +263,11 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
       periodId,
       months: BILLING_PERIODS[periodId].months,
       amountMinor,
-      currency,
-      fullAmountMinor: quote.totalMinor,
-      creditMinor: quote.creditMinor,
+      currency: "USD",
+      expectedAmountMinor: amountMinor,
+      expectedCurrency: "USD",
+      fullAmountMinor: usdQuote.totalMinor,
+      creditMinor: usdQuote.creditMinor,
       creditDays: quote.kind === "upgrade" ? quote.daysLeft : 0,
       upgradeFromPlanId: quote.kind === "upgrade" ? quote.fromPlanId : null,
       upgradeFromExpiresAt: quote.kind === "upgrade" ? quote.fromExpiresAt : null,
@@ -273,7 +284,8 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
     const tx = await paystack.initializeTransaction({
       email: user.email,
       amountMinor,
-      currency,
+      currency: "USD",
+      currencyOptionsMinor: { NGN: ngnQuote.amountMinor },
       reference,
       callbackUrl: back,
       metadata: {
@@ -281,7 +293,8 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
         kind: "plan",
         planId,
         periodId,
-        currency,
+        currency: "USD",
+        requestedCurrency: currency,
         cancel_action: back || undefined,
       },
     });
@@ -294,7 +307,7 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
       reference: payment.reference,
       accessCode: tx.access_code,
       authorizationUrl: tx.authorization_url,
-      amount: amountMinor / 100,
+      amount: quote.amountMinor / 100,
       credit: quote.creditMinor / 100,
       currency,
       mode: payment.mode,

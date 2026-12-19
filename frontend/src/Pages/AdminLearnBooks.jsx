@@ -5,10 +5,11 @@ import { BookOpen, Megaphone, Trash2, Upload } from "lucide-react";
 import api from "../api/axios";
 import "./Admin.css";
 
-const money = (amount, currency) =>
-  currency === "USD"
-    ? `$${amount.toFixed(2)}`
-    : `₦${amount.toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+const money = (amount, currency) => {
+  if (currency === "USD") return `$${amount.toFixed(2)}`;
+  if (currency === "NGN") return `₦${amount.toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
+};
 
 export default function AdminLearnBooks() {
   const [data, setData] = useState(null);

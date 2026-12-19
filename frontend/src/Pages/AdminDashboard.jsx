@@ -12,7 +12,9 @@ function formatMoneyList(list) {
     .map((r) =>
       r.currency === "USD"
         ? `$${Number(r.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-        : `₦${Number(r.amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`,
+        : r.currency === "NGN"
+          ? `₦${Number(r.amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`
+          : new Intl.NumberFormat(undefined, { style: "currency", currency: r.currency }).format(Number(r.amount)),
     )
     .join(" + ");
 }
@@ -132,6 +134,8 @@ function Shell({ eyebrow = "Admin dashboard", title, sub, month, setMonth, error
 export function OverviewStats() {
   const { month, setMonth, data, error } = useDashboard();
   const o = data?.overview;
+  const learn = data?.learn;
+  const credits = data?.credits;
   return (
     <Shell
       title=""
@@ -148,9 +152,19 @@ export function OverviewStats() {
           <Stat label="New registrations this week" value={o.newThisWeek} note="Last 7 days" />
           <Stat label={`New registrations in ${monthLabel(month)}`} value={o.newInMonth} />
           <Stat
-            label={`Revenue in ${monthLabel(month)}`}
+            label={`Total revenue in ${monthLabel(month)}`}
             value={formatMoneyList(o.revenueMonth)}
-            note={`${countOf(o.revenueMonth)} payments · all time ${formatMoneyList(o.revenueAll)}`}
+            note={`${countOf(o.revenueMonth)} payments · all-time total ${formatMoneyList(o.revenueAll)}`}
+          />
+          <Stat
+            label={`Learn revenue in ${monthLabel(month)}`}
+            value={formatMoneyList(learn?.purchasesMonth)}
+            note={`${countOf(learn?.purchasesMonth)} purchases · all time ${formatMoneyList(learn?.purchasesAll)}`}
+          />
+          <Stat
+            label={`Credit revenue in ${monthLabel(month)}`}
+            value={formatMoneyList(credits?.revenueMonth)}
+            note={`${countOf(credits?.revenueMonth)} purchases · all time ${formatMoneyList(credits?.revenueAll)}`}
           />
         </div>
       )}

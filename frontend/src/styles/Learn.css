@@ -2163,6 +2163,10 @@
   overflow-wrap: anywhere;
 }
 
+.lr-description .lr-rich {
+  color: #b8b4a7;
+}
+
 .lr-rich > * {
   margin: 0 0 12px;
 }

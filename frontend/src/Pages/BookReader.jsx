@@ -1,9 +1,9 @@
-// Reads a book the member owns, one page at a time, and saves how far they
+// Reads a book the member owns as a scrollable PDF and saves how far they
 // got (furthest page / total pages = "% completed") to the server, so
 // Continue learning and My Learning show it on every device.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Loader2 } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BOOKS } from "../data/learn";
@@ -26,7 +26,10 @@ export default function BookReader() {
   const [page, setPage] = useState(1);
   const [furthest, setFurthest] = useState(0);
   const [rendering, setRendering] = useState(false);
-  const canvasRef = useRef(null);
+  const [pagesRendered, setPagesRendered] = useState(false);
+  const [pdfBytes, setPdfBytes] = useState(null);
+  const canvasRefs = useRef([]);
+  const pageRefs = useRef([]);
   const wrapRef = useRef(null);
   const saveTimer = useRef(null);
   const pending = useRef(null);
@@ -52,12 +55,14 @@ export default function BookReader() {
         const bytes = await downloadBook(bookId, (percent) => {
           if (alive) setStatus({ kind: "loading", percent });
         });
-        loaded = await pdfjs.getDocument({ data: bytes }).promise;
+        if (alive) setPdfBytes(new Uint8Array(bytes));
+        loaded = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
         if (!alive) return;
         const start = Math.min(Math.max(item.lastPage || 1, 1), loaded.numPages);
         setDoc(loaded);
         setFurthest(item.furthestPage || 0);
         setPage(start);
+        setPagesRendered(false);
         setStatus({ kind: "ready" });
       } catch (e) {
         if (!alive) return;
@@ -73,7 +78,7 @@ export default function BookReader() {
     };
   }, [bookId]);
 
-  // Fit the page to the reading area.
+  // Fit all pages to the reading area.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return undefined;
@@ -83,29 +88,45 @@ export default function BookReader() {
   }, [status.kind]);
 
   useEffect(() => {
-    if (!doc || !width || !canvasRef.current) return undefined;
-    let task = null;
+    if (!doc || !width) return undefined;
+    const tasks = [];
     let cancelled = false;
     setRendering(true);
-    doc.getPage(page).then((p) => {
-      if (cancelled) return;
-      const base = p.getViewport({ scale: 1 });
-      const scale = Math.min(width, 900) / base.width;
-      const ratio = window.devicePixelRatio || 1;
-      const viewport = p.getViewport({ scale: scale * ratio });
-      const canvas = canvasRef.current;
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      canvas.style.width = `${viewport.width / ratio}px`;
-      canvas.style.height = `${viewport.height / ratio}px`;
-      task = p.render({ canvasContext: canvas.getContext("2d"), viewport });
-      task.promise.then(() => !cancelled && setRendering(false)).catch(() => {});
-    });
+    const renderPages = async () => {
+      try {
+        for (let index = 0; index < doc.numPages; index += 1) {
+          if (cancelled) return;
+          const pdfPage = await doc.getPage(index + 1);
+          const canvas = canvasRefs.current[index];
+          if (!canvas) throw new Error(`Missing canvas for page ${index + 1}.`);
+          const base = pdfPage.getViewport({ scale: 1 });
+          const scale = Math.min(width, 900) / base.width;
+          const ratio = window.devicePixelRatio || 1;
+          const viewport = pdfPage.getViewport({ scale: scale * ratio });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          canvas.style.width = `${viewport.width / ratio}px`;
+          canvas.style.height = `${viewport.height / ratio}px`;
+          const task = pdfPage.render({ canvasContext: canvas.getContext("2d"), viewport });
+          tasks.push(task);
+          await task.promise;
+        }
+        if (!cancelled) setPagesRendered(true);
+      } catch (error) {
+        if (!cancelled && error.name !== "RenderingCancelledException") {
+          console.error("Book page rendering failed:", error);
+          setStatus({ kind: "error" });
+        }
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    };
+    renderPages();
     return () => {
       cancelled = true;
-      task?.cancel();
+      tasks.forEach((task) => task.cancel());
     };
-  }, [doc, page, width]);
+  }, [doc, width]);
 
   const flush = useCallback(() => {
     clearTimeout(saveTimer.current);
@@ -117,13 +138,12 @@ export default function BookReader() {
     });
   }, [bookId]);
 
-  // Save the page a moment after it changes (and when leaving).
+  // Save the page reached by scrolling, and flush it when leaving.
   useEffect(() => {
     if (!doc) return;
     pending.current = { page, total: doc.numPages };
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(flush, 800);
-    window.scrollTo({ top: 0 });
   }, [doc, page, flush]);
 
   useEffect(() => {
@@ -135,39 +155,58 @@ export default function BookReader() {
     };
   }, [flush]);
 
-  const total = doc?.numPages || 0;
-  const go = useCallback(
-    (delta) => {
-      const next = Math.min(Math.max(page + delta, 1), total || 1);
-      setPage(next);
-      setFurthest((f) => Math.max(f, next));
-    },
-    [page, total],
-  );
+  useEffect(() => {
+    if (!doc || !pagesRendered) return undefined;
+    let frame = 0;
+    const updatePageFromScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const marker = window.innerHeight * 0.42;
+        let closestPage = 1;
+        let closestDistance = Infinity;
+        pageRefs.current.slice(0, doc.numPages).forEach((element, index) => {
+          if (!element) return;
+          const rect = element.getBoundingClientRect();
+          const distance =
+            marker < rect.top ? rect.top - marker : marker > rect.bottom ? marker - rect.bottom : 0;
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestPage = index + 1;
+          }
+        });
+        setPage(closestPage);
+        setFurthest((furthestPage) => Math.max(furthestPage, closestPage));
+      });
+    };
+    window.addEventListener("scroll", updatePageFromScroll, { passive: true });
+    updatePageFromScroll();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updatePageFromScroll);
+    };
+  }, [doc, pagesRendered]);
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+    if (doc && pagesRendered) {
+      pageRefs.current[page - 1]?.scrollIntoView({ block: "start" });
+    }
+  }, [doc, pagesRendered]);
 
-  // Swipe left / right on phones.
-  const touch = useRef(null);
-  const onTouchStart = (e) => {
-    touch.current = e.touches[0].clientX;
-  };
-  const onTouchEnd = (e) => {
-    if (touch.current == null) return;
-    const dx = e.changedTouches[0].clientX - touch.current;
-    touch.current = null;
-    if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
-  };
-
+  const total = doc?.numPages || 0;
   const percent = total ? Math.min(100, Math.round((Math.max(furthest, page) / total) * 100)) : 0;
   const back = () => navigate("/app/learn?tab=library");
+  const download = () => {
+    if (!pdfBytes) return;
+    const fileName = `${title || "Book"}`.replace(/[\\/:*?"<>|]+/g, "").trim() || "Book";
+    const url = URL.createObjectURL(new Blob([pdfBytes], { type: "application/pdf" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${fileName}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className="learn-content lx-page br-page">
@@ -183,6 +222,12 @@ export default function BookReader() {
             </p>
           )}
         </div>
+        {status.kind === "ready" && (
+          <button type="button" className="br-download" onClick={download} aria-label="Download book to your device">
+            <Download size={18} />
+            <span>Download</span>
+          </button>
+        )}
       </header>
 
       {status.kind === "ready" && (
@@ -230,27 +275,25 @@ export default function BookReader() {
       )}
 
       {status.kind === "ready" && (
-        <>
-          <div
-            className="br-sheet"
-            ref={wrapRef}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <canvas ref={canvasRef} className={rendering ? "is-rendering" : ""} aria-label={`Page ${page} of ${total}`} />
-          </div>
-          <nav className="br-nav" aria-label="Pages">
-            <button type="button" className="lx-cta lx-cta-outline" onClick={() => go(-1)} disabled={page <= 1}>
-              <ChevronLeft size={18} aria-hidden="true" /> Previous
-            </button>
-            <span className="br-count">
-              {page} / {total}
-            </span>
-            <button type="button" className="lx-cta" onClick={() => go(1)} disabled={page >= total}>
-              Next <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </nav>
-        </>
+        <div className="br-pages" ref={wrapRef}>
+          {Array.from({ length: total }, (_, index) => (
+            <div
+              className="br-sheet"
+              key={index + 1}
+              ref={(element) => {
+                pageRefs.current[index] = element;
+              }}
+            >
+              <canvas
+                ref={(element) => {
+                  canvasRefs.current[index] = element;
+                }}
+                className={rendering ? "is-rendering" : ""}
+                aria-label={`Page ${index + 1} of ${total}`}
+              />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

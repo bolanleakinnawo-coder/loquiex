@@ -10,6 +10,7 @@ import {
   CreditCard,
   Eye,
   EyeOff,
+  Gift,
   LifeBuoy,
   LogOut,
   Mic,
@@ -46,8 +47,7 @@ import { disablePush } from "../lib/push";
 import { disconnectRealtime } from "../lib/realtime";
 import { getMyTeam } from "../lib/team";
 
-// Profile home: a summary card, then "Your Loquiex", "Your membership" and
-// "Account & preferences" lists. Every row opens its own page.
+// Profile home: a summary card, then Activity, Rewards and Account sections.
 export default function Profile({ user }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,7 +62,7 @@ export default function Profile({ user }) {
   const [profileTab, setProfileTab] = useState(() => {
     try {
       const saved = sessionStorage.getItem(PROFILE_TAB_KEY);
-      return ["activity", "membership", "account"].includes(saved) ? saved : "activity";
+      return ["activity", "rewards", "account"].includes(saved) ? saved : "activity";
     } catch {
       return "activity";
     }
@@ -752,10 +752,25 @@ export default function Profile({ user }) {
   // ---------- PROFILE HOME ----------
   const lastPaidCurrency =
     billing?.payments?.find((p) => p.status === "success")?.currency || "NGN";
-  // Profile is split into three tabs (Sheriff, round 7) so it isn't one
-  // long page: Activity, Membership and Account.
+  // Profile is split into three tabs so it isn't one long page:
+  // Activity, Rewards and Account.
   const tabs = {
     activity: [
+      credits?.live
+        ? {
+            icon: Coins,
+            title: "Loquiex Credit Store",
+            text: "Keep your practice going",
+            onClick: () =>
+              navigate("/app/membership", { state: { from: "profile" } }),
+          }
+        : {
+            icon: CreditCard,
+            title: "Loquiex Credit Store",
+            text: "Keep your practice going",
+            onClick: () =>
+              navigate("/app/membership", { state: { from: "profile" } }),
+          },
       ...(myTeam
         ? [
             {
@@ -779,21 +794,21 @@ export default function Profile({ user }) {
         onClick: () => setView("practices"),
       },
     ],
-    membership: [
-      credits?.live
-        ? {
-            icon: Coins,
-            title: "Loquiex Credit Store",
-            onClick: () =>
-              navigate("/app/membership", { state: { from: "profile" } }),
-          }
-        : {
-            icon: CreditCard,
-            title: "Manage Membership",
-            text: "Plan, billing and renewal",
-            onClick: () =>
-              navigate("/app/membership", { state: { from: "profile" } }),
-          },
+    rewards: [
+      {
+        icon: Gift,
+        title: "Loquiex Rewards",
+        text: "Get rewarded for practicing",
+        soon: true,
+      },
+      {
+        icon: Users,
+        title: "Invite & Earn",
+        text: "Share Loquiex and earn rewards",
+        soon: true,
+      },
+    ],
+    account: [
       // Credit members have no allowances, so Usage & Limits is hidden
       // unless a plan is still running (Sheriff 2026-12-17).
       ...(credits?.live && !credits?.planEndsAt
@@ -806,14 +821,6 @@ export default function Profile({ user }) {
               onClick: () => setView("usage"),
             },
           ]),
-      {
-        icon: Users,
-        title: "Invite & Earn",
-        text: "Referrals and rewards",
-        soon: true,
-      },
-    ],
-    account: [
       {
         icon: User,
         title: "Personal information",
@@ -836,7 +843,7 @@ export default function Profile({ user }) {
   };
   const TAB_LABELS = [
     ["activity", "Activity"],
-    ["membership", "Membership"],
+    ["rewards", "Rewards"],
     ["account", "Account"],
   ];
   const chooseTab = (id) => {

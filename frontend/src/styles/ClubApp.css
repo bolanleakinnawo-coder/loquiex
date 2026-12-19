@@ -176,7 +176,10 @@
 .cl-intro {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
 }
 
 .cl-intro-title {
@@ -196,13 +199,14 @@
 .cl-intro-text {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
 .cl-intro-count {
-  padding: 14px 16px;
-  border-radius: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: var(--cl-fill);
 }
 
@@ -216,7 +220,7 @@
 
 .cl-intro-count strong {
   color: var(--text-primary);
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.1;
 }
@@ -225,28 +229,35 @@
   display: block;
   margin-top: 4px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .cl-intro-photo {
   display: block;
   width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
   aspect-ratio: 3 / 2;
-  border-radius: 16px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .cl-intro-room {
-  margin: 4px 0 -6px;
+  margin: 0;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
+}
+
+.cl-intro .cl-btn {
+  min-height: 44px;
+  font-size: 14px;
 }
 
 .cl-intro-free {
   margin: -4px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -1705,19 +1716,19 @@
 .cl-help,
 .cl-post-text,
 .cl-done p {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
 }
 
 .cl-intro-count strong {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
 }
 
 .cl-intro-room,
 .cl-update-body h3,
 .cl-win-hero h2 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -1852,15 +1863,15 @@
 .cl-intro-cta {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .cl-intro-photo {
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
   height: auto;
   aspect-ratio: auto;
-  margin: 4px auto;
+  margin: 0 auto;
   border-radius: 0;
   background: none;
   object-fit: contain;
@@ -1887,20 +1898,8 @@
 
 @media (min-width: 1000px) {
   .cl-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "main photo"
-      "cta photo";
-    align-items: center;
-    column-gap: 40px;
-    row-gap: 24px;
-    padding: 32px;
+    gap: 12px;
   }
-
-  .cl-intro-main { grid-area: main; align-self: end; }
-  .cl-intro-cta { grid-area: cta; align-self: start; }
-  .cl-intro-photo { grid-area: photo; margin: 0 auto; }
 
   .cl-board-grid {
     display: grid;

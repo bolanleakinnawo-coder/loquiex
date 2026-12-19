@@ -133,7 +133,7 @@ export default function ResourceView({
       </section>
 
       {r.descriptionHtml && (
-        <section className="lr-block">
+        <section className="lr-block lr-description">
           <Html html={r.descriptionHtml} />
         </section>
       )}

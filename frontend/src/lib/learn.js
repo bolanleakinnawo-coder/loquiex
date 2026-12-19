@@ -80,7 +80,10 @@ export async function claimFreeResource(productId) {
 export function money(amount, currency = "NGN") {
   if (amount == null) return "";
   if (currency === "USD") return `$${Number(amount).toFixed(2)}`;
-  return `₦${Number(amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  if (currency === "NGN") {
+    return `₦${Number(amount).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  }
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(amount));
 }
 
 export const FORMAT_LABELS = { template: "Template", guide: "Guide", workbook: "Workbook" };

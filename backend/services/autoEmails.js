@@ -382,11 +382,11 @@ async function sendAutoEmailTo(key, { email, name } = {}, values = {}, { buttonU
 // ---- Payment emails (called from services/billing.js) ---------------------
 function moneyOf(payment) {
   const amount = (payment.amountMinor || 0) / 100;
-  const symbol = payment.currency === "USD" ? "$" : "₦";
-  return `${symbol}${amount.toLocaleString("en-NG", {
-    minimumFractionDigits: payment.currency === "USD" ? 2 : 0,
-    maximumFractionDigits: 2,
-  })}`;
+  if (payment.currency === "USD") return `$${amount.toFixed(2)}`;
+  if (payment.currency === "NGN") {
+    return `₦${amount.toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+  }
+  return new Intl.NumberFormat(undefined, { style: "currency", currency: payment.currency }).format(amount);
 }
 
 function itemOf(payment) {

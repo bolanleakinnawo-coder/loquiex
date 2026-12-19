@@ -75,8 +75,8 @@ const PAID_PLAN_IDS = ["bloom", "flourish", "infinity"];
 // Everything that can be bought at checkout.
 const PURCHASABLE_PLAN_IDS = Object.keys(PRICES.NGN);
 
-// Base currencies for app prices. Bachs can offer eligible local payment
-// currencies through Adaptive Pricing; USD base prices require this opt-in.
+// The currencies shown in the app's optional price selector. Hosted one-time
+// checkouts use USD as their base, with a fixed NGN option for Adaptive Pricing.
 function enabledCurrencies() {
   return process.env.BACHS_USD_ENABLED === "true" ? ["NGN", "USD"] : ["NGN"];
 }

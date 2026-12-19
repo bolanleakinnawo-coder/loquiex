@@ -58,18 +58,30 @@ async function initializeTransaction({
   email,
   amountMinor,
   currency,
+  currencyOptionsMinor,
   reference,
   callbackUrl,
   metadata,
 }) {
+  const pricing = {
+    currency: String(currency).toUpperCase(),
+    amount: decimalAmount(amountMinor),
+    ...(currencyOptionsMinor
+      ? {
+          currency_options: Object.fromEntries(
+            Object.entries(currencyOptionsMinor).map(([code, amount]) => [
+              code,
+              decimalAmount(amount),
+            ]),
+          ),
+        }
+      : {}),
+  };
   const session = await call("/v1/checkout-sessions", {
     method: "POST",
     idempotencyKey: `checkout-${reference}`,
     body: {
-      pricing: {
-        currency: String(currency).toUpperCase(),
-        amount: decimalAmount(amountMinor),
-      },
+      pricing,
       customer: { email },
       reference,
       success_url: callbackUrl || undefined,
@@ -99,6 +111,7 @@ function normalizeCheckout(session, fallbackReference) {
   }
 
   const amount = Number(session?.amount);
+  const chargedAmount = Number(charge?.amount);
   return {
     id: charge?.payment_id || charge?.id || session?.checkout_id || null,
     status,
@@ -106,6 +119,8 @@ function normalizeCheckout(session, fallbackReference) {
     amount: Number.isFinite(amount) ? Math.round(amount * 100) : null,
     requested_amount: Number.isFinite(amount) ? Math.round(amount * 100) : null,
     currency: String(session?.currency || "").toUpperCase(),
+    chargedAmount: Number.isFinite(chargedAmount) ? Math.round(chargedAmount * 100) : null,
+    chargedCurrency: String(charge?.currency || session?.currency || "").toUpperCase(),
     channel: session?.payment_method || "",
     paid_at: session?.completed_at || null,
     domain: mode(),

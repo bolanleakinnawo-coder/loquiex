@@ -62,6 +62,8 @@ async function settlePayment(payment, { recheck = false } = {}) {
       $set: {
         status: "success",
         flagReason: "",
+        amountMinor: Number.isFinite(tx.chargedAmount) ? tx.chargedAmount : tx.amount,
+        currency: tx.chargedCurrency || tx.currency,
         bachsChargeId: String(tx.id || ""),
         channel: tx.channel || "",
         paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(),
@@ -227,26 +229,26 @@ function startPendingPaymentSweep(intervalMs = 5 * 60 * 1000) {
   setTimeout(run, 30 * 1000).unref?.();
 }
 
-// Round 36 (Sheriff): customers pay Paystack's transaction fee, so Paystack
-// charges the price plus its fee. Accepted: exactly the price, or the price
-// plus no more than Paystack's largest possible fee (3.9% + 100 naira for
-// international cards, rounded up to 6% + 200 naira / 6% + $2 to be safe).
-// Paying less than the price is never accepted.
+// The provider may add its processing fee to the base-currency amount.
+// Accept the base price plus a conservative fee allowance, never less.
 function amountOk(payment, tx) {
-  const expected = payment.amountMinor;
+  const expected = payment.expectedAmountMinor ?? payment.amountMinor;
   const paid = Number(tx.amount);
   if (!Number.isFinite(paid) || paid < expected) return false;
   if (paid === expected) return true;
   const requested = Number(tx.requested_amount);
   if (requested === expected) return true; // Paystack's own "before fees" amount
-  const flat = payment.currency === "USD" ? 200 : 20000; // $2 / 200 naira, minor units
+  const currency = payment.expectedCurrency || payment.currency;
+  const flat = currency === "USD" ? 200 : 20000; // $2 / 200 naira, minor units
   return paid - expected <= Math.ceil(expected * 0.06) + flat;
 }
 
 function mismatch(payment, tx) {
+  const expectedCurrency = payment.expectedCurrency || payment.currency;
+  const expectedAmount = payment.expectedAmountMinor ?? payment.amountMinor;
   if (tx.reference !== payment.reference) return "reference";
-  if (!amountOk(payment, tx)) return `amount ${tx.amount} != ${payment.amountMinor}`;
-  if (String(tx.currency).toUpperCase() !== payment.currency) return `currency ${tx.currency}`;
+  if (!amountOk(payment, tx)) return `amount ${tx.amount} != ${expectedAmount}`;
+  if (String(tx.currency).toUpperCase() !== expectedCurrency) return `currency ${tx.currency}`;
   if (tx.domain && tx.domain !== payment.mode) return `mode ${tx.domain} != ${payment.mode}`;
   return null;
 }

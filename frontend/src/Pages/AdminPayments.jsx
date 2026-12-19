@@ -23,7 +23,8 @@ const STATUS_LABEL = {
 
 function money(amount, currency) {
   if (currency === "USD") return `$${Number(Number(amount).toFixed(2))}`;
-  return `₦${Number(amount).toLocaleString("en-NG")}`;
+  if (currency === "NGN") return `₦${Number(amount).toLocaleString("en-NG")}`;
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(amount));
 }
 
 function when(date) {
