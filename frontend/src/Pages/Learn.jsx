@@ -46,7 +46,7 @@ export default function Learn() {
     return runAtRelease(access.releaseAt, () => setAccess((current) => ({ ...current, open: true })));
   }, [access]);
   if (access === null) return <div className="learn-content lx-page" />;
-  if (!access.open) return <LearnComingSoon />;
+  if (!access.open) return <LearnComingSoon releaseAt={access.releaseAt} />;
   return <LearnShop />;
 }
 

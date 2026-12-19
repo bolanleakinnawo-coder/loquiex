@@ -13,6 +13,7 @@ const formatLongDate = (d) =>
 import { PRODUCTS } from "../../data/learn";
 import { getSocket } from "../../lib/realtime";
 import { loadCredits } from "../../lib/credits";
+import { runAtRelease } from "../../lib/correctionsRelease";
 import "../../styles/GroupCall.css";
 
 const MIN_GAP_MS = 60 * 1000;
@@ -65,6 +66,26 @@ function noticeFor(applied) {
 export default function PaymentSync() {
   const [notice, setNotice] = useState(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    let cancelRelease = () => {};
+    const refreshCredits = async () => {
+      try {
+        const data = await loadCredits();
+        if (active && !data.credits?.live && data.releaseAt) {
+          cancelRelease = runAtRelease(data.releaseAt, refreshCredits);
+        }
+      } catch (error) {
+        console.error("Credits release sync failed:", error.message);
+      }
+    };
+    refreshCredits();
+    return () => {
+      active = false;
+      cancelRelease();
+    };
+  }, []);
 
   useEffect(() => {
     let last = 0;

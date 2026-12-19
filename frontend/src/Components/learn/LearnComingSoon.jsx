@@ -1,31 +1,17 @@
-// Learn tab before launch: a coming soon card with LEARN_LAUNCH_AT's date
-// (19 DEC, 3 weeks from 28 Nov). When that passes, onLaunch() swaps in the shop without a reload.
-import { useEffect, useState } from "react";
+// Learn tab before release: the server-owned access gate controls when the
+// shop opens. This component only displays the coming-soon card.
 import { BookOpen } from "lucide-react";
 import { LEARN_LAUNCH_AT } from "../../data/learn";
 import { getStoredUser } from "../../data/plans";
 import "../../styles/Club.css";
 
-const LAUNCH_MS = new Date(LEARN_LAUNCH_AT).getTime();
-
-export default function LearnComingSoon({ onLaunch }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  const left = LAUNCH_MS - now;
-  useEffect(() => {
-    if (left <= 0) onLaunch();
-  }, [left, onLaunch]);
+export default function LearnComingSoon({ releaseAt = LEARN_LAUNCH_AT }) {
 
   // Round 18 (Sheriff's mockup): their first name, from their full name.
   const first = (getStoredUser()?.fullName || "").trim().split(/\s+/)[0] || "";
   const firstName = first ? first.charAt(0).toUpperCase() + first.slice(1) : "";
   // Round 18 (Sheriff): same card as the Club tab, with the launch date.
-  const launchDay = new Date(LAUNCH_MS)
+  const launchDay = new Date(releaseAt)
     .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" })
     .toUpperCase();
 
@@ -45,7 +31,7 @@ export default function LearnComingSoon({ onLaunch }) {
             Something is coming!
           </h2>
           <p className="club-card-date">
-            <time dateTime={LEARN_LAUNCH_AT}>{launchDay}</time>
+            <time dateTime={releaseAt}>{launchDay}</time>
           </p>
           <p className="club-card-text">
             There&apos;s a lot to learn about communication

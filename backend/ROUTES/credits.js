@@ -18,6 +18,7 @@ const User = require("../MODELS/User");
 const Payment = require("../MODELS/Payment");
 const paystack = require("../services/paystack");
 const { canUseCorrections } = require("../services/correctionsRelease");
+const { releaseAt } = require("../services/correctionsRelease");
 const { settlePayment } = require("../services/billing");
 const { returnUrlFor } = require("../utils/returnUrl");
 const { enabledCurrencies } = require("../utils/plans");
@@ -64,11 +65,12 @@ router.get("/", async (req, res) => {
     if (!state) return res.status(404).json({ message: "User not found." });
     res.json({
       credits: state.summary,
-      packages: PACKAGES.map(publicPackage),
-      rates: { ai: AI_CREDITS_PER_MIN, call: CALL_CREDITS_PER_MIN },
-      welcome: WELCOME,
-      currencies: enabledCurrencies(),
-      available: paystack.isConfigured(),
+      packages: state.summary.live ? PACKAGES.map(publicPackage) : [],
+      rates: state.summary.live ? { ai: AI_CREDITS_PER_MIN, call: CALL_CREDITS_PER_MIN } : null,
+      welcome: state.summary.live ? WELCOME : null,
+      currencies: state.summary.live ? enabledCurrencies() : [],
+      available: state.summary.live && paystack.isConfigured(),
+      releaseAt: releaseAt().toISOString(),
     });
   } catch (err) {
     console.error("Credits failed:", err.message);
@@ -146,6 +148,9 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
 });
 
 router.post("/verify", async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({ code: "CREDITS_CLOSED", message: "Credits are not open yet." });
+  }
   const reference = String(req.body?.reference || "");
   if (!REFERENCE_RE.test(reference)) return res.status(400).json({ message: "Unknown payment." });
   try {
@@ -174,6 +179,9 @@ router.post("/verify", async (req, res) => {
 });
 
 router.get("/purchases", async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({ code: "CREDITS_CLOSED", message: "Credits are not open yet." });
+  }
   try {
     const rows = await Payment.find({ user: req.userId, kind: "credits", status: "success", refundedAt: null })
       .sort({ paidAt: -1, createdAt: -1 })
@@ -201,6 +209,9 @@ router.get("/purchases", async (req, res) => {
 });
 
 router.post("/announce-seen", async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({ code: "CREDITS_CLOSED", message: "Credits are not open yet." });
+  }
   try {
     await credits.markAnnounceSeen(req.userId);
     res.json({ ok: true });
@@ -210,6 +221,9 @@ router.post("/announce-seen", async (req, res) => {
 });
 
 router.post("/welcome-seen", async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({ code: "CREDITS_CLOSED", message: "Credits are not open yet." });
+  }
   try {
     await credits.markWelcomeSeen(req.userId);
     res.json({ ok: true });

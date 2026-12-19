@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // The previous landing page (Pages/LandingPage.jsx) is kept but not routed
@@ -48,14 +48,39 @@ import Waitlist from "../Pages/Waitlist";
 import Membership from "../Pages/Membership";
 import CreditStore from "../Pages/CreditStore";
 import CreditPurchases from "../Pages/CreditPurchases";
-import { useCredits } from "../lib/credits";
+import { loadCredits } from "../lib/credits";
+import { runAtRelease } from "../lib/correctionsRelease";
 
 // Credits (Dec 2026): the Credit Store replaces Membership once credits are
 // on for the member (testers until 19 Dec, then everyone). The Membership
 // page is kept for everyone else.
 function MembershipOrCredits() {
-  const credits = useCredits();
-  return credits?.live ? <CreditStore /> : <Membership />;
+  const [creditsLive, setCreditsLive] = useState(null);
+  useEffect(() => {
+    let active = true;
+    let cancelRelease = () => {};
+    const refresh = async () => {
+      try {
+        const data = await loadCredits();
+        if (!active) return;
+        const live = Boolean(data.credits?.live);
+        setCreditsLive(live);
+        if (!live && data.releaseAt) {
+          cancelRelease = runAtRelease(data.releaseAt, refresh);
+        }
+      } catch (error) {
+        console.error("Credit access check failed:", error.message);
+        if (active) setCreditsLive(false);
+      }
+    };
+    refresh();
+    return () => {
+      active = false;
+      cancelRelease();
+    };
+  }, []);
+  if (creditsLive === null) return null;
+  return creditsLive ? <CreditStore /> : <Membership />;
 }
 import TeamJoin from "../Pages/TeamJoin";
 import MyTeam from "../Pages/MyTeam";

@@ -13,7 +13,8 @@
 // From then on everyone does: new subscriptions stop, members who still have
 // a plan keep it until it ends, and new members get the welcome bonus
 // instead of the 3-day free trial.
-const CREDITS_LAUNCH_AT = process.env.CREDITS_LAUNCH_AT || "2026-12-19T00:00:00+01:00";
+const { correctionsReleased, releaseAt } = require("../services/correctionsRelease");
+const CREDITS_LAUNCH_AT = releaseAt().toISOString();
 
 const AI_CREDITS_PER_MIN = 39;
 const CALL_CREDITS_PER_MIN = 5;
@@ -39,7 +40,7 @@ function priceMinorOf(pkg, currency) {
 }
 
 function creditsLaunched(now = new Date()) {
-  return now.getTime() >= new Date(CREDITS_LAUNCH_AT).getTime();
+  return correctionsReleased(now);
 }
 
 // Credits for `seconds` of AI feedback or call time.
