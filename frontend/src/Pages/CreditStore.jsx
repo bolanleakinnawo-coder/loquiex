@@ -40,12 +40,11 @@ export default function CreditStore() {
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [active, setActive] = useState(0);
-  const [choosingCurrency, setChoosingCurrency] = useState(false);
-  const [currency, setCurrency] = useState("NGN");
   const [starting, setStarting] = useState(false);
   const [payError, setPayError] = useState("");
   const [payment, setPayment] = useState(null);
   const trackRef = useRef(null);
+  const continueRef = useRef(null);
 
   const load = useCallback(() => {
     loadCredits()
@@ -131,6 +130,9 @@ export default function CreditStore() {
     setSelectedId(data.packages[i].id);
     setActive(i);
     scrollTo(i);
+    requestAnimationFrame(() => {
+      continueRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   };
 
   const pay = async (cur) => {
@@ -151,7 +153,6 @@ export default function CreditStore() {
         return;
       }
       setStarting(false);
-      setChoosingCurrency(false);
       if (result.status === "success") checkPayment(result.reference);
       else
         verifyCreditPayment(result.reference)
@@ -169,20 +170,10 @@ export default function CreditStore() {
   };
 
   const onContinue = () => {
-    const currencies = data?.currencies?.length ? data.currencies : ["NGN"];
     setPayError("");
-    if (!currencies.includes(currency)) setCurrency(currencies[0]);
-    setChoosingCurrency(true);
+    const currency = data.currencies?.includes("NGN") ? "NGN" : data.currencies?.[0] || "NGN";
+    pay(currency);
   };
-
-  useEffect(() => {
-    if (!choosingCurrency) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape" && !starting) setChoosingCurrency(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [choosingCurrency, starting]);
 
   if (error) {
     return (
@@ -405,84 +396,20 @@ export default function CreditStore() {
         </div>
       </section>
 
-      {payError && !choosingCurrency && (
+      {payError && (
         <p className="cs-error" role="alert">
           {payError}
         </p>
       )}
       <button
+        ref={continueRef}
         type="button"
         className="cs-btn cs-continue"
         onClick={onContinue}
         disabled={starting || data.available === false}
       >
-        {starting ? "Opening secure payment…" : `Continue to payment · ${money(selected.prices.NGN, "NGN")}`}
+        {starting ? "Opening secure payment…" : "Continue to payment"}
       </button>
-
-      {choosingCurrency && (
-        <div
-          className="cs-backdrop"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !starting) setChoosingCurrency(false);
-          }}
-        >
-          <section className="cs-dialog cs-checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="cs-checkout-title">
-            <button
-              type="button"
-              className="cs-dialog-close"
-              aria-label="Close"
-              onClick={() => setChoosingCurrency(false)}
-              disabled={starting}
-            >
-              <X size={20} />
-            </button>
-            <div className="cs-checkout-head">
-              <h2 id="cs-checkout-title">Complete your purchase</h2>
-              <p>{selected.name}</p>
-            </div>
-            {data.currencies.length > 1 && (
-              <div className="cs-currency" role="radiogroup" aria-label="Pay in">
-                {data.currencies.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={currency === c}
-                    className={`cs-chip ${currency === c ? "is-active" : ""}`}
-                    onClick={() => setCurrency(c)}
-                  >
-                    {c === "NGN" ? "Naira (₦)" : "Dollars ($)"}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="cs-checkout-total">
-              <span>You pay</span>
-              <strong>
-                {currency === "USD"
-                  ? usdLabel(selected.prices.USD)
-                  : money(selected.prices.NGN, "NGN")}
-              </strong>
-            </div>
-            <div className="cs-checkout-detail">
-              <span>Credits included</span>
-              <strong>{formatCredits(selected.credits + selected.bonus)}</strong>
-            </div>
-            <p className="cs-checkout-note">One secure payment. Your credits will be added to your balance.</p>
-            {payError && (
-              <p className="cs-error" role="alert">
-                {payError}
-              </p>
-            )}
-            <button type="button" className="cs-btn" onClick={() => pay(currency)} disabled={starting}>
-              {starting
-                ? "Opening secure payment…"
-                : `Pay now · ${currency === "USD" ? usdLabel(selected.prices.USD) : money(selected.prices.NGN, "NGN")}`}
-            </button>
-            <p className="cs-checkout-secure">Secure payment by Bachs</p>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
