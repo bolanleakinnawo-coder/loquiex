@@ -63,7 +63,7 @@ You can manage cookies through your browser settings. Disabling certain cookies 
 
 2.5 Payment Information
 
-Payments for Loquiex subscriptions and products are processed through Paystack.
+Payments for Loquiex subscriptions and products are processed through Bachs.
 
 When you make a payment, certain information may be collected or processed, including:
 
@@ -128,7 +128,7 @@ MongoDB Atlas	Account and platform data storage
 Cloudflare R2	Voice recording storage
 Deepgram	Voice transcription
 Google Gemini API	AI-powered feedback and analysis
-Paystack	Payment processing
+Bachs	Payment processing
 Google Analytics	Website and platform analytics
 
 These providers operate under their own privacy policies, security practices and applicable contractual obligations.

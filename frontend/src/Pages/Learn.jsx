@@ -12,8 +12,8 @@ import { PlainCover } from "../Components/learn/ResourceView";
 import useBookCheckout from "../Components/learn/useBookCheckout";
 import GiftPopup from "../Components/learn/GiftPopup";
 import { OFFER_FALLBACK_ENDS_AT } from "../data/learn";
+import { runAtRelease } from "../lib/correctionsRelease";
 import {
-  isLearnLaunched,
   loadLearn,
   loadLearnAccess,
   claimLearnGift,
@@ -35,16 +35,18 @@ const NUMBER_WORDS = ["", "one", "two", "three", "four", "five", "six", "seven",
 const pad = (n) => String(n).padStart(2, "0");
 
 export default function Learn() {
-  const [open, setOpen] = useState(() => (isLearnLaunched() ? true : null));
+  const [access, setAccess] = useState(null);
   useEffect(() => {
-    if (open !== null) return;
     loadLearnAccess()
-      .then(setOpen)
-      .catch(() => setOpen(false));
-  }, [open]);
-  const onLaunch = useCallback(() => setOpen(true), []);
-  if (open === null) return <div className="learn-content lx-page" />;
-  if (!open) return <LearnComingSoon onLaunch={onLaunch} />;
+      .then(setAccess)
+      .catch(() => setAccess({ open: false, releaseAt: null }));
+  }, []);
+  useEffect(() => {
+    if (!access || access.open || !access.releaseAt) return undefined;
+    return runAtRelease(access.releaseAt, () => setAccess((current) => ({ ...current, open: true })));
+  }, [access]);
+  if (access === null) return <div className="learn-content lx-page" />;
+  if (!access.open) return <LearnComingSoon />;
   return <LearnShop />;
 }
 
@@ -239,6 +241,7 @@ function LearnShop() {
   // Ones the member already owns go to the end (Sheriff, 15 Dec).
   const explore = resources
     .filter(matches)
+    .filter((r) => !r.free)
     .filter((r) => r.placements.includes("explore"))
     .sort((a, b) => Number(a.books.length > 0 && ownsAll(a)) - Number(b.books.length > 0 && ownsAll(b)));
   const bundles = resources

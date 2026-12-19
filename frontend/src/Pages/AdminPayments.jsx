@@ -4,7 +4,7 @@ import api from "../api/axios";
 import "./Admin.css";
 
 // Admin > Payments: every plan and book payment, possible duplicates to
-// refund, and "check a payment" by its Paystack reference (gives a paid
+// refund, and "check a payment" by its Bachs reference (gives a paid
 // payment to the account that started it straight away).
 const FILTERS = [
   { id: "all", label: "All" },
@@ -74,7 +74,7 @@ function PaymentRow({ p, onRefunded }) {
           <CircleAlert size={16} aria-hidden="true" />
           <p>
             Possible duplicate of <code>{p.duplicateOf}</code>. If the member paid
-            twice by mistake, refund this reference in your Paystack dashboard
+            twice by mistake, refund this reference in your Bachs dashboard
             (Transactions), then mark it as refunded here. That also takes back
             the extra plan time or book it gave.
           </p>
@@ -153,7 +153,7 @@ export default function AdminPayments() {
         <p className="admin-overview-eyebrow">Admin</p>
         <h1>Payments</h1>
         <p>
-          Plans and books paid through Paystack. A paid payment is added to the
+          Plans and books paid through Bachs. A paid payment is added to the
           account that started it automatically.
         </p>
       </header>
@@ -180,7 +180,7 @@ export default function AdminPayments() {
       <form className="admin-pay-check" onSubmit={check}>
         <label htmlFor="pay-ref">Check a payment</label>
         <p>
-          Paste a reference from Paystack (it starts with LQX-). If it was paid,
+          Paste a reference from Bachs (it starts with LQX-). If it was paid,
           it is added to that member&apos;s account now.
         </p>
         <div>
@@ -200,7 +200,7 @@ export default function AdminPayments() {
           <p className="admin-pay-check-result">
             {checkResult.payment.status === "success"
               ? `Paid and added to @${checkResult.payment.user?.username || "the member"} (${checkResult.payment.item}).`
-              : `Paystack says: ${STATUS_LABEL[checkResult.payment.status] || checkResult.payment.status}. Nothing was added.`}
+              : `Bachs says: ${STATUS_LABEL[checkResult.payment.status] || checkResult.payment.status}. Nothing was added.`}
           </p>
         )}
       </form>

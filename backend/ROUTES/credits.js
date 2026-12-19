@@ -17,6 +17,7 @@ const authMiddleware = require("../middleware/auth");
 const User = require("../MODELS/User");
 const Payment = require("../MODELS/Payment");
 const paystack = require("../services/paystack");
+const { canUseCorrections } = require("../services/correctionsRelease");
 const { settlePayment } = require("../services/billing");
 const { returnUrlFor } = require("../utils/returnUrl");
 const { enabledCurrencies } = require("../utils/plans");
@@ -76,6 +77,12 @@ router.get("/", async (req, res) => {
 });
 
 router.post("/checkout", checkoutLimiter, async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({
+      code: "CORRECTIONS_PREVIEW",
+      message: "This update is available only to Loquiex Club testers until it is released.",
+    });
+  }
   if (!paystack.isConfigured()) {
     return res.status(503).json({
       code: "PAYMENTS_UNAVAILABLE",
@@ -96,7 +103,7 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
     }
     const amountMinor = priceMinorOf(pkg, currency);
     const reference = `LQX-${crypto.randomBytes(12).toString("hex")}`;
-    await Payment.create({
+    const payment = await Payment.create({
       user: user._id,
       reference,
       mode: paystack.mode(),
@@ -121,6 +128,10 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
         cancel_action: back || undefined,
       },
     });
+    await Payment.updateOne(
+      { _id: payment._id },
+      { $set: { bachsCheckoutId: tx.checkout_id || null } },
+    );
     res.status(201).json({
       reference,
       accessCode: tx.access_code,

@@ -139,7 +139,7 @@ export default function useBookCheckout({ currencies = ["NGN"], available = true
           {starting ? "Opening secure payment…" : "Pay now"}
         </button>
         {available === false && <p className="lx-muted">Payments aren’t available right now. Please try again later.</p>}
-        <p className="lx-secure">Secure payment by Paystack</p>
+        <p className="lx-secure">Secure payment by Bachs</p>
       </section>
     </div>
   ) : null;

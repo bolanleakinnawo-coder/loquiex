@@ -27,6 +27,7 @@ const LearnNotification = require("../MODELS/LearnNotification");
 const LearnSaved = require("../MODELS/LearnSaved");
 const catalog = require("../services/learnCatalog");
 const { canUseLearn } = require("../services/learnAccess");
+const { releaseAt } = require("../services/correctionsRelease");
 const paystack = require("../services/paystack");
 const { settlePayment } = require("../services/billing");
 const { returnUrlFor } = require("../utils/returnUrl");
@@ -39,7 +40,10 @@ router.use(authMiddleware);
 // Does this member see the new Learn page? (Testers only until 19 Dec.)
 router.get("/access", async (req, res) => {
   try {
-    res.json({ open: await canUseLearn(req.userId) });
+    res.json({
+      open: await canUseLearn(req.userId),
+      releaseAt: releaseAt().toISOString(),
+    });
   } catch (error) {
     console.error("Learn access check failed:", error);
     res.json({ open: false });
@@ -278,7 +282,7 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
     if (!amountMinor) return res.status(400).json({ message: "Choose a book." });
 
     const reference = `LQX-${crypto.randomBytes(12).toString("hex")}`;
-    await Payment.create({
+    const payment = await Payment.create({
       user: user._id,
       reference,
       mode: paystack.mode(),
@@ -305,6 +309,10 @@ router.post("/checkout", checkoutLimiter, async (req, res) => {
         cancel_action: back || undefined,
       },
     });
+    await Payment.updateOne(
+      { _id: payment._id },
+      { $set: { bachsCheckoutId: tx.checkout_id || null } },
+    );
 
     res.status(201).json({
       reference,

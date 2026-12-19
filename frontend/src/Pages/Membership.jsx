@@ -57,8 +57,8 @@ const REASONS = {
 
 // Manage Membership, opened from Profile, "Unlock my AI feedback" and group
 // practice. Plans, prices and allowances come from data/plans.js.
-// Paying opens Paystack's secure pop-up inside the app. When it finishes, the
-// server confirms the payment with Paystack before the plan changes (the app
+// Paying opens Bachs' secure overlay inside the app. When it finishes, the
+// server confirms the payment with Bachs before the plan changes (the app
 // never sets the plan itself). Payments that were left unconfirmed (pop-up
 // closed, signal lost) are checked again every time this page and the app open.
 export default function Membership() {
@@ -86,7 +86,7 @@ export default function Membership() {
   const [periodId, setPeriodId] = useState(sub?.periodId || "monthly");
   const [detailsOpen, setDetailsOpen] = useState(false);
   // { kind: "checking" | "joined" | "failed" | "pending", plan, payment, reference }
-  // Paystack sends the member back with ?reference=... (and ?trxref=...).
+  // Bachs sends the member back with ?checkout_id=...
   const [returnRef] = useState(() => {
     const params = new URLSearchParams(location.search);
     return params.get("reference") || params.get("trxref") || null;
@@ -331,7 +331,7 @@ export default function Membership() {
     };
   }, []);
 
-  // Back from Paystack (?reference=...), or a payment left unconfirmed.
+  // Back from Bachs (?checkout_id=...), or a payment left unconfirmed.
   const check = async (reference, { quiet = false, showChecking = true } = {}) => {
     if (!quiet && showChecking) setDone({ kind: "checking", reference });
     try {
@@ -454,7 +454,7 @@ export default function Membership() {
       checking: "Confirming your payment",
       joined: `Welcome to ${done.plan?.name || "your new plan"}`,
       failed: "Your payment didn't go through",
-      pending: "We're still waiting for Paystack",
+      pending: "We're still waiting for Bachs",
     }[done.kind];
     const text = {
       checking: "This takes a few seconds. Please keep this page open.",
@@ -855,13 +855,13 @@ export default function Membership() {
           onClick={checkout}
         >
           {paying
-            ? "Opening Paystack…"
-            : `${renewing ? "Renew" : "Pay"} ${money(payAmount)} with Paystack`}
+            ? "Opening Bachs…"
+            : `${renewing ? "Renew" : "Pay"} ${money(payAmount)} with Bachs`}
         </button>
         <p className="pf-secure-note">
           <LockKeyhole size={16} />
           <span>
-            Card, bank transfer and USSD on Paystack&apos;s secure page. We never
+            Cards and supported local payment methods on Bachs&apos; secure page. We never
             see your card details.
           </span>
         </p>
@@ -954,7 +954,7 @@ export default function Membership() {
             )}
             <div>
               <dt>Payment method</dt>
-              <dd>Paystack</dd>
+              <dd>Bachs</dd>
             </div>
           </dl>
         )}

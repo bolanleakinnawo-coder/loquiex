@@ -1,15 +1,10 @@
-// Paystack's pop-up checkout, opened inside the app (no trip away from
-// Loquiex, so the member stays signed in on whatever device or Home Screen
-// app they're using). The server starts the payment and gives us its
-// access code; Paystack's own script shows the secure payment form.
-//
-// Resolves { status: "success", reference } or { status: "closed" }.
-// Rejects with code "POPUP_UNAVAILABLE" if Paystack's script can't load.
-const SCRIPT_SRC = "https://js.paystack.co/v2/inline.js";
+// Bachs overlay checkout. The server creates the session and gives us the
+// hosted checkout URL; bachs.js opens it inside the app.
+const SCRIPT_SRC = "https://checkout.bachs.io/bachs.js";
 let scriptPromise = null;
 
 function loadScript() {
-  if (window.PaystackPop) return Promise.resolve(window.PaystackPop);
+  if (window.Bachs) return Promise.resolve(window.Bachs);
   if (scriptPromise) return scriptPromise;
   scriptPromise = new Promise((resolve, reject) => {
     const el = document.createElement("script");
@@ -20,11 +15,11 @@ function loadScript() {
       clearTimeout(timer);
       scriptPromise = null;
       el.remove();
-      reject(Object.assign(new Error("Paystack pop-up unavailable"), { code: "POPUP_UNAVAILABLE" }));
+      reject(Object.assign(new Error("Bachs checkout unavailable"), { code: "POPUP_UNAVAILABLE" }));
     }
     el.onload = () => {
       clearTimeout(timer);
-      if (window.PaystackPop) resolve(window.PaystackPop);
+      if (window.Bachs) resolve(window.Bachs);
       else fail();
     };
     el.onerror = fail;
@@ -39,8 +34,8 @@ export function preloadPaystack() {
   loadScript().catch(() => {});
 }
 
-export async function openPaystackPopup(accessCode, reference) {
-  const PaystackPop = await loadScript();
+export async function openPaystackPopup(checkoutUrl, reference) {
+  const Bachs = await loadScript();
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (value) => {
@@ -49,23 +44,28 @@ export async function openPaystackPopup(accessCode, reference) {
       resolve(value);
     };
     try {
-      const popup = new PaystackPop();
-      popup.resumeTransaction(accessCode, {
-        onSuccess: (tx) => finish({ status: "success", reference: tx?.reference || reference }),
-        onCancel: () => finish({ status: "closed", reference }),
-        onError: () => finish({ status: "closed", reference }),
+      Bachs.Initialize({
+        onEvent: (event) => {
+          if (event.type === "checkout.completed") {
+            finish({ status: "success", reference: event.data?.reference || reference });
+          } else if (["checkout.failed", "checkout.expired", "checkout.closed"].includes(event.type)) {
+            finish({ status: "closed", reference });
+          }
+        },
       });
+      Bachs.Checkout.open({ checkoutUrl });
     } catch {
-      reject(Object.assign(new Error("Paystack pop-up unavailable"), { code: "POPUP_UNAVAILABLE" }));
+      reject(Object.assign(new Error("Bachs checkout unavailable"), { code: "POPUP_UNAVAILABLE" }));
     }
   });
 }
 
-// True for Paystack's own checkout page (the back-up when the pop-up fails).
+// True for Bachs' hosted checkout page (the back-up).
 export function isPaystackUrl(raw) {
   try {
     const url = new URL(raw);
-    return url.protocol === "https:" && /(^|\.)paystack\.(co|com)$/.test(url.hostname);
+    return url.protocol === "https:" &&
+      (url.hostname === "checkout.bachs.io" || url.hostname.endsWith(".bachs.io"));
   } catch {
     return false;
   }

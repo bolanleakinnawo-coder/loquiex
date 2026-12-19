@@ -183,6 +183,12 @@ function QUEUED_PLAN_MESSAGE(waiting) {
 
 // POST /api/billing/checkout
 router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
+  if (!(await canUseCorrections(req.userId))) {
+    return res.status(403).json({
+      code: "CORRECTIONS_PREVIEW",
+      message: "This update is available only to Loquiex Club testers until it is released.",
+    });
+  }
   if (!paystack.isConfigured()) return notConfigured(res);
 
   const planId = String(req.body?.planId || "");
@@ -279,6 +285,10 @@ router.post("/checkout", authMiddleware, checkoutLimiter, async (req, res) => {
         cancel_action: back || undefined,
       },
     });
+    await Payment.updateOne(
+      { _id: payment._id },
+      { $set: { bachsCheckoutId: tx.checkout_id || null } },
+    );
 
     res.status(201).json({
       reference: payment.reference,
@@ -456,10 +466,14 @@ router.post("/auto-renew", authMiddleware, verifyLimiter, async (req, res) => {
   }
 });
 
-// POST /api/billing/paystack/webhook — mounted in index.js with a RAW body
-// parser (the signature is over the exact bytes Paystack sent).
-async function paystackWebhook(req, res) {
-  if (!paystack.isValidSignature(req.body, req.get("x-paystack-signature"))) {
+// POST /api/billing/bachs/webhook — mounted in index.js with a RAW body
+// parser (the signature is over the exact bytes Bachs sent).
+async function bachsWebhook(req, res) {
+  if (!paystack.isValidSignature(
+    req.body,
+    req.get("x-bachs-signature-v2") || req.get("x-bachs-signature"),
+    req.get("x-bachs-timestamp"),
+  )) {
     return res.status(401).end();
   }
   let event;
@@ -469,18 +483,22 @@ async function paystackWebhook(req, res) {
     return res.status(400).end();
   }
 
-  if (event?.event !== "charge.success") return res.sendStatus(200);
+  if (!["collection.succeeded", "checkout.completed"].includes(event?.type)) return res.sendStatus(200);
+  if (event.type === "checkout.completed" && event.data?.payment_status !== "paid") return res.sendStatus(200);
 
-  const reference = String(event.data?.reference || "");
-  if (!REFERENCE_RE.test(reference)) return res.sendStatus(200); // not ours
+  const reference = String(event.data?.reference || event.data?.metadata?.reference || "");
+  const checkoutId = String(event.data?.checkout_id || "");
+  if (!REFERENCE_RE.test(reference) && !checkoutId) return res.sendStatus(200); // not ours
 
   try {
-    const payment = await Payment.findOne({ reference });
+    const payment = await Payment.findOne(
+      reference ? { reference } : { bachsCheckoutId: checkoutId },
+    );
     if (!payment) {
       console.error("Webhook for unknown reference", reference);
       return res.sendStatus(200);
     }
-    // Re-checks with Paystack's API before giving the plan.
+    // Re-checks with Bachs' API before giving the plan.
     await settlePayment(payment);
     res.sendStatus(200);
   } catch (err) {
@@ -491,4 +509,4 @@ async function paystackWebhook(req, res) {
 }
 
 module.exports = router;
-module.exports.paystackWebhook = paystackWebhook;
+module.exports.bachsWebhook = bachsWebhook;

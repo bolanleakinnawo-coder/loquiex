@@ -26,7 +26,7 @@ async function settlePayment(payment, { recheck = false } = {}) {
     return payment;
   }
 
-  const tx = await paystack.verifyTransaction(payment.reference);
+  const tx = await paystack.verifyTransaction(payment.reference, payment.bachsCheckoutId);
 
   if (tx.status !== "success") {
     const next = FAILED[tx.status];
@@ -62,7 +62,7 @@ async function settlePayment(payment, { recheck = false } = {}) {
       $set: {
         status: "success",
         flagReason: "",
-        paystackId: tx.id ?? null,
+        bachsChargeId: String(tx.id || ""),
         channel: tx.channel || "",
         paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(),
       },
@@ -180,6 +180,7 @@ const LOOK_BACK_MS = 7 * 24 * 60 * 60 * 1000;
 async function settleOpen(query, { limit, minGapMs }) {
   const now = Date.now();
   const due = await Payment.find({
+    provider: "bachs",
     ...query,
     status: { $in: OPEN_STATUSES },
     createdAt: { $gte: new Date(now - LOOK_BACK_MS) },

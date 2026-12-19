@@ -48,6 +48,8 @@ async function setOpenToAll(on) {
 }
 
 async function canUseClub(userId) {
+  const now = new Date();
+  if (require("./correctionsRelease").correctionsReleased(now)) return true;
   const [s, user] = await Promise.all([
     getSettings(),
     User.findById(userId).select("email").lean(),

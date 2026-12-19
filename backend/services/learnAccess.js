@@ -1,12 +1,10 @@
-// Who can use Learn (Sheriff, Dec 2026). Until 19 Dec 2026 (LEARN_LAUNCH_AT)
-// only the tester emails in Admin > Club can see the new Learn page; everyone
-// else keeps seeing the coming soon page. From launch, everyone can.
+// Who can use Learn (Sheriff, Dec 2026). Until the corrections release time,
+// only the tester emails in Admin > Club can see the new Learn page.
 const User = require("../MODELS/User");
 const { getSettings } = require("./clubAccess");
-const { LEARN_LAUNCH_AT } = require("../utils/learn");
 
 function learnLaunched(now = new Date()) {
-  return now.getTime() >= new Date(LEARN_LAUNCH_AT).getTime();
+  return require("./correctionsRelease").correctionsReleased(now);
 }
 
 async function canUseLearn(userId) {

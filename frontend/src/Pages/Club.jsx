@@ -9,6 +9,7 @@ import { CalendarDays } from "lucide-react";
 import api from "../api/axios";
 import { CLUB_OPENS_AT } from "../data/club";
 import ClubApp from "../Components/club/ClubApp";
+import { runAtRelease } from "../lib/correctionsRelease";
 import "../styles/Club.css";
 
 const openingDay = new Date(CLUB_OPENS_AT)
@@ -17,17 +18,26 @@ const openingDay = new Date(CLUB_OPENS_AT)
 
 export default function Club() {
   const [access, setAccess] = useState("checking"); // checking | open | closed
+  const [releaseAt, setReleaseAt] = useState(null);
 
   useEffect(() => {
     let alive = true;
     api
       .get("/api/club/access")
-      .then(({ data }) => alive && setAccess(data?.open === true ? "open" : "closed"))
+      .then(({ data }) => {
+        if (!alive) return;
+        setReleaseAt(data?.releaseAt || null);
+        setAccess(data?.open === true ? "open" : "closed");
+      })
       .catch(() => alive && setAccess("closed"));
     return () => {
       alive = false;
     };
   }, []);
+  useEffect(() => {
+    if (access !== "closed" || !releaseAt) return undefined;
+    return runAtRelease(releaseAt, () => setAccess("open"));
+  }, [access, releaseAt]);
 
   if (access === "checking") return <div className="learn-content club-page" aria-busy="true" />;
   if (access === "open") return <ClubApp onClosed={() => setAccess("closed")} />;

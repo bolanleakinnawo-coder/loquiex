@@ -87,7 +87,7 @@ We may adjust usage limits where reasonably necessary to maintain the platform, 
 
 6. Payments and Subscription Renewal
 
-Payments for Loquiex subscriptions are processed through Paystack or another payment provider made available on the platform.
+Payments for Loquiex subscriptions are processed through Bachs or another payment provider made available on the platform.
 
 You agree to provide accurate payment information and authorise the payment provider to process the transaction.
 

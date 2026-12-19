@@ -19,7 +19,8 @@ if (missingEnv.length) {
   ["DEEPGRAM_API_KEY", "AI feedback"],
   ["GEMINI_API_KEY", "AI feedback"],
   ["APP_URL", "password reset links"],
-  ["PAYSTACK_SECRET_KEY", "payments"],
+  ["BACHS_API_KEY", "payments"],
+  ["BACHS_WEBHOOK_SECRET", "Bachs payment webhooks"],
 ].forEach(([name, feature]) => {
   if (!(process.env[name] || "").trim()) console.warn(`${name} is not set: ${feature} will not work.`);
 });
@@ -59,12 +60,12 @@ app.set("trust proxy", 1);
 // The app reads X-Refreshed-Token to stay signed in (middleware/auth.js).
 app.use(cors({ exposedHeaders: ["X-Refreshed-Token"] }));
 
-// Paystack webhook needs the exact raw bytes to check its signature, so it is
+// Bachs webhook needs the exact raw bytes to check its signature, so it is
 // mounted BEFORE express.json().
 app.post(
-  "/api/billing/paystack/webhook",
+  "/api/billing/bachs/webhook",
   express.raw({ type: "*/*", limit: "1mb" }),
-  require("./ROUTES/billing").paystackWebhook,
+  require("./ROUTES/billing").bachsWebhook,
 );
 
 app.use(express.json());
@@ -113,7 +114,7 @@ require("./services/autoEmails").startAutoEmailJob();
 require("./services/adminNotifications").startScheduledNotificationJob();
 // Round 22 (Sheriff): automatic notifications set up in Admin > Notifications.
 require("./services/autoNotifications").startAutoNotificationJob();
-// Applies paid Paystack payments every few minutes even if a webhook is missed.
+// Applies paid Bachs payments every few minutes even if a webhook is missed.
 require("./services/billing").startPendingPaymentSweep();
 // Round 37: deleted accounts are removed for good after 30 days.
 require("./services/accountDeletion").startAccountPurgeJob();

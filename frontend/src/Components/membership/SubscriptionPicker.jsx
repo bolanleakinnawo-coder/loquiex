@@ -95,7 +95,7 @@ export default function SubscriptionPicker({
             </p>
           )}
           <button type="submit" className="sp-continue" disabled={paying}>
-            {paying ? "Opening Paystack…" : "Continue to payment"}
+            {paying ? "Opening Bachs…" : "Continue to payment"}
           </button>
         </form>
       </section>

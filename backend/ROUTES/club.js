@@ -16,6 +16,7 @@ const ClubComment = require("../MODELS/ClubComment");
 const ClubChallenge = require("../MODELS/ClubChallenge");
 const ClubCheckIn = require("../MODELS/ClubCheckIn");
 const { canUseClub } = require("../services/clubAccess");
+const { releaseAt } = require("../services/correctionsRelease");
 const { dayKey, dayNumber, challengeView } = require("../services/clubChallenge");
 const { getFounder, FOUNDER_TAG } = require("../services/clubFounder");
 const ClubNotification = require("../MODELS/ClubNotification");
@@ -44,7 +45,10 @@ router.use(auth);
 // only for display. Every other route below checks again on its own.
 router.get("/access", async (req, res) => {
   try {
-    res.json({ open: await canUseClub(req.userId) });
+    res.json({
+      open: await canUseClub(req.userId),
+      releaseAt: releaseAt().toISOString(),
+    });
   } catch (error) {
     console.error("Club access check failed:", error);
     res.json({ open: false });

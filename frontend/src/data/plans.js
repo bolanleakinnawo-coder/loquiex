@@ -502,10 +502,10 @@ export function allowanceCycle(user = getStoredUser(), now = new Date()) {
   return { start, resetsAt };
 }
 
-// --- Paystack checkout ------------------------------------------------------
+// --- Bachs checkout ---------------------------------------------------------
 // The app only sends WHICH plan and period; the server sets the price and
-// starts the Paystack payment. Payment happens in Paystack's pop-up inside the
-// app, so the member never leaves Loquiex. If the pop-up can't open, Paystack's
+// starts the Bachs payment. Payment happens in Bachs' overlay inside the
+// app, so the member never leaves Loquiex. If the overlay can't open, Bachs'
 // own page is used instead and brings them back to this same site.
 // Whatever happens, the payment belongs to the account that started it, and
 // the server applies it (webhook, app-open check and a background check).

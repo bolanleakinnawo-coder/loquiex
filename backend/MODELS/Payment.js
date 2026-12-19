@@ -11,7 +11,7 @@ const paymentSchema = new mongoose.Schema(
       index: true,
     },
     reference: { type: String, required: true, unique: true },
-    provider: { type: String, default: "paystack" },
+    provider: { type: String, default: "bachs" },
     mode: { type: String, enum: ["test", "live"], required: true },
     // "plan" = membership, "book" = a Learn book or bundle (productId),
     // "credits" = a credit package (productId = package id).
@@ -48,6 +48,8 @@ const paymentSchema = new mongoose.Schema(
     },
     flagReason: { type: String, default: "" },
     paystackId: { type: Number, default: null },
+    bachsCheckoutId: { type: String, default: null },
+    bachsChargeId: { type: String, default: null },
     channel: { type: String, default: "" },
     paidAt: { type: Date, default: null },
     // Set once the plan has been given to the member.

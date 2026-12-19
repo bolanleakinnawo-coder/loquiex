@@ -75,10 +75,10 @@ const PAID_PLAN_IDS = ["bloom", "flourish", "infinity"];
 // Everything that can be bought at checkout.
 const PURCHASABLE_PLAN_IDS = Object.keys(PRICES.NGN);
 
-// Currencies members can pay in. NGN always; USD only once Paystack has
-// enabled USD on the account and PAYSTACK_USD_ENABLED=true is set.
+// Base currencies for app prices. Bachs can offer eligible local payment
+// currencies through Adaptive Pricing; USD base prices require this opt-in.
 function enabledCurrencies() {
-  return process.env.PAYSTACK_USD_ENABLED === "true" ? ["NGN", "USD"] : ["NGN"];
+  return process.env.BACHS_USD_ENABLED === "true" ? ["NGN", "USD"] : ["NGN"];
 }
 
 const BILLING_PERIODS = {

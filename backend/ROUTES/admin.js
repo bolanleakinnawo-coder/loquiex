@@ -291,7 +291,7 @@ router.get("/payments", async (req, res) => {
   }
 });
 
-// POST /api/admin/payments/check { reference } — asks Paystack about one
+// POST /api/admin/payments/check { reference } — asks Bachs about one
 // payment now and, if it was paid, gives it to the account that started it.
 router.post("/payments/check", async (req, res) => {
   const reference = String(req.body?.reference || "").trim();
@@ -300,14 +300,14 @@ router.post("/payments/check", async (req, res) => {
     let payment = await Payment.findOne({ reference });
     if (!payment) return res.status(404).json({ message: "No Loquiex payment has that reference." });
     if (!paystackApi.isConfigured()) {
-      return res.status(503).json({ message: "PAYSTACK_SECRET_KEY isn't set on the server." });
+      return res.status(503).json({ message: "BACHS_API_KEY isn't set on the server." });
     }
     payment = await settlePayment(payment, { recheck: true });
     const full = await Payment.findById(payment._id).populate("user", PAYMENT_USER_FIELDS).lean();
     res.json({ payment: adminPayment(full) });
   } catch (error) {
     console.error("Admin payment check failed:", error.message);
-    res.status(502).json({ message: `Paystack didn't answer: ${error.message}` });
+    res.status(502).json({ message: `Bachs didn't answer: ${error.message}` });
   }
 });
 
